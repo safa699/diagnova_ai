@@ -1,8 +1,14 @@
+
 import 'package:flutter/material.dart';
 
 const Color resultNavy = Color(0xFF102A43);
 const Color resultTeal = Color(0xFF087E8B);
-const Color resultBackground = Color(0xFFF6F9FC);
+const Color resultMint = Color(0xFF65BFA9);
+const Color resultAqua = Color(0xFFDDF4F5);
+const Color resultGreen = Color(0xFFE8F7F2);
+const Color resultBlue = Color(0xFFE7F0FA);
+const Color resultBackground = Color(0xFFF4FAF9);
+const Color resultBorder = Color(0xFFDDEFEA);
 
 class AssessmentResultScreen extends StatelessWidget {
   final String condition;
@@ -18,6 +24,9 @@ class AssessmentResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool predictionReceived =
+        condition != 'Assessment Pending' && condition.isNotEmpty;
+
     return Scaffold(
       backgroundColor: resultBackground,
       appBar: AppBar(
@@ -28,9 +37,7 @@ class AssessmentResultScreen extends StatelessWidget {
             Icons.arrow_back_rounded,
             color: resultNavy,
           ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
+          onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Assessment Result',
@@ -48,110 +55,212 @@ class AssessmentResultScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Result Header
-              Center(
-                child: Container(
-                  height: 90,
-                  width: 90,
-                  decoration: BoxDecoration(
-                    color: resultTeal.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.health_and_safety_rounded,
-                    size: 50,
-                    color: resultTeal,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              const Center(
-                child: Text(
-                  'Your Health Assessment',
-                  style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.bold,
-                    color: resultNavy,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              const Center(
-                child: Text(
-                  'Your submitted information is ready for review.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.grey,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 28),
-
-              // Condition Card
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(22),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 26,
+                  horizontal: 20,
+                ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: resultTeal.withValues(alpha: 0.2),
+                  gradient: const LinearGradient(
+                    colors: [
+                      resultNavy,
+                      resultTeal,
+                      resultMint,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
+                  borderRadius: BorderRadius.circular(24),
                 ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Container(
+                      height: 78,
+                      width: 78,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.16),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.3),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.health_and_safety_rounded,
+                        color: Colors.white,
+                        size: 43,
+                      ),
+                    ),
+                    const SizedBox(height: 17),
                     const Text(
-                      'Assessment Status',
+                      'Your Health Assessment',
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.grey,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      predictionReceived
+                          ? 'Your symptom analysis is complete.'
+                          : 'Your assessment is awaiting prediction.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.88),
                         fontSize: 13,
                       ),
                     ),
-
-                    const SizedBox(height: 12),
-
-                    Text(
-                      condition,
-                      style: const TextStyle(
-                        color: resultNavy,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
                     const SizedBox(height: 15),
-
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
+                        horizontal: 13,
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
+                        color: Colors.white.withOpacity(0.17),
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
-                        'Sample UI • Model not connected',
-                        style: TextStyle(
-                          color: Colors.deepOrange,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            predictionReceived
+                                ? Icons.check_circle_rounded
+                                : Icons.pending_rounded,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            predictionReceived
+                                ? 'Prediction Received'
+                                : 'Prediction Pending',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 25),
 
-              // Symptoms Card
+              // Prediction Result
+              const Text(
+                'Prediction Overview',
+                style: TextStyle(
+                  color: resultNavy,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 13),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(21),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: resultBorder),
+                  boxShadow: [
+                    BoxShadow(
+                      color: resultNavy.withOpacity(0.04),
+                      blurRadius: 14,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          height: 42,
+                          width: 42,
+                          decoration: BoxDecoration(
+                            color: resultAqua,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.medical_information_rounded,
+                            color: resultTeal,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Text(
+                            'Possible Condition',
+                            style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    Text(
+                      condition.replaceAll('_', ' '),
+                      style: const TextStyle(
+                        color: resultNavy,
+                        fontSize: 23,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    if (confidence > 0) ...[
+                      const SizedBox(height: 19),
+                      const Divider(color: resultBorder),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.analytics_outlined,
+                            color: resultTeal,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 9),
+                          const Expanded(
+                            child: Text(
+                              'Model Output Score',
+                              style: TextStyle(
+                                color: resultNavy,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${(confidence * 100).toStringAsFixed(1)}%',
+                            style: const TextStyle(
+                              color: resultTeal,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 25),
+
+              // Symptoms Section
               const Text(
                 'Your Symptoms',
                 style: TextStyle(
@@ -161,14 +270,22 @@ class AssessmentResultScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 13),
 
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(color: resultBorder),
+                  boxShadow: [
+                    BoxShadow(
+                      color: resultNavy.withOpacity(0.03),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: symptoms.isEmpty
                     ? const Text(
@@ -176,40 +293,64 @@ class AssessmentResultScreen extends StatelessWidget {
                   style: TextStyle(color: Colors.grey),
                 )
                     : Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: 9,
+                  runSpacing: 9,
                   children: symptoms.map((symptom) {
                     return Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
+                        horizontal: 13,
                         vertical: 9,
                       ),
                       decoration: BoxDecoration(
-                        color: resultTeal.withValues(alpha: 0.10),
+                        color: resultGreen,
                         borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        symptom,
-                        style: const TextStyle(
-                          color: resultTeal,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                        border: Border.all(
+                          color: resultMint.withOpacity(0.35),
                         ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: resultTeal,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            symptom,
+                            style: const TextStyle(
+                              color: resultNavy,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     );
                   }).toList(),
                 ),
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 23),
 
-              // Recommendation Card
+              // Health Guidance Card
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(19),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF4F5),
-                  borderRadius: BorderRadius.circular(18),
+                  gradient: const LinearGradient(
+                    colors: [
+                      resultAqua,
+                      resultGreen,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(
+                    color: resultMint.withOpacity(0.3),
+                  ),
                 ),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,6 +360,7 @@ class AssessmentResultScreen extends StatelessWidget {
                         Icon(
                           Icons.info_outline_rounded,
                           color: resultTeal,
+                          size: 23,
                         ),
                         SizedBox(width: 10),
                         Text(
@@ -231,13 +373,13 @@ class AssessmentResultScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-
                     SizedBox(height: 12),
-
                     Text(
-                      'This screen will display recommendations '
-                          'generated by your trained machine learning '
-                          'model after integration.',
+                      'This result is generated by your trained '
+                          'machine learning model using the submitted '
+                          'symptoms. It is an educational prediction '
+                          'and should not be considered a confirmed '
+                          'medical diagnosis.',
                       style: TextStyle(
                         color: resultNavy,
                         fontSize: 13,
@@ -248,17 +390,39 @@ class AssessmentResultScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
 
               // Disclaimer
-              const Text(
-                'Disclaimer: This application is an academic '
-                    'health project. It does not replace professional '
-                    'medical advice, diagnosis, or treatment.',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 11,
-                  height: 1.6,
+              Container(
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: resultBlue,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.shield_outlined,
+                      color: resultTeal,
+                      size: 20,
+                    ),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Disclaimer: Diagnova AI is an academic '
+                            'health project. It does not replace '
+                            'professional medical advice, diagnosis, '
+                            'or treatment. Consult a qualified '
+                            'healthcare professional for medical concerns.',
+                        style: TextStyle(
+                          color: resultNavy,
+                          fontSize: 11,
+                          height: 1.6,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
@@ -267,29 +431,31 @@ class AssessmentResultScreen extends StatelessWidget {
               // Back Button
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+                child: ElevatedButton.icon(
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: resultTeal,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text(
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: const Text(
                     'Back to Symptoms',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: resultTeal,
+                    foregroundColor: Colors.white,
+                    elevation: 2,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
                 ),
               ),
+
+              const SizedBox(height: 12),
             ],
           ),
         ),

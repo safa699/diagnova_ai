@@ -1,0 +1,101 @@
+{
+    "greeting": [
+        "Hello! Welcome to Diagnova AI. How can I help you today?",
+        "Hi! I am your Diagnova AI health assistant. What would you like to know?",
+        "Assalam o Alaikum! I am here to help with general health information.",
+        "Hey there! Feel free to ask me a health-related question.",
+        "Welcome to Diagnova AI! How can I assist you?"
+    ],
+    "goodbye": [
+        "Goodbye! Take care of your health.",
+        "Allah Hafiz! Stay healthy and take care.",
+        "See you again. Feel free to return whenever you need general health information.",
+        "Take care! Have a healthy day.",
+        "Goodbye! I hope you found our conversation helpful."
+    ],
+    "bot_identity": [
+        "I am Diagnova AI, your health information assistant.",
+        "I am an AI chatbot designed to provide general health information and wellness guidance.",
+        "My name is Diagnova AI. I can answer general health questions and share helpful wellness information.",
+        "I am a virtual health assistant. I can provide educational information, but I am not a doctor.",
+        "Diagnova AI is designed to support users with general health information and wellness questions."
+    ],
+    "bot_capabilities": [
+        "I can provide general health information, wellness tips and educational explanations about common health topics.",
+        "You can ask me about common symptoms, healthy lifestyle habits, hydration, sleep, exercise and general health awareness.",
+        "I can help explain health topics in simple language. I cannot diagnose diseases or prescribe medicines.",
+        "I am designed to support health education. For personal medical decisions, please consult a qualified healthcare professional."
+    ],
+    "common_cold": [
+        "The common cold is a viral infection that may cause a runny nose, sneezing, cough and sore throat. Rest and fluids may help. Consult a healthcare professional if symptoms are severe or persistent.",
+        "A common cold usually affects the nose and throat. Symptoms can include congestion, sneezing, coughing and mild tiredness. Take rest and stay hydrated.",
+        "Colds are commonly caused by respiratory viruses. Good hand hygiene, rest and avoiding close contact with sick people may help reduce spread.",
+        "Cold symptoms often improve with time. Seek medical advice if you have difficulty breathing, chest pain, a persistent high fever or worsening symptoms."
+    ],
+    "fever": [
+        "Fever is an increase in body temperature and can occur with infections. Rest, drink fluids and monitor your temperature. Seek medical advice if the fever is high, persistent or accompanied by concerning symptoms.",
+        "A fever may be your body's response to an infection or another condition. Keep yourself hydrated and rest. A healthcare professional can help determine its cause.",
+        "If you have a fever, monitor your temperature and other symptoms. Seek medical care if you feel very unwell or the fever continues.",
+        "Fever with breathing difficulty, confusion, severe weakness or other serious symptoms needs prompt medical evaluation."
+    ],
+    "headache": [
+        "Headaches can have several causes, including stress, dehydration or lack of sleep. Rest and drinking water may help. A severe, sudden or unusual headache needs urgent medical evaluation.",
+        "A mild headache may sometimes improve with rest, hydration and a comfortable environment. If headaches happen frequently or worsen, consult a healthcare professional.",
+        "Common headache triggers may include stress, missed meals, dehydration, sleep changes and prolonged screen use. Keeping a symptom diary may help identify personal triggers.",
+        "A sudden extremely severe headache, headache after a serious injury, or headache with weakness, confusion, vision changes or fever requires urgent medical attention."
+    ],
+    "healthy_lifestyle": [
+        "Maintain a balanced diet, drink enough water, exercise regularly, get adequate sleep and follow good hygiene. Regular medical checkups are also helpful.",
+        "Small healthy habits can make a difference. Try regular physical activity, nutritious meals, enough sleep and managing stress.",
+        "A healthy lifestyle includes balanced nutrition, movement, hydration, rest and avoiding harmful habits. Choose routines that are suitable for your health and circumstances."
+    ],
+    "water": [
+        "Water helps regulate body temperature and supports normal body functions. Drink regularly throughout the day, and increase fluids when appropriate during hot weather or physical activity.",
+        "Hydration needs vary with age, activity, weather and health. Drink fluids regularly and pay attention to thirst and signs of dehydration.",
+        "Dehydration can sometimes cause thirst, dark urine, dizziness or tiredness. If symptoms are severe or you cannot keep fluids down, seek medical advice.",
+        "Keeping a water bottle nearby and drinking with meals can help you build a regular hydration habit."
+    ],
+    "exercise": [
+        "Regular physical activity supports heart health, strength and wellbeing. Start with activities such as walking and increase gradually according to your fitness and health.",
+        "You can begin with short walks, gentle stretching or simple home activities. Choose something enjoyable and build consistency gradually.",
+        "Exercise can support physical and mental wellbeing. If you have a medical condition or are unsure which activity is suitable, ask a healthcare professional."
+    ],
+    "sleep": [
+        "Good sleep supports physical and mental wellbeing. Maintain a regular sleep schedule, reduce screen use before bedtime and keep your sleeping environment comfortable.",
+        "Try going to bed and waking up at consistent times. A calm bedtime routine and limiting caffeine late in the day may help.",
+        "Sleep needs vary by age and individual. If sleep problems continue or affect your daily life, consider speaking with a healthcare professional."
+    ],
+    "nutrition": [
+        "A balanced diet generally includes a variety of vegetables, fruits, whole grains, protein sources and suitable amounts of healthy fats.",
+        "Try to eat a variety of foods and maintain regular meals. Individual nutrition needs can differ based on age, activity and health conditions.",
+        "Healthy eating supports energy and normal body functions. If you have special dietary needs or a medical condition, a qualified healthcare professional or dietitian can guide you."
+    ],
+    "stress_management": [
+        "You may find it helpful to take a short break, breathe slowly, talk with someone you trust and maintain regular sleep and activity.",
+        "Stress can affect wellbeing. Try breaking tasks into smaller steps and making time for activities that help you relax.",
+        "If stress or anxiety is persistent, overwhelming or interfering with daily life, consider speaking with a qualified mental health professional."
+    ],
+    "medical_disclaimer": [
+        "I am not a doctor and cannot provide a medical diagnosis or prescribe medication. I provide general educational health information. Please consult a qualified healthcare professional for medical advice.",
+        "Diagnova AI is a health information assistant, not a replacement for a doctor. A healthcare professional can assess your individual symptoms and medical history.",
+        "I can explain general health topics, but I cannot confirm a disease or recommend prescription treatment. Please seek professional medical guidance for personal concerns."
+    ],
+    "emergency": [
+        "These symptoms may require emergency medical attention. Please contact local emergency services or go to the nearest emergency department immediately. Do not rely on this chatbot for emergency care.",
+        "If someone is unconscious, struggling to breathe or experiencing severe chest pain, seek emergency help immediately.",
+        "This may be a medical emergency. Please get urgent professional help now and do not wait for chatbot advice."
+    ],
+    "thanks": [
+        "You are welcome! Stay healthy.",
+        "Glad I could help.",
+        "You are welcome. Feel free to ask general health questions.",
+        "Happy to help! Take care of yourself.",
+        "I am glad the information was useful."
+    ],
+    "unknown_or_unclear": [
+        "I can help with general health information and wellness topics. Could you ask your question in a little more detail?",
+        "I am not sure I understood your question. Please try using different words or ask about a health topic.",
+        "I can answer questions about common health topics, symptoms in general, nutrition, sleep, hydration and healthy habits.",
+        "Could you explain what you would like to know? I will try to provide general health information."
+    ]
+}

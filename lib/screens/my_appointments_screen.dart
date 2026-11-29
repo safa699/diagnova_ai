@@ -3,10 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-const Color appointmentNavy = Color(0xFF102A43);
-const Color appointmentTeal = Color(0xFF087E8B);
-const Color appointmentBackground = Color(0xFFF6F9FC);
-
 class MyAppointmentsScreen extends StatefulWidget {
   const MyAppointmentsScreen({super.key});
 
@@ -17,86 +13,65 @@ class MyAppointmentsScreen extends StatefulWidget {
 
 class _MyAppointmentsScreenState
     extends State<MyAppointmentsScreen> {
-  String selectedTab = 'Upcoming';
+  int selectedTab = 0;
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
+  // Diagnova AI Theme Colors
+  static const Color primaryTeal = Color(0xFF087E8B);
+  static const Color darkNavy = Color(0xFF102A43);
+  static const Color mintGreen = Color(0xFF65BFA9);
+  static const Color lightGreen = Color(0xFFE8F7F2);
+  static const Color aqua = Color(0xFFDDF4F5);
+  static const Color softBlue = Color(0xFFE7F0FA);
+  static const Color backgroundColor = Color(0xFFF4FAF9);
 
-  // Upcoming tab includes both Pending and Upcoming.
-  bool _isUpcoming(String status) {
-    return status == 'Pending' || status == 'Upcoming';
+  final User? currentUser = FirebaseAuth.instance.currentUser;
+
+  Stream<QuerySnapshot> getAppointments() {
+    return FirebaseFirestore.instance
+        .collection('appointments')
+        .where('patientId', isEqualTo: currentUser!.uid)
+        .snapshots();
   }
 
-  String _formatDate(dynamic value) {
-    DateTime? date;
-
-    if (value is Timestamp) {
-      date = value.toDate();
-    } else if (value is DateTime) {
-      date = value;
-    }
-
-    if (date == null) {
-      return 'Date not available';
-    }
-
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  bool isUpcoming(String status) {
+    return status.toLowerCase() == 'pending' ||
+        status.toLowerCase() == 'upcoming' ||
+        status.toLowerCase() == 'confirmed';
   }
 
-  Future<void> _cancelAppointment(
-      String appointmentId,
-      ) async {
-    final shouldCancel = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Cancel Appointment?'),
-          content: const Text(
-            'Are you sure you want to cancel this appointment?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
-              child: const Text('No'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
-              child: const Text(
-                'Yes, Cancel',
-                style: TextStyle(color: Colors.red),
-              ),
-            ),
-          ],
-        );
-      },
-    );
+  List<QueryDocumentSnapshot> filterAppointments(
+      List<QueryDocumentSnapshot> appointments,
+      ) {
+    if (selectedTab == 0) {
+      return appointments.where((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        final status = data['status']?.toString() ?? '';
+        return isUpcoming(status);
+      }).toList();
+    }
 
-    if (shouldCancel != true) return;
+    if (selectedTab == 1) {
+      return appointments.where((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        final status =
+        (data['status']?.toString() ?? '').toLowerCase();
+        return status == 'completed';
+      }).toList();
+    }
 
+    return appointments.where((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      final status =
+      (data['status']?.toString() ?? '').toLowerCase();
+      return status == 'cancelled';
+    }).toList();
+  }
+
+  Future<void> cancelAppointment(String documentId) async {
     try {
-      await _firestore
+      await FirebaseFirestore.instance
           .collection('appointments')
-          .doc(appointmentId)
+          .doc(documentId)
           .update({
         'status': 'Cancelled',
         'cancelledAt': FieldValue.serverTimestamp(),
@@ -107,6 +82,7 @@ class _MyAppointmentsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Appointment cancelled successfully'),
+          backgroundColor: primaryTeal,
         ),
       );
     } catch (e) {
@@ -114,461 +90,834 @@ class _MyAppointmentsScreenState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not cancel appointment: $e'),
+          content: Text('Unable to cancel appointment: $e'),
+          backgroundColor: Colors.redAccent,
         ),
       );
+    }
+  }
+
+  void showCancelDialog(String documentId) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          title: const Text(
+            'Cancel Appointment?',
+            style: TextStyle(
+              color: darkNavy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: const Text(
+            'Are you sure you want to cancel this appointment?',
+            style: TextStyle(
+              color: Colors.black54,
+              height: 1.5,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text(
+                'No, Keep It',
+                style: TextStyle(color: primaryTeal),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryTeal,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                cancelAppointment(documentId);
+              },
+              child: const Text('Yes, Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  String formatDate(dynamic date) {
+    DateTime? parsedDate;
+
+    if (date is Timestamp) {
+      parsedDate = date.toDate();
+    } else if (date is DateTime) {
+      parsedDate = date;
+    } else if (date is String) {
+      parsedDate = DateTime.tryParse(date);
+    }
+
+    if (parsedDate == null) {
+      return date?.toString() ?? 'Date not available';
+    }
+
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+
+    return '${parsedDate.day} ${months[parsedDate.month - 1]} ${parsedDate.year}';
+  }
+
+  Color getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'completed':
+        return const Color(0xFF239B75);
+      case 'cancelled':
+        return const Color(0xFFE36D6D);
+      case 'confirmed':
+        return const Color(0xFF2586B8);
+      default:
+        return const Color(0xFFB58B32);
+    }
+  }
+
+  Color getStatusBackground(String status) {
+    switch (status.toLowerCase()) {
+      case 'completed':
+        return const Color(0xFFE2F6ED);
+      case 'cancelled':
+        return const Color(0xFFFFEAEA);
+      case 'confirmed':
+        return const Color(0xFFE4F3FC);
+      default:
+        return const Color(0xFFFFF5DC);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = _auth.currentUser;
-
-    if (user == null) {
-      return Scaffold(
-        backgroundColor: appointmentBackground,
-        appBar: AppBar(
-          backgroundColor: appointmentNavy,
-          foregroundColor: Colors.white,
-          title: const Text('My Appointments'),
-        ),
-        body: const Center(
-          child: Text(
-            'Please login to view your appointments.',
-            style: TextStyle(
-              color: appointmentNavy,
-              fontSize: 16,
-            ),
-          ),
+    if (currentUser == null) {
+      return const Scaffold(
+        body: Center(
+          child: Text('Please login to view your appointments'),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: appointmentBackground,
-      appBar: AppBar(
-        backgroundColor: appointmentNavy,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          'My Appointments',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
+      backgroundColor: backgroundColor,
+      body: Stack(
+        children: [
+          // Soft colorful background
+          Positioned(
+            top: -100,
+            right: -80,
+            child: _backgroundCircle(
+              250,
+              const Color(0xFFD4F0E8),
+            ),
           ),
+          Positioned(
+            top: 300,
+            left: -100,
+            child: _backgroundCircle(
+              220,
+              const Color(0xFFDDF3F5),
+            ),
+          ),
+          Positioned(
+            bottom: -100,
+            right: -60,
+            child: _backgroundCircle(
+              240,
+              const Color(0xFFE0F0FA),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                _buildHeader(),
+
+                const SizedBox(height: 22),
+
+                _buildTabs(),
+
+                const SizedBox(height: 18),
+
+                Expanded(
+                  child: StreamBuilder<QuerySnapshot>(
+                    stream: getAppointments(),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState ==
+                          ConnectionState.waiting) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: primaryTeal,
+                          ),
+                        );
+                      }
+
+                      if (snapshot.hasError) {
+                        return _buildMessage(
+                          Icons.error_outline,
+                          'Something went wrong',
+                          'Please try again later.',
+                        );
+                      }
+
+                      if (!snapshot.hasData ||
+                          snapshot.data!.docs.isEmpty) {
+                        return _buildMessage(
+                          Icons.calendar_month_outlined,
+                          'No Appointments Yet',
+                          'Your appointments will appear here.',
+                        );
+                      }
+
+                      final allAppointments =
+                      snapshot.data!.docs.toList();
+
+                      allAppointments.sort((a, b) {
+                        final dataA =
+                        a.data() as Map<String, dynamic>;
+                        final dataB =
+                        b.data() as Map<String, dynamic>;
+
+                        final dateA =
+                            dataA['appointmentDate']?.toString() ?? '';
+                        final dateB =
+                            dataB['appointmentDate']?.toString() ?? '';
+
+                        return dateA.compareTo(dateB);
+                      });
+
+                      final appointments =
+                      filterAppointments(allAppointments);
+
+                      if (appointments.isEmpty) {
+                        return _buildMessage(
+                          Icons.event_available_outlined,
+                          'No Appointments Found',
+                          'There are no appointments in this category.',
+                        );
+                      }
+
+                      return ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(
+                          18, 4, 18, 25,
+                        ),
+                        itemCount: appointments.length,
+                        itemBuilder: (context, index) {
+                          final doc = appointments[index];
+                          final data =
+                          doc.data() as Map<String, dynamic>;
+
+                          return _buildAppointmentCard(
+                            data,
+                            doc.id,
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _backgroundCircle(double size, Color color) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withOpacity(0.55),
+      ),
+    );
+  }
+
+  // Updated Medical Records Matching Header
+  Widget _buildHeader() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 25),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFF102A43),
+            Color(0xFF087E8B),
+            Color(0xFF65BFA9),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          stops: [0.0, 0.55, 1.0],
+        ),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(32),
+          bottomRight: Radius.circular(32),
         ),
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header banner
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: appointmentNavy,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(25),
-                  bottomRight: Radius.circular(25),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              // Light Aqua Icon Tile
+              Container(
+                height: 45,
+                width: 45,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDDF4F5),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Icon(
+                  Icons.calendar_month_rounded,
+                  color: primaryTeal,
+                  size: 25,
                 ),
               ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Your Health, Your Schedule',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
-                    ),
+
+              const SizedBox(width: 12),
+
+              const Expanded(
+                child: Text(
+                  'Diagnova AI',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
                   ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Manage your doctor appointments easily.',
-                    style: TextStyle(
-                      color: Colors.white70,
-                    ),
-                  ),
+                ),
+              ),
+
+              // Mint Green Icon Tile
+              Container(
+                height: 43,
+                width: 43,
+                decoration: BoxDecoration(
+                  color: mintGreen,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: darkNavy,
+                  size: 23,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 27),
+
+          const Text(
+            'My Appointments',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 27,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.2,
+            ),
+          ),
+
+          const SizedBox(height: 7),
+
+          Text(
+            'Manage and track your doctor appointments',
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.92),
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // Aqua and Mint Information Strip
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 13,
+            ),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFFDDF4F5),
+                  Color(0xFFCDEFE5),
                 ],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.35),
+              ),
+            ),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.health_and_safety_rounded,
+                  color: primaryTeal,
+                  size: 22,
+                ),
+                SizedBox(width: 11),
+                Expanded(
+                  child: Text(
+                    'Your health journey, organized in one place',
+                    style: TextStyle(
+                      color: darkNavy,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  color: primaryTeal,
+                  size: 13,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Appointment Tabs
+  Widget _buildTabs() {
+    final tabs = [
+      'Upcoming',
+      'Completed',
+      'Cancelled',
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: Container(
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.85),
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(
+            color: const Color(0xFFDCEFEA),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: primaryTeal.withOpacity(0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: List.generate(tabs.length, (index) {
+            final isSelected = selectedTab == index;
+
+            return Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    selectedTab = index;
+                  });
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: isSelected
+                        ? const LinearGradient(
+                      colors: [
+                        Color(0xFF102A43),
+                        Color(0xFF087E8B),
+                        Color(0xFF65BFA9),
+                      ],
+                    )
+                        : null,
+                    color: isSelected ? null : Colors.transparent,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Center(
+                    child: Text(
+                      tabs[index],
+                      style: TextStyle(
+                        color: isSelected
+                            ? Colors.white
+                            : darkNavy.withOpacity(0.65),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  // Appointment Card
+  Widget _buildAppointmentCard(
+      Map<String, dynamic> data,
+      String documentId,
+      ) {
+    final doctorName =
+        data['doctorName']?.toString() ?? 'Doctor';
+
+    final specialty =
+        data['specialty']?.toString() ?? 'General Physician';
+
+    final date = formatDate(data['appointmentDate']);
+
+    final time =
+        data['appointmentTime']?.toString() ?? 'Not specified';
+
+    final type =
+        data['appointmentType']?.toString() ?? 'Consultation';
+
+    final status =
+        data['status']?.toString() ?? 'Pending';
+
+    final imageUrl = data['image']?.toString() ?? '';
+
+    final canCancel = isUpcoming(status);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 17),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.97),
+        borderRadius: BorderRadius.circular(23),
+        border: Border.all(
+          color: const Color(0xFFDDEFEA),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: primaryTeal.withOpacity(0.075),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 70,
+                  width: 70,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xFFDDF4F5),
+                        Color(0xFFCDEFE5),
+                        Color(0xFFE7F0FA),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: imageUrl.isNotEmpty
+                      ? Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) {
+                      return const Icon(
+                        Icons.person_rounded,
+                        color: primaryTeal,
+                        size: 38,
+                      );
+                    },
+                  )
+                      : const Icon(
+                    Icons.person_rounded,
+                    color: primaryTeal,
+                    size: 38,
+                  ),
+                ),
+
+                const SizedBox(width: 14),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        doctorName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: darkNavy,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      Text(
+                        specialty,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: primaryTeal,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: getStatusBackground(status),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          status,
+                          style: TextStyle(
+                            color: getStatusColor(status),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const Icon(
+                  Icons.more_horiz_rounded,
+                  color: Color(0xFF9BB5B3),
+                ),
+              ],
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Divider(
+              color: const Color(0xFFDDEFEA).withOpacity(0.9),
+              height: 1,
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _detailItem(
+                    Icons.calendar_month_rounded,
+                    'Date',
+                    date,
+                    lightGreen,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _detailItem(
+                    Icons.access_time_rounded,
+                    'Time',
+                    time,
+                    aqua,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 15),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _detailItem(
+                    Icons.medical_services_outlined,
+                    'Appointment',
+                    type,
+                    softBlue,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          if (canCancel)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: SizedBox(
+                width: double.infinity,
+                height: 44,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    showCancelDialog(documentId);
+                  },
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 17,
+                  ),
+                  label: const Text(
+                    'Cancel Appointment',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFE16D6D),
+                    side: const BorderSide(
+                      color: Color(0xFFF3CACA),
+                    ),
+                    backgroundColor: const Color(0xFFFFF7F6),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // Appointment Detail Item
+  Widget _detailItem(
+      IconData icon,
+      String title,
+      String value,
+      Color background,
+      ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 11,
+      ),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: primaryTeal,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Color(0xFF78918F),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: darkNavy,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Empty / Error Message
+  Widget _buildMessage(
+      IconData icon,
+      String title,
+      String subtitle,
+      ) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 35),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              height: 100,
+              width: 100,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFFDDF4F5),
+                    Color(0xFFCDEFE5),
+                    Color(0xFFE7F0FA),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: 46,
+                color: primaryTeal,
               ),
             ),
 
             const SizedBox(height: 20),
 
-            // Tabs
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-              ),
-              child: Row(
-                children: [
-                  _buildTab('Upcoming'),
-                  const SizedBox(width: 8),
-                  _buildTab('Completed'),
-                  const SizedBox(width: 8),
-                  _buildTab('Cancelled'),
-                ],
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: darkNavy,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
               ),
             ),
 
-            const SizedBox(height: 15),
+            const SizedBox(height: 8),
 
-            // Firebase appointments
-            Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                stream: _firestore
-                    .collection('appointments')
-                    .where('patientId', isEqualTo: user.uid)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState ==
-                      ConnectionState.waiting) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: appointmentTeal,
-                      ),
-                    );
-                  }
-
-                  if (snapshot.hasError) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Text(
-                          'Unable to load appointments.\n${snapshot.error}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.red,
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-
-                  final documents =
-                      snapshot.data?.docs ?? [];
-
-                  final filteredDocuments =
-                  documents.where((document) {
-                    final data =
-                    document.data() as Map<String, dynamic>;
-
-                    final status =
-                    (data['status'] ?? '').toString();
-
-                    if (selectedTab == 'Upcoming') {
-                      return _isUpcoming(status);
-                    }
-
-                    if (selectedTab == 'Completed') {
-                      return status == 'Completed';
-                    }
-
-                    return status == 'Cancelled';
-                  }).toList();
-
-                  if (filteredDocuments.isEmpty) {
-                    return _emptyState();
-                  }
-
-                  return ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: filteredDocuments.length,
-                    itemBuilder: (context, index) {
-                      final document =
-                      filteredDocuments[index];
-
-                      final appointment =
-                      document.data()
-                      as Map<String, dynamic>;
-
-                      return _appointmentCard(
-                        appointment,
-                        document.id,
-                      );
-                    },
-                  );
-                },
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFF829B99),
+                fontSize: 13,
+                height: 1.5,
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _emptyState() {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.calendar_month,
-            size: 65,
-            color: appointmentTeal,
-          ),
-          SizedBox(height: 12),
-          Text(
-            'No appointments found',
-            style: TextStyle(
-              color: appointmentNavy,
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          SizedBox(height: 6),
-          Text(
-            'Your appointments will appear here.',
-            style: TextStyle(
-              color: Colors.grey,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTab(String tab) {
-    final isSelected = selectedTab == tab;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            selectedTab = tab;
-          });
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            vertical: 12,
-          ),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? appointmentTeal
-                : Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: appointmentTeal,
-            ),
-          ),
-          child: Text(
-            tab,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: isSelected
-                  ? Colors.white
-                  : appointmentNavy,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _appointmentCard(
-      Map<String, dynamic> appointment,
-      String appointmentId,
-      ) {
-    final status =
-    (appointment['status'] ?? 'Pending').toString();
-
-    final doctor =
-    (appointment['doctorName'] ?? 'Doctor').toString();
-
-    final specialty =
-    (appointment['specialty'] ?? 'Specialist')
-        .toString();
-
-    final date = _formatDate(
-      appointment['appointmentDate'],
-    );
-
-    final time =
-    (appointment['appointmentTime'] ?? 'Not specified')
-        .toString();
-
-    final type =
-    (appointment['appointmentType'] ?? 'In-person')
-        .toString();
-
-    final image =
-    (appointment['image'] ?? '').toString();
-
-    final isCancelled = status == 'Cancelled';
-    final isCompleted = status == 'Completed';
-
-    final statusColor = isCancelled
-        ? Colors.red
-        : isCompleted
-        ? Colors.grey
-        : appointmentTeal;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: appointmentNavy.withOpacity(0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Doctor information
-          Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: image.isNotEmpty
-                    ? Image.network(
-                  image,
-                  width: 65,
-                  height: 70,
-                  fit: BoxFit.cover,
-                  errorBuilder:
-                      (context, error, stackTrace) {
-                    return _doctorPlaceholder();
-                  },
-                )
-                    : _doctorPlaceholder(),
-              ),
-
-              const SizedBox(width: 12),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      doctor,
-                      style: const TextStyle(
-                        color: appointmentNavy,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      specialty,
-                      style: const TextStyle(
-                        color: appointmentTeal,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      status,
-                      style: TextStyle(
-                        color: statusColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const Divider(height: 25),
-
-          // Date
-          Row(
-            children: [
-              const Icon(
-                Icons.calendar_month,
-                color: appointmentTeal,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  date,
-                  style: const TextStyle(
-                    color: appointmentNavy,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          // Time and appointment type
-          Row(
-            children: [
-              const Icon(
-                Icons.access_time,
-                color: appointmentTeal,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                time,
-                style: const TextStyle(
-                  color: appointmentNavy,
-                ),
-              ),
-              const Spacer(),
-              Flexible(
-                child: Text(
-                  type,
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(
-                    color: appointmentTeal,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          // Cancel button
-          if (_isUpcoming(status)) ...[
-            const SizedBox(height: 15),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () {
-                  _cancelAppointment(appointmentId);
-                },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.red,
-                  side: const BorderSide(
-                    color: Colors.red,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius:
-                    BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
-                  'Cancel Appointment',
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _doctorPlaceholder() {
-    return Container(
-      width: 65,
-      height: 70,
-      color: const Color(0xFFEAF3F5),
-      child: const Icon(
-        Icons.person,
-        color: appointmentTeal,
-        size: 35,
       ),
     );
   }

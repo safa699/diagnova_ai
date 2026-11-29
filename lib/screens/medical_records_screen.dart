@@ -1,10 +1,15 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 const Color medicalNavy = Color(0xFF102A43);
 const Color medicalTeal = Color(0xFF087E8B);
-const Color medicalBackground = Color(0xFFF6F9FC);
+const Color medicalBackground = Color(0xFFF4FAF9);
+const Color medicalMint = Color(0xFF65BFA9);
+const Color medicalAqua = Color(0xFFDDF4F5);
+const Color medicalLightGreen = Color(0xFFE8F7F2);
+const Color medicalSoftBlue = Color(0xFFE7F0FA);
 
 class MedicalRecordsScreen extends StatefulWidget {
   const MedicalRecordsScreen({super.key});
@@ -16,9 +21,11 @@ class MedicalRecordsScreen extends StatefulWidget {
 
 class _MedicalRecordsScreenState
     extends State<MedicalRecordsScreen> {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseFirestore _firestore =
+      FirebaseFirestore.instance;
 
-  String get userId => FirebaseAuth.instance.currentUser!.uid;
+  String get userId =>
+      FirebaseAuth.instance.currentUser!.uid;
 
   DocumentReference<Map<String, dynamic>> get userDocument =>
       _firestore.collection('users').doc(userId);
@@ -32,6 +39,7 @@ class _MedicalRecordsScreenState
 
     if (user == null) {
       return const Scaffold(
+        backgroundColor: medicalBackground,
         body: Center(
           child: Text('Please login to view medical records.'),
         ),
@@ -40,77 +48,68 @@ class _MedicalRecordsScreenState
 
     return Scaffold(
       backgroundColor: medicalBackground,
-      appBar: AppBar(
-        backgroundColor: medicalNavy,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          'Medical Records',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-      ),
       floatingActionButton: FloatingActionButton.extended(
+        elevation: 5,
         backgroundColor: medicalTeal,
         foregroundColor: Colors.white,
-        icon: const Icon(Icons.add),
-        label: const Text('Add Record'),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          'Add Record',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
         onPressed: _addRecord,
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(18),
-          children: [
-            _buildHeader(),
-            const SizedBox(height: 20),
-            _buildHealthInformation(),
-            const SizedBox(height: 24),
-            _buildRecordsHeading(),
-            const SizedBox(height: 12),
-            _buildRecordsList(),
-            const SizedBox(height: 90),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: medicalNavy,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: const Row(
+      body: Stack(
         children: [
-          CircleAvatar(
-            radius: 28,
-            backgroundColor: Colors.white,
-            child: Icon(
-              Icons.folder_shared_outlined,
-              color: medicalTeal,
-              size: 30,
+          Positioned(
+            top: -90,
+            right: -90,
+            child: _backgroundCircle(
+              230,
+              const Color(0xFFD5F0E7),
             ),
           ),
-          SizedBox(width: 14),
-          Expanded(
+          Positioned(
+            top: 420,
+            left: -110,
+            child: _backgroundCircle(
+              230,
+              const Color(0xFFDDF3F5),
+            ),
+          ),
+          Positioned(
+            bottom: -100,
+            right: -80,
+            child: _backgroundCircle(
+              230,
+              const Color(0xFFE2F0FA),
+            ),
+          ),
+          SafeArea(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Your Health Records',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  'Keep your important health information in one place.',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
+                _buildHeader(),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      18,
+                      22,
+                      18,
+                      100,
+                    ),
+                    children: [
+                      _buildSectionHeading(
+                        'Personal Health Information',
+                        'Your important health details',
+                        Icons.health_and_safety_outlined,
+                      ),
+                      const SizedBox(height: 14),
+                      _buildHealthInformation(),
+                      const SizedBox(height: 27),
+                      _buildRecordsHeading(),
+                      const SizedBox(height: 14),
+                      _buildRecordsList(),
+                    ],
                   ),
                 ),
               ],
@@ -121,79 +120,272 @@ class _MedicalRecordsScreenState
     );
   }
 
-  Widget _buildHealthInformation() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _backgroundCircle(double size, Color color) {
+    return Container(
+      height: size,
+      width: size,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.55),
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+
+  // HEADER
+
+  Widget _buildHeader() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 17, 20, 25),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFF102A43), // Deep Navy
+            Color(0xFF087E8B), // Teal
+            Color(0xFF65BFA9), // Mint Green
+          ],
+          stops: [0.0, 0.58, 1.0],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(30),
+          bottomRight: Radius.circular(30),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 43,
+                width: 43,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDDF4F5),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.folder_shared_outlined,
+                  color: Color(0xFF087E8B),
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Diagnova AI',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF65BFA9),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.health_and_safety_outlined,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 25),
+          const Text(
+            'Medical Records',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 27,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 7),
+          const Text(
+            'Your health information, safely organized.',
+            style: TextStyle(
+              color: Color(0xFFE0F5EF),
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 19),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFF087E8B),
+                  Color(0xFF42A99D),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: Colors.white24,
+              ),
+            ),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.lock_outline_rounded,
+                  color: Colors.white,
+                  size: 19,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Keep your medical history in one place',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  // SECTION HEADING
+
+  Widget _buildSectionHeading(
+      String title,
+      String subtitle,
+      IconData icon,
+      ) {
+    return Row(
       children: [
-        const Text(
-          'Personal Health Information',
-          style: TextStyle(
-            color: medicalNavy,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+        Container(
+          padding: const EdgeInsets.all(11),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [
+                Color(0xFFD9F2E9),
+                Color(0xFFDDF2F6),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(
+            icon,
+            color: medicalTeal,
+            size: 22,
           ),
         ),
-        const SizedBox(height: 12),
-        StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: userDocument.snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return _errorCard(
-                'Could not load health information.',
-              );
-            }
-
-            if (snapshot.connectionState ==
-                ConnectionState.waiting) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: medicalTeal,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: medicalNavy,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
                 ),
-              );
-            }
-
-            final data = snapshot.data?.data() ?? {};
-            final medicalInfo =
-            Map<String, dynamic>.from(
-              data['medicalInfo'] ?? {},
-            );
-
-            final items = [
-              {
-                'title': 'Blood Group',
-                'icon': Icons.bloodtype_outlined,
-                'value': medicalInfo['Blood Group'] ?? 'Not added',
-              },
-              {
-                'title': 'Allergies',
-                'icon': Icons.warning_amber_rounded,
-                'value': medicalInfo['Allergies'] ?? 'Not added',
-              },
-              {
-                'title': 'Medications',
-                'icon': Icons.medication_outlined,
-                'value': medicalInfo['Medications'] ?? 'Not added',
-              },
-              {
-                'title': 'Medical Conditions',
-                'icon': Icons.health_and_safety_outlined,
-                'value':
-                medicalInfo['Medical Conditions'] ?? 'Not added',
-              },
-            ];
-
-            return Column(
-              children: items.map((item) {
-                return _healthInfoCard(
-                  title: item['title'] as String,
-                  icon: item['icon'] as IconData,
-                  value: item['value'].toString(),
-                );
-              }).toList(),
-            );
-          },
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  color: Color(0xFF829B99),
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
+    );
+  }
+
+  // PERSONAL HEALTH INFORMATION
+
+  Widget _buildHealthInformation() {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: userDocument.snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return _errorCard(
+            'Could not load health information.',
+          );
+        }
+
+        if (snapshot.connectionState ==
+            ConnectionState.waiting) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(20),
+              child: CircularProgressIndicator(
+                color: medicalTeal,
+              ),
+            ),
+          );
+        }
+
+        final data = snapshot.data?.data() ?? {};
+
+        final medicalInfo = Map<String, dynamic>.from(
+          data['medicalInfo'] ?? {},
+        );
+
+        final items = [
+          {
+            'title': 'Blood Group',
+            'icon': Icons.bloodtype_outlined,
+            'value': medicalInfo['Blood Group'] ?? 'Not added',
+            'color': const Color(0xFFFFE7E7),
+            'iconColor': const Color(0xFFD66B73),
+          },
+          {
+            'title': 'Allergies',
+            'icon': Icons.warning_amber_rounded,
+            'value': medicalInfo['Allergies'] ?? 'Not added',
+            'color': const Color(0xFFFFF1D9),
+            'iconColor': const Color(0xFFC18A35),
+          },
+          {
+            'title': 'Medications',
+            'icon': Icons.medication_outlined,
+            'value': medicalInfo['Medications'] ?? 'Not added',
+            'color': medicalAqua,
+            'iconColor': medicalTeal,
+          },
+          {
+            'title': 'Medical Conditions',
+            'icon': Icons.health_and_safety_outlined,
+            'value':
+            medicalInfo['Medical Conditions'] ?? 'Not added',
+            'color': medicalSoftBlue,
+            'iconColor': const Color(0xFF5486B5),
+          },
+        ];
+
+        return Column(
+          children: items.map((item) {
+            return _healthInfoCard(
+              title: item['title'] as String,
+              icon: item['icon'] as IconData,
+              value: item['value'].toString(),
+              cardColor: item['color'] as Color,
+              iconColor: item['iconColor'] as Color,
+            );
+          }).toList(),
+        );
+      },
     );
   }
 
@@ -201,29 +393,44 @@ class _MedicalRecordsScreenState
     required String title,
     required IconData icon,
     required String value,
+    required Color cardColor,
+    required Color iconColor,
   }) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 11),
       padding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 14,
+        horizontal: 14,
+        vertical: 13,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: cardColor.withOpacity(0.9),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: medicalTeal.withOpacity(0.045),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
-              color: medicalTeal.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
+              color: cardColor,
+              borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(icon, color: medicalTeal),
+            child: Icon(
+              icon,
+              color: iconColor,
+              size: 22,
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,15 +439,17 @@ class _MedicalRecordsScreenState
                   title,
                   style: const TextStyle(
                     color: medicalNavy,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 5),
                 Text(
                   value,
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 13,
+                  style: const TextStyle(
+                    color: Color(0xFF829B99),
+                    fontSize: 12,
+                    height: 1.4,
                   ),
                 ),
               ],
@@ -251,6 +460,7 @@ class _MedicalRecordsScreenState
             icon: const Icon(
               Icons.edit_outlined,
               color: medicalTeal,
+              size: 21,
             ),
             onPressed: () => _editHealthInfo(title, value),
           ),
@@ -259,28 +469,70 @@ class _MedicalRecordsScreenState
     );
   }
 
+  // MEDICAL DOCUMENTS HEADING
+
   Widget _buildRecordsHeading() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
-          'Medical Documents',
-          style: TextStyle(
-            color: medicalNavy,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+        Container(
+          padding: const EdgeInsets.all(11),
+          decoration: BoxDecoration(
+            color: medicalLightGreen,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: const Icon(
+            Icons.folder_open_outlined,
+            color: medicalTeal,
+            size: 22,
           ),
         ),
-        Text(
-          'Saved in Firebase',
-          style: TextStyle(
-            color: Colors.grey.shade600,
-            fontSize: 11,
+        const SizedBox(width: 12),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Medical Documents',
+                style: TextStyle(
+                  color: medicalNavy,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                'Your saved reports and prescriptions',
+                style: TextStyle(
+                  color: Color(0xFF829B99),
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 9,
+            vertical: 6,
+          ),
+          decoration: BoxDecoration(
+            color: medicalAqua,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Text(
+            'Firebase',
+            style: TextStyle(
+              color: medicalTeal,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
     );
   }
+
+  // MEDICAL RECORDS LIST
 
   Widget _buildRecordsList() {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -310,33 +562,51 @@ class _MedicalRecordsScreenState
 
         if (documents.isEmpty) {
           return Container(
-            padding: const EdgeInsets.all(25),
+            padding: const EdgeInsets.all(26),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: const Color(0xFFDDEFEA),
+              ),
             ),
             child: Column(
               children: [
-                Icon(
-                  Icons.folder_open_outlined,
-                  size: 45,
-                  color: Colors.grey.shade400,
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'No medical records yet',
-                  style: TextStyle(
-                    color: medicalNavy,
-                    fontWeight: FontWeight.w600,
+                Container(
+                  height: 82,
+                  width: 82,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFFD9F2E9),
+                        Color(0xFFDDF2F6),
+                      ],
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.folder_open_outlined,
+                    size: 39,
+                    color: medicalTeal,
                   ),
                 ),
-                const SizedBox(height: 5),
-                Text(
-                  'Tap Add Record to save your first record.',
+                const SizedBox(height: 15),
+                const Text(
+                  'No Medical Records Yet',
+                  style: TextStyle(
+                    color: medicalNavy,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                const Text(
+                  'Tap Add Record to save your first medical document.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 13,
+                    color: Color(0xFF829B99),
+                    fontSize: 12,
+                    height: 1.5,
                   ),
                 ),
               ],
@@ -370,26 +640,47 @@ class _MedicalRecordsScreenState
     required String recordId,
     required Map<String, dynamic> record,
   }) {
-    final title = record['title']?.toString() ?? 'Medical Record';
-    final type = record['type']?.toString() ?? 'Other';
-    final doctor = record['doctor']?.toString() ?? 'Not specified';
+    final title =
+        record['title']?.toString() ?? 'Medical Record';
+
+    final type =
+        record['type']?.toString() ?? 'Other';
+
+    final doctor =
+        record['doctor']?.toString() ?? 'Not specified';
+
     final date = _formatDate(record['recordDate']);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 13),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFFDDEFEA),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: medicalTeal.withOpacity(0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            height: 54,
+            width: 54,
             decoration: BoxDecoration(
-              color: medicalTeal.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFFD9F2E9),
+                  Color(0xFFDDF2F6),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(15),
             ),
             child: Icon(
               _recordIcon(type),
@@ -397,7 +688,7 @@ class _MedicalRecordsScreenState
               size: 26,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,24 +699,27 @@ class _MedicalRecordsScreenState
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: medicalNavy,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 6),
                 Text(
                   '$type • $date',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 12,
+                  style: const TextStyle(
+                    color: medicalTeal,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text(
                   'Doctor: $doctor',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 12,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF829B99),
+                    fontSize: 11,
                   ),
                 ),
               ],
@@ -433,8 +727,8 @@ class _MedicalRecordsScreenState
           ),
           PopupMenuButton<String>(
             icon: const Icon(
-              Icons.more_vert,
-              color: medicalNavy,
+              Icons.more_vert_rounded,
+              color: medicalTeal,
             ),
             onSelected: (value) {
               if (value == 'view') {
@@ -446,11 +740,31 @@ class _MedicalRecordsScreenState
             itemBuilder: (context) => const [
               PopupMenuItem(
                 value: 'view',
-                child: Text('View Details'),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.visibility_outlined,
+                      color: medicalTeal,
+                      size: 19,
+                    ),
+                    SizedBox(width: 9),
+                    Text('View Details'),
+                  ],
+                ),
               ),
               PopupMenuItem(
                 value: 'delete',
-                child: Text('Delete Record'),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.delete_outline,
+                      color: Colors.redAccent,
+                      size: 19,
+                    ),
+                    SizedBox(width: 9),
+                    Text('Delete Record'),
+                  ],
+                ),
               ),
             ],
           ),
@@ -458,6 +772,8 @@ class _MedicalRecordsScreenState
       ),
     );
   }
+
+  // EDIT HEALTH INFORMATION
 
   Future<void> _editHealthInfo(
       String title,
@@ -494,11 +810,15 @@ class _MedicalRecordsScreenState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not save health information: $e'),
+          content: Text(
+            'Could not save health information: $e',
+          ),
         ),
       );
     }
   }
+
+  // ADD MEDICAL RECORD
 
   Future<void> _addRecord() async {
     final result = await showDialog<Map<String, dynamic>>(
@@ -535,17 +855,30 @@ class _MedicalRecordsScreenState
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not add record: $e')),
+        SnackBar(
+          content: Text('Could not add record: $e'),
+        ),
       );
     }
   }
+
+  // DELETE MEDICAL RECORD
 
   Future<void> _deleteRecord(String recordId) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Delete Medical Record'),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            'Delete Medical Record',
+            style: TextStyle(
+              color: medicalNavy,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           content: const Text(
             'Are you sure you want to delete this record?',
           ),
@@ -553,15 +886,19 @@ class _MedicalRecordsScreenState
             TextButton(
               onPressed: () =>
                   Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: medicalTeal),
+              ),
             ),
-            TextButton(
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE36D6D),
+                foregroundColor: Colors.white,
+              ),
               onPressed: () =>
                   Navigator.of(dialogContext).pop(true),
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: Colors.red),
-              ),
+              child: const Text('Delete'),
             ),
           ],
         );
@@ -585,18 +922,29 @@ class _MedicalRecordsScreenState
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not delete record: $e')),
+        SnackBar(
+          content: Text('Could not delete record: $e'),
+        ),
       );
     }
   }
+
+  // VIEW RECORD DETAILS
 
   void _viewRecord(Map<String, dynamic> record) {
     showDialog<void>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           title: Text(
             record['title']?.toString() ?? 'Medical Record',
+            style: const TextStyle(
+              color: medicalNavy,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           content: SingleChildScrollView(
             child: Column(
@@ -673,14 +1021,31 @@ class _MedicalRecordsScreenState
 
   Widget _errorCard(String message) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFF2D5D5),
+        ),
       ),
-      child: Text(
-        message,
-        style: const TextStyle(color: Colors.red),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.error_outline,
+            color: Colors.redAccent,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: Colors.redAccent,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -705,11 +1070,15 @@ class _MedicalRecordsScreenState
   DateTime _getDate(dynamic value) {
     if (value is Timestamp) return value.toDate();
     if (value is DateTime) return value;
+    if (value is String) {
+      return DateTime.tryParse(value) ?? DateTime(2000);
+    }
     return DateTime(2000);
   }
 
   String _formatDate(dynamic value) {
     final date = _getDate(value);
+
     return '${date.day.toString().padLeft(2, '0')}/'
         '${date.month.toString().padLeft(2, '0')}/'
         '${date.year}';
@@ -717,8 +1086,7 @@ class _MedicalRecordsScreenState
 }
 
 // ------------------------------------------------------------
-// Separate dialog widget for editing health information.
-// The TextEditingController is disposed by this widget's State.
+// EDIT HEALTH INFORMATION DIALOG
 // ------------------------------------------------------------
 
 class EditHealthInfoDialog extends StatefulWidget {
@@ -757,17 +1125,28 @@ class _EditHealthInfoDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Edit ${widget.title}'),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      title: Text(
+        'Edit ${widget.title}',
+        style: const TextStyle(
+          color: medicalNavy,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
       content: TextField(
         controller: _controller,
         maxLines: 3,
         decoration: InputDecoration(
           hintText: 'Enter ${widget.title.toLowerCase()}',
+          filled: true,
+          fillColor: medicalBackground,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(13),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(13),
             borderSide: const BorderSide(
               color: medicalTeal,
               width: 2,
@@ -778,7 +1157,10 @@ class _EditHealthInfoDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text(
+            'Cancel',
+            style: TextStyle(color: medicalTeal),
+          ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -798,7 +1180,7 @@ class _EditHealthInfoDialogState
 }
 
 // ------------------------------------------------------------
-// Separate dialog widget for adding a medical record.
+// ADD MEDICAL RECORD DIALOG
 // ------------------------------------------------------------
 
 class AddMedicalRecordDialog extends StatefulWidget {
@@ -843,6 +1225,19 @@ class _AddMedicalRecordDialogState
       initialDate: _selectedDate,
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: medicalTeal,
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: medicalNavy,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (!mounted || selected == null) return;
@@ -867,6 +1262,9 @@ class _AddMedicalRecordDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+      ),
       title: const Text(
         'Add Medical Record',
         style: TextStyle(
@@ -886,13 +1284,14 @@ class _AddMedicalRecordDialogState
                   controller: _titleController,
                   decoration: _inputDecoration('Record Title'),
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
+                    if (value == null ||
+                        value.trim().isEmpty) {
                       return 'Please enter a title';
                     }
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
                 DropdownButtonFormField<String>(
                   value: _selectedType,
                   decoration: _inputDecoration('Record Type'),
@@ -909,28 +1308,29 @@ class _AddMedicalRecordDialogState
                     });
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
                 TextFormField(
                   controller: _doctorController,
                   decoration: _inputDecoration('Doctor Name'),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
                 TextFormField(
                   controller: _notesController,
                   maxLines: 3,
                   decoration: _inputDecoration('Notes'),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
                 InkWell(
                   onTap: _pickDate,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(13),
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
+                      color: medicalLightGreen,
+                      borderRadius: BorderRadius.circular(13),
                       border: Border.all(
-                        color: Colors.grey.shade400,
+                        color: const Color(0xFFD4EAE3),
                       ),
-                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
@@ -939,10 +1339,20 @@ class _AddMedicalRecordDialogState
                           color: medicalTeal,
                         ),
                         const SizedBox(width: 10),
-                        Text(
-                          'Date: ${_selectedDate.day.toString().padLeft(2, '0')}/'
-                              '${_selectedDate.month.toString().padLeft(2, '0')}/'
-                              '${_selectedDate.year}',
+                        Expanded(
+                          child: Text(
+                            'Date: ${_selectedDate.day.toString().padLeft(2, '0')}/'
+                                '${_selectedDate.month.toString().padLeft(2, '0')}/'
+                                '${_selectedDate.year}',
+                            style: const TextStyle(
+                              color: medicalNavy,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.keyboard_arrow_down,
+                          color: medicalTeal,
                         ),
                       ],
                     ),
@@ -956,12 +1366,18 @@ class _AddMedicalRecordDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text(
+            'Cancel',
+            style: TextStyle(color: medicalTeal),
+          ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: medicalTeal,
             foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(11),
+            ),
           ),
           onPressed: _saveRecord,
           child: const Text('Save Record'),
@@ -973,11 +1389,19 @@ class _AddMedicalRecordDialogState
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
       labelText: label,
+      filled: true,
+      fillColor: medicalBackground,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(
+          color: Color(0xFFDCEAE7),
+        ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(13),
         borderSide: const BorderSide(
           color: medicalTeal,
           width: 2,

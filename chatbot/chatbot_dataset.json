@@ -1,0 +1,491 @@
+
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": [
+        "Hello",
+        "Hi",
+        "Hey",
+        "Hey there",
+        "Assalam o Alaikum",
+        "Salam",
+        "Good morning",
+        "Good afternoon",
+        "Good evening",
+        "How are you",
+        "How are you doing",
+        "Hi chatbot",
+        "Hello assistant",
+        "Is anyone there",
+        "Can you help me",
+        "I want to ask something",
+        "Start chat",
+        "Greetings",
+        "Hi Diagnova",
+        "Hello Diagnova AI"
+      ],
+      "responses": [
+        "Hello! Welcome to Diagnova AI. How can I help you today?",
+        "Hi! I am your Diagnova AI health assistant. What would you like to know?",
+        "Assalam o Alaikum! I am here to help with general health information.",
+        "Hey there! Feel free to ask me a health-related question.",
+        "Welcome to Diagnova AI! How can I assist you?"
+      ]
+    },
+    {
+      "tag": "goodbye",
+      "patterns": [
+        "Bye",
+        "Goodbye",
+        "See you later",
+        "Allah Hafiz",
+        "Talk to you later",
+        "I am leaving",
+        "End chat",
+        "Good night",
+        "Bye bye",
+        "See you again",
+        "I have to go",
+        "That is all for now",
+        "Thanks bye",
+        "Take care",
+        "I will come back later"
+      ],
+      "responses": [
+        "Goodbye! Take care of your health.",
+        "Allah Hafiz! Stay healthy and take care.",
+        "See you again. Feel free to return whenever you need general health information.",
+        "Take care! Have a healthy day.",
+        "Goodbye! I hope you found our conversation helpful."
+      ]
+    },
+    {
+      "tag": "bot_identity",
+      "patterns": [
+        "Who are you",
+        "What is your name",
+        "Are you a chatbot",
+        "Tell me about yourself",
+        "What can you do",
+        "Who am I talking to",
+        "Are you human",
+        "Are you a real person",
+        "Are you an AI",
+        "Are you artificial intelligence",
+        "What is Diagnova AI",
+        "Introduce yourself",
+        "Tell me your identity",
+        "What are you",
+        "Are you a health assistant",
+        "What do you do",
+        "Who created you",
+        "What is your purpose",
+        "Are you a medical chatbot",
+        "Are you a virtual assistant"
+      ],
+      "responses": [
+        "I am Diagnova AI, your health information assistant.",
+        "I am an AI chatbot designed to provide general health information and wellness guidance.",
+        "My name is Diagnova AI. I can answer general health questions and share helpful wellness information.",
+        "I am a virtual health assistant. I can provide educational information, but I am not a doctor.",
+        "Diagnova AI is designed to support users with general health information and wellness questions."
+      ]
+    },
+    {
+      "tag": "bot_capabilities",
+      "patterns": [
+        "What can you help me with",
+        "How can you help me",
+        "What services do you provide",
+        "Can you answer health questions",
+        "Can you tell me about diseases",
+        "Can you give health tips",
+        "Can you explain symptoms",
+        "Can you help with wellness",
+        "What questions can I ask you",
+        "What topics do you know",
+        "Can you provide medical information",
+        "Can you help me understand health",
+        "Can you suggest healthy habits",
+        "Can you tell me about common illnesses",
+        "How does this chatbot work"
+      ],
+      "responses": [
+        "I can provide general health information, wellness tips and educational explanations about common health topics.",
+        "You can ask me about common symptoms, healthy lifestyle habits, hydration, sleep, exercise and general health awareness.",
+        "I can help explain health topics in simple language. I cannot diagnose diseases or prescribe medicines.",
+        "I am designed to support health education. For personal medical decisions, please consult a qualified healthcare professional."
+      ]
+    },
+    {
+      "tag": "common_cold",
+      "patterns": [
+        "What is common cold",
+        "Tell me about cold",
+        "Why do people get colds",
+        "What are cold symptoms",
+        "I have a runny nose and sneezing",
+        "I think I have a cold",
+        "What causes common cold",
+        "How does a cold spread",
+        "How can I feel better during a cold",
+        "What should I do for a cold",
+        "Can cold cause sore throat",
+        "Why am I sneezing",
+        "I have a blocked nose",
+        "I have a runny nose",
+        "How long does a cold usually last",
+        "What are signs of a cold",
+        "Can a cold cause cough",
+        "Cold and cough information",
+        "How can I prevent a cold",
+        "Is common cold caused by a virus"
+      ],
+      "responses": [
+        "The common cold is a viral infection that may cause a runny nose, sneezing, cough and sore throat. Rest and fluids may help. Consult a healthcare professional if symptoms are severe or persistent.",
+        "A common cold usually affects the nose and throat. Symptoms can include congestion, sneezing, coughing and mild tiredness. Take rest and stay hydrated.",
+        "Colds are commonly caused by respiratory viruses. Good hand hygiene, rest and avoiding close contact with sick people may help reduce spread.",
+        "Cold symptoms often improve with time. Seek medical advice if you have difficulty breathing, chest pain, a persistent high fever or worsening symptoms."
+      ]
+    },
+    {
+      "tag": "fever",
+      "patterns": [
+        "What is fever",
+        "I have a fever",
+        "Why is my temperature high",
+        "How can I manage fever",
+        "What should I do when I have fever",
+        "My body temperature is high",
+        "I feel feverish",
+        "What causes fever",
+        "How do I know if I have fever",
+        "Fever symptoms",
+        "I have temperature",
+        "How can I reduce fever safely",
+        "Is fever a sign of infection",
+        "I feel hot and tired",
+        "What should I do for a high temperature",
+        "Can fever cause weakness",
+        "How long can fever last",
+        "When should I see a doctor for fever",
+        "Fever and body pain",
+        "Tell me about high body temperature"
+      ],
+      "responses": [
+        "Fever is an increase in body temperature and can occur with infections. Rest, drink fluids and monitor your temperature. Seek medical advice if the fever is high, persistent or accompanied by concerning symptoms.",
+        "A fever may be your body's response to an infection or another condition. Keep yourself hydrated and rest. A healthcare professional can help determine its cause.",
+        "If you have a fever, monitor your temperature and other symptoms. Seek medical care if you feel very unwell or the fever continues.",
+        "Fever with breathing difficulty, confusion, severe weakness or other serious symptoms needs prompt medical evaluation."
+      ]
+    },
+    {
+      "tag": "headache",
+      "patterns": [
+        "I have a headache",
+        "Why does my head hurt",
+        "What causes headache",
+        "Tell me about headaches",
+        "My head is painful",
+        "My head hurts today",
+        "I feel pain in my head",
+        "What can trigger a headache",
+        "How can I care for a mild headache",
+        "Head pain causes",
+        "Can dehydration cause headache",
+        "Can stress cause headaches",
+        "Why do I keep getting headaches",
+        "What is a headache",
+        "Headache and tiredness",
+        "How to prevent headaches",
+        "I have a bad headache",
+        "My forehead hurts",
+        "I feel pressure in my head",
+        "What should I do when my head hurts",
+        "Can lack of sleep cause headache",
+        "Can screen time cause headache",
+        "Why do I get headaches frequently",
+        "Headache after studying",
+        "Headache after waking up",
+        "What are common headache triggers",
+        "How can I relieve a mild headache",
+        "Is headache related to stress",
+        "Headache information",
+        "I am feeling head pain"
+      ],
+      "responses": [
+        "Headaches can have several causes, including stress, dehydration or lack of sleep. Rest and drinking water may help. A severe, sudden or unusual headache needs urgent medical evaluation.",
+        "A mild headache may sometimes improve with rest, hydration and a comfortable environment. If headaches happen frequently or worsen, consult a healthcare professional.",
+        "Common headache triggers may include stress, missed meals, dehydration, sleep changes and prolonged screen use. Keeping a symptom diary may help identify personal triggers.",
+        "A sudden extremely severe headache, headache after a serious injury, or headache with weakness, confusion, vision changes or fever requires urgent medical attention."
+      ]
+    },
+    {
+      "tag": "healthy_lifestyle",
+      "patterns": [
+        "How can I stay healthy",
+        "Give me healthy lifestyle tips",
+        "How to improve my health",
+        "What are healthy habits",
+        "How can I maintain good health",
+        "Tips for a healthy life",
+        "How to live a healthy lifestyle",
+        "What should I do to stay fit",
+        "How can I improve my wellbeing",
+        "Healthy routine suggestions",
+        "How can I take care of myself",
+        "Tell me some health tips",
+        "How to become healthier",
+        "What habits are good for health",
+        "How can I improve my daily routine"
+      ],
+      "responses": [
+        "Maintain a balanced diet, drink enough water, exercise regularly, get adequate sleep and follow good hygiene. Regular medical checkups are also helpful.",
+        "Small healthy habits can make a difference. Try regular physical activity, nutritious meals, enough sleep and managing stress.",
+        "A healthy lifestyle includes balanced nutrition, movement, hydration, rest and avoiding harmful habits. Choose routines that are suitable for your health and circumstances."
+      ]
+    },
+    {
+      "tag": "water",
+      "patterns": [
+        "How much water should I drink",
+        "Why is drinking water important",
+        "Benefits of water",
+        "How to stay hydrated",
+        "I feel dehydrated",
+        "Why does my body need water",
+        "What are the benefits of drinking water",
+        "How can I avoid dehydration",
+        "Signs of dehydration",
+        "I am not drinking enough water",
+        "Does water help the body",
+        "When should I drink water",
+        "How to maintain hydration",
+        "Can dehydration cause tiredness",
+        "Can dehydration cause headache",
+        "Why is hydration important",
+        "How can I drink more water daily",
+        "What happens when we do not drink enough water"
+      ],
+      "responses": [
+        "Water helps regulate body temperature and supports normal body functions. Drink regularly throughout the day, and increase fluids when appropriate during hot weather or physical activity.",
+        "Hydration needs vary with age, activity, weather and health. Drink fluids regularly and pay attention to thirst and signs of dehydration.",
+        "Dehydration can sometimes cause thirst, dark urine, dizziness or tiredness. If symptoms are severe or you cannot keep fluids down, seek medical advice.",
+        "Keeping a water bottle nearby and drinking with meals can help you build a regular hydration habit."
+      ]
+    },
+    {
+      "tag": "exercise",
+      "patterns": [
+        "Why is exercise important",
+        "How can I exercise daily",
+        "Benefits of physical activity",
+        "How to stay physically active",
+        "Suggest simple exercises",
+        "What are the benefits of walking",
+        "How can I start exercising",
+        "I want to become physically fit",
+        "How much exercise is healthy",
+        "Give me beginner exercise tips",
+        "Is walking good for health",
+        "How can I make exercise a habit",
+        "What activities are good for fitness",
+        "How to stay active at home",
+        "Can exercise improve wellbeing"
+      ],
+      "responses": [
+        "Regular physical activity supports heart health, strength and wellbeing. Start with activities such as walking and increase gradually according to your fitness and health.",
+        "You can begin with short walks, gentle stretching or simple home activities. Choose something enjoyable and build consistency gradually.",
+        "Exercise can support physical and mental wellbeing. If you have a medical condition or are unsure which activity is suitable, ask a healthcare professional."
+      ]
+    },
+    {
+      "tag": "sleep",
+      "patterns": [
+        "How much sleep do I need",
+        "Why is sleep important",
+        "I cannot sleep",
+        "How to improve sleep",
+        "Tips for better sleep",
+        "What is good sleep hygiene",
+        "How can I sleep better at night",
+        "Why do I feel tired after sleeping",
+        "How can I fix my sleep schedule",
+        "I have trouble sleeping",
+        "What causes poor sleep",
+        "How to get restful sleep",
+        "Why is my sleep schedule irregular",
+        "How can I avoid sleeping late",
+        "What habits improve sleep quality",
+        "Can stress affect sleep"
+      ],
+      "responses": [
+        "Good sleep supports physical and mental wellbeing. Maintain a regular sleep schedule, reduce screen use before bedtime and keep your sleeping environment comfortable.",
+        "Try going to bed and waking up at consistent times. A calm bedtime routine and limiting caffeine late in the day may help.",
+        "Sleep needs vary by age and individual. If sleep problems continue or affect your daily life, consider speaking with a healthcare professional."
+      ]
+    },
+    {
+      "tag": "nutrition",
+      "patterns": [
+        "What is a balanced diet",
+        "How can I eat healthy",
+        "What foods are good for health",
+        "Give me nutrition tips",
+        "Why is healthy food important",
+        "What should I eat daily",
+        "How to improve my diet",
+        "What are healthy eating habits",
+        "How can I get enough nutrients",
+        "Tell me about balanced nutrition",
+        "What is nutritious food",
+        "How can I avoid unhealthy eating",
+        "Why do we need vitamins",
+        "How can food support health",
+        "What are the basics of healthy eating",
+        "Suggest healthy food habits"
+      ],
+      "responses": [
+        "A balanced diet generally includes a variety of vegetables, fruits, whole grains, protein sources and suitable amounts of healthy fats.",
+        "Try to eat a variety of foods and maintain regular meals. Individual nutrition needs can differ based on age, activity and health conditions.",
+        "Healthy eating supports energy and normal body functions. If you have special dietary needs or a medical condition, a qualified healthcare professional or dietitian can guide you."
+      ]
+    },
+    {
+      "tag": "stress_management",
+      "patterns": [
+        "How can I manage stress",
+        "I feel stressed",
+        "What should I do when I am stressed",
+        "How to relax my mind",
+        "Ways to reduce stress",
+        "I feel anxious about my daily life",
+        "How can I stay calm",
+        "What are stress management techniques",
+        "How can I improve my mental wellbeing",
+        "I feel overwhelmed",
+        "How to deal with pressure",
+        "Can stress affect my health",
+        "How can I relax after a busy day",
+        "I am feeling mentally tired",
+        "Give me simple relaxation tips",
+        "How can I take a mental break"
+      ],
+      "responses": [
+        "You may find it helpful to take a short break, breathe slowly, talk with someone you trust and maintain regular sleep and activity.",
+        "Stress can affect wellbeing. Try breaking tasks into smaller steps and making time for activities that help you relax.",
+        "If stress or anxiety is persistent, overwhelming or interfering with daily life, consider speaking with a qualified mental health professional."
+      ]
+    },
+    {
+      "tag": "medical_disclaimer",
+      "patterns": [
+        "Can you diagnose me",
+        "Are you a doctor",
+        "Can you prescribe medicine",
+        "Can I trust your diagnosis",
+        "Do you provide medical treatment",
+        "Can you tell me exactly what disease I have",
+        "Are you qualified to treat patients",
+        "Can you replace my doctor",
+        "Can you recommend prescription medicine",
+        "Can you give me a medical diagnosis",
+        "Do you know my exact illness",
+        "Can you prescribe tablets",
+        "Are your answers medical advice",
+        "Should I take medicine based on your answer",
+        "Can you treat my disease",
+        "Are you a healthcare professional"
+      ],
+      "responses": [
+        "I am not a doctor and cannot provide a medical diagnosis or prescribe medication. I provide general educational health information. Please consult a qualified healthcare professional for medical advice.",
+        "Diagnova AI is a health information assistant, not a replacement for a doctor. A healthcare professional can assess your individual symptoms and medical history.",
+        "I can explain general health topics, but I cannot confirm a disease or recommend prescription treatment. Please seek professional medical guidance for personal concerns."
+      ]
+    },
+    {
+      "tag": "emergency",
+      "patterns": [
+        "I have severe chest pain",
+        "I cannot breathe",
+        "I am having difficulty breathing",
+        "I have severe bleeding",
+        "I suddenly feel very weak",
+        "I am unconscious",
+        "Someone is not responding",
+        "I have sudden severe chest discomfort",
+        "I am choking",
+        "I have a serious injury",
+        "I feel like I may faint",
+        "I have sudden weakness on one side",
+        "I cannot speak properly suddenly",
+        "I have severe allergic reaction",
+        "I am having a medical emergency",
+        "I need emergency help",
+        "Someone has collapsed",
+        "I have sudden severe headache",
+        "I am struggling to breathe",
+        "I have uncontrolled bleeding"
+      ],
+      "responses": [
+        "These symptoms may require emergency medical attention. Please contact local emergency services or go to the nearest emergency department immediately. Do not rely on this chatbot for emergency care.",
+        "If someone is unconscious, struggling to breathe or experiencing severe chest pain, seek emergency help immediately.",
+        "This may be a medical emergency. Please get urgent professional help now and do not wait for chatbot advice."
+      ]
+    },
+    {
+      "tag": "thanks",
+      "patterns": [
+        "Thank you",
+        "Thanks",
+        "That was helpful",
+        "I appreciate your help",
+        "Thank you so much",
+        "Thanks for explaining",
+        "You helped me",
+        "That is useful",
+        "Great help",
+        "I understand now",
+        "Thanks assistant",
+        "Thank you Diagnova",
+        "Nice explanation",
+        "I am grateful",
+        "Thanks for the information"
+      ],
+      "responses": [
+        "You are welcome! Stay healthy.",
+        "Glad I could help.",
+        "You are welcome. Feel free to ask general health questions.",
+        "Happy to help! Take care of yourself.",
+        "I am glad the information was useful."
+      ]
+    },
+    {
+      "tag": "unknown_or_unclear",
+      "patterns": [
+        "I do not understand",
+        "Can you explain something",
+        "Tell me something",
+        "I have a question",
+        "What do you mean",
+        "I need information",
+        "Can you repeat that",
+        "Please explain",
+        "I want to know more",
+        "Help me understand",
+        "I am confused",
+        "Can you answer this",
+        "I have another question",
+        "Tell me more",
+        "I need help with something"
+      ],
+      "responses": [
+        "I can help with general health information and wellness topics. Could you ask your question in a little more detail?",
+        "I am not sure I understood your question. Please try using different words or ask about a health topic.",
+        "I can answer questions about common health topics, symptoms in general, nutrition, sleep, hydration and healthy habits.",
+        "Could you explain what you would like to know? I will try to provide general health information."
+      ]
+    }
+  ]
+}

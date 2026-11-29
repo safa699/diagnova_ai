@@ -1,0 +1,19 @@
+[
+    "bot_capabilities",
+    "bot_identity",
+    "common_cold",
+    "emergency",
+    "exercise",
+    "fever",
+    "goodbye",
+    "greeting",
+    "headache",
+    "healthy_lifestyle",
+    "medical_disclaimer",
+    "nutrition",
+    "sleep",
+    "stress_management",
+    "thanks",
+    "unknown_or_unclear",
+    "water"
+]

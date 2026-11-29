@@ -1,14 +1,23 @@
 
-import 'dart:async';
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:diagnova_ai/screens/assessment_result_screen.dart';
+import 'package:diagnova_ai/screens/prediction_screen.dart';
+
+// -----------------------------------------------------
+// DIAGNOVA AI THEME COLORS
+// -----------------------------------------------------
 
 const Color symptomNavy = Color(0xFF102A43);
 const Color symptomTeal = Color(0xFF087E8B);
-const Color symptomBackground = Color(0xFFF6F9FC);
+const Color symptomMint = Color(0xFF65BFA9);
+const Color symptomAqua = Color(0xFFDDF4F5);
+const Color symptomGreen = Color(0xFFE8F7F2);
+const Color symptomBlue = Color(0xFFE7F0FA);
+const Color symptomBackground = Color(0xFFF4FAF9);
+const Color symptomBorder = Color(0xFFDDEFEA);
+
+// -----------------------------------------------------
+// SYMPTOM SCREEN
+// -----------------------------------------------------
 
 class SymptomScreen extends StatefulWidget {
   const SymptomScreen({super.key});
@@ -27,44 +36,33 @@ class _SymptomScreenState extends State<SymptomScreen> {
   final Set<String> selectedSymptoms = {};
 
   final List<Map<String, dynamic>> symptoms = [
-    {
-      'name': 'Fever',
-      'icon': Icons.thermostat_rounded,
-    },
-    {
-      'name': 'Headache',
-      'icon': Icons.psychology_rounded,
-    },
-    {
-      'name': 'Cough',
-      'icon': Icons.sick_rounded,
-    },
-    {
-      'name': 'Fatigue',
-      'icon': Icons.battery_1_bar_rounded,
-    },
-    {
-      'name': 'Sore Throat',
-      'icon': Icons.record_voice_over_rounded,
-    },
-    {
-      'name': 'Nausea',
-      'icon': Icons.sick_outlined,
-    },
-    {
-      'name': 'Body Pain',
-      'icon': Icons.accessibility_new_rounded,
-    },
-    {
-      'name': 'Runny Nose',
-      'icon': Icons.water_drop_rounded,
-    },
+    {'name': 'Fever', 'icon': Icons.thermostat_rounded},
+    {'name': 'Headache', 'icon': Icons.psychology_rounded},
+    {'name': 'Cough', 'icon': Icons.sick_rounded},
+    {'name': 'Fatigue', 'icon': Icons.battery_1_bar_rounded},
+    {'name': 'Sore Throat', 'icon': Icons.record_voice_over_rounded},
+    {'name': 'Nausea', 'icon': Icons.sick_outlined},
+    {'name': 'Body Pain', 'icon': Icons.accessibility_new_rounded},
+    {'name': 'Runny Nose', 'icon': Icons.water_drop_rounded},
   ];
 
   @override
   void dispose() {
     ageController.dispose();
     super.dispose();
+  }
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: symptomNavy,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    );
   }
 
   void continueToReview() {
@@ -99,11 +97,9 @@ class _SymptomScreenState extends State<SymptomScreen> {
     );
   }
 
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
+  // -----------------------------------------------------
+  // BUILD SCREEN
+  // -----------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +108,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
       appBar: AppBar(
         backgroundColor: symptomBackground,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(
@@ -124,74 +121,124 @@ class _SymptomScreenState extends State<SymptomScreen> {
           style: TextStyle(
             color: symptomNavy,
             fontWeight: FontWeight.bold,
+            fontSize: 18,
           ),
         ),
         centerTitle: true,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 25),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Let’s understand how you feel',
-                style: TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.bold,
-                  color: symptomNavy,
+              // INTRODUCTION CARD
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [
+                      symptomNavy,
+                      symptomTeal,
+                      symptomMint,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: symptomTeal.withOpacity(0.18),
+                      blurRadius: 16,
+                      offset: const Offset(0, 7),
+                    ),
+                  ],
                 ),
-              ),
-
-              const SizedBox(height: 8),
-
-              const Text(
-                'Enter your details and select your symptoms.',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 13,
-                  height: 1.5,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Let’s understand\nhow you feel',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 9),
+                          Text(
+                            'Share your symptoms to get a preliminary health assessment.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withOpacity(0.85),
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      height: 65,
+                      width: 65,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.16),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.health_and_safety_rounded,
+                        size: 37,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
               const SizedBox(height: 25),
 
+              // PERSONAL INFORMATION
+
+              sectionHeading(
+                'Personal Information',
+                Icons.person_outline_rounded,
+              ),
+
+              const SizedBox(height: 15),
+
               const Text(
                 'Your Age',
                 style: TextStyle(
                   color: symptomNavy,
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 9),
 
               TextField(
                 controller: ageController,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  hintText: 'Enter your age',
-                  prefixIcon: const Icon(
-                    Icons.person_outline_rounded,
-                    color: symptomTeal,
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(15),
-                    borderSide: BorderSide.none,
-                  ),
+                decoration: inputDecoration(
+                  hint: 'Enter your age',
+                  icon: Icons.person_outline_rounded,
                 ),
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
 
               const Text(
                 'Gender',
                 style: TextStyle(
                   color: symptomNavy,
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -201,30 +248,28 @@ class _SymptomScreenState extends State<SymptomScreen> {
               Row(
                 children: [
                   Expanded(child: genderButton('Male')),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(child: genderButton('Female')),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(child: genderButton('Other')),
                 ],
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 27),
 
-              const Text(
+              // SYMPTOMS
+
+              sectionHeading(
                 'Select Your Symptoms',
-                style: TextStyle(
-                  color: symptomNavy,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                Icons.medical_services_outlined,
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 7),
 
               const Text(
                 'Choose all symptoms you are experiencing.',
                 style: TextStyle(
-                  color: Colors.grey,
+                  color: Colors.blueGrey,
                   fontSize: 12,
                 ),
               ),
@@ -240,7 +285,9 @@ class _SymptomScreenState extends State<SymptomScreen> {
                   crossAxisCount: 2,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  childAspectRatio: 1.45,
+
+                  // Increased card height to prevent overflow.
+                  childAspectRatio: 1.25,
                 ),
                 itemBuilder: (context, index) {
                   final symptom = symptoms[index];
@@ -260,45 +307,71 @@ class _SymptomScreenState extends State<SymptomScreen> {
                         }
                       });
                     },
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
+                    borderRadius: BorderRadius.circular(17),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
-                        color: isSelected
-                            ? symptomTeal.withValues(alpha: 0.10)
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        color: isSelected ? symptomAqua : Colors.white,
+                        borderRadius: BorderRadius.circular(17),
                         border: Border.all(
-                          color: isSelected
-                              ? symptomTeal
-                              : Colors.grey.withValues(alpha: 0.15),
-                          width: isSelected ? 1.5 : 1,
+                          color: isSelected ? symptomTeal : symptomBorder,
+                          width: isSelected ? 1.6 : 1,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: symptomNavy.withOpacity(0.035),
+                            blurRadius: 9,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            icon,
-                            color: symptomTeal,
-                            size: 27,
+                          Container(
+                            height: 36,
+                            width: 36,
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? symptomTeal.withOpacity(0.13)
+                                  : symptomGreen,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              icon,
+                              color: symptomTeal,
+                              size: 21,
+                            ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 5),
                           Text(
                             name,
                             textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: symptomNavy,
-                              fontSize: 13,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          if (isSelected)
-                            const Icon(
+
+                          // Fixed-height selection indicator area
+                          SizedBox(
+                            height: 17,
+                            child: isSelected
+                                ? const Icon(
                               Icons.check_circle_rounded,
                               color: symptomTeal,
-                              size: 16,
-                            ),
+                              size: 15,
+                            )
+                                : null,
+                          ),
                         ],
                       ),
                     ),
@@ -306,28 +379,33 @@ class _SymptomScreenState extends State<SymptomScreen> {
                 },
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 27),
+
+              // DURATION
+
+              sectionHeading(
+                'Symptom Duration',
+                Icons.access_time_rounded,
+              ),
+
+              const SizedBox(height: 9),
 
               const Text(
                 'How long have you had these symptoms?',
                 style: TextStyle(
-                  color: symptomNavy,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  color: Colors.blueGrey,
+                  fontSize: 12,
                 ),
               ),
 
               const SizedBox(height: 12),
 
               DropdownButtonFormField<String>(
-                initialValue: selectedDuration,
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(15),
-                    borderSide: BorderSide.none,
-                  ),
+                value: selectedDuration,
+                isExpanded: true,
+                decoration: inputDecoration(
+                  hint: 'Select duration',
+                  icon: Icons.calendar_month_rounded,
                 ),
                 items: const [
                   DropdownMenuItem(
@@ -356,18 +434,26 @@ class _SymptomScreenState extends State<SymptomScreen> {
                 },
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 27),
+
+              // SEVERITY
+
+              sectionHeading(
+                'Symptom Severity',
+                Icons.monitor_heart_outlined,
+              ),
+
+              const SizedBox(height: 8),
 
               const Text(
-                'Symptom Severity',
+                'How severe are your symptoms?',
                 style: TextStyle(
-                  color: symptomNavy,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  color: Colors.blueGrey,
+                  fontSize: 12,
                 ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 13),
 
               Row(
                 children: [
@@ -381,6 +467,8 @@ class _SymptomScreenState extends State<SymptomScreen> {
 
               const SizedBox(height: 30),
 
+              // CONTINUE BUTTON
+
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -388,9 +476,9 @@ class _SymptomScreenState extends State<SymptomScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: symptomTeal,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 17,
-                    ),
+                    elevation: 3,
+                    shadowColor: symptomTeal.withOpacity(0.25),
+                    padding: const EdgeInsets.symmetric(vertical: 17),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
                     ),
@@ -412,20 +500,79 @@ class _SymptomScreenState extends State<SymptomScreen> {
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
               const Text(
-                'For educational purposes only. This app does not '
-                    'replace professional medical advice.',
+                'For educational purposes only. This app does not replace professional medical advice.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.grey,
+                  color: Colors.blueGrey,
                   fontSize: 11,
                   height: 1.5,
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  // -----------------------------------------------------
+  // REUSABLE WIDGETS
+  // -----------------------------------------------------
+
+  Widget sectionHeading(String title, IconData icon) {
+    return Row(
+      children: [
+        Container(
+          height: 37,
+          width: 37,
+          decoration: BoxDecoration(
+            color: symptomAqua,
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Icon(
+            icon,
+            color: symptomTeal,
+            size: 21,
+          ),
+        ),
+        const SizedBox(width: 11),
+        Text(
+          title,
+          style: const TextStyle(
+            color: symptomNavy,
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+
+  InputDecoration inputDecoration({
+    required String hint,
+    required IconData icon,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: Icon(icon, color: symptomTeal),
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 15,
+        vertical: 16,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: symptomBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(
+          color: symptomTeal,
+          width: 1.5,
         ),
       ),
     );
@@ -441,15 +588,15 @@ class _SymptomScreenState extends State<SymptomScreen> {
         });
       },
       borderRadius: BorderRadius.circular(13),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 13),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: isSelected
-              ? symptomTeal.withValues(alpha: 0.10)
-              : Colors.white,
+          color: isSelected ? symptomAqua : Colors.white,
           borderRadius: BorderRadius.circular(13),
           border: Border.all(
-            color: isSelected ? symptomTeal : Colors.transparent,
+            color: isSelected ? symptomTeal : symptomBorder,
+            width: isSelected ? 1.5 : 1,
           ),
         ),
         child: Text(
@@ -476,15 +623,15 @@ class _SymptomScreenState extends State<SymptomScreen> {
           });
         },
         borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 13),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color: isSelected
-                ? symptomTeal.withValues(alpha: 0.10)
-                : Colors.white,
+            color: isSelected ? symptomAqua : Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? symptomTeal : Colors.transparent,
+              color: isSelected ? symptomTeal : symptomBorder,
+              width: isSelected ? 1.5 : 1,
             ),
           ),
           child: Text(
@@ -502,9 +649,11 @@ class _SymptomScreenState extends State<SymptomScreen> {
   }
 }
 
-// ---------------- SYMPTOM REVIEW SCREEN ----------------
+// -----------------------------------------------------
+// SYMPTOM REVIEW SCREEN
+// -----------------------------------------------------
 
-class SymptomReviewScreen extends StatefulWidget {
+class SymptomReviewScreen extends StatelessWidget {
   final int age;
   final String gender;
   final List<String> symptoms;
@@ -520,97 +669,30 @@ class SymptomReviewScreen extends StatefulWidget {
     required this.severity,
   });
 
-  @override
-  State<SymptomReviewScreen> createState() =>
-      _SymptomReviewScreenState();
-}
+  // -----------------------------------------------------
+  // SEND INPUT TO TFLITE PREDICTION SCREEN
+  // -----------------------------------------------------
 
-class _SymptomReviewScreenState
-    extends State<SymptomReviewScreen> {
-  bool isLoading = false;
-
-  Future<void> startAssessment() async {
-    if (isLoading) return;
-
-    setState(() => isLoading = true);
-
-    // Convert selected UI symptoms into the model's CSV features.
+  void startAssessment(BuildContext context) {
     final Map<String, int> modelInput = {
-      'fever': widget.symptoms.contains('Fever') ? 1 : 0,
-      'cough': widget.symptoms.contains('Cough') ? 1 : 0,
-      'headache': widget.symptoms.contains('Headache') ? 1 : 0,
-      'sore_throat':
-      widget.symptoms.contains('Sore Throat') ? 1 : 0,
-      'runny_nose':
-      widget.symptoms.contains('Runny Nose') ? 1 : 0,
-      'fatigue': widget.symptoms.contains('Fatigue') ? 1 : 0,
-      'nausea': widget.symptoms.contains('Nausea') ? 1 : 0,
-      'body_pain': widget.symptoms.contains('Body Pain') ? 1 : 0,
+      'fever': symptoms.contains('Fever') ? 1 : 0,
+      'cough': symptoms.contains('Cough') ? 1 : 0,
+      'headache': symptoms.contains('Headache') ? 1 : 0,
+      'sore_throat': symptoms.contains('Sore Throat') ? 1 : 0,
+      'runny_nose': symptoms.contains('Runny Nose') ? 1 : 0,
+      'fatigue': symptoms.contains('Fatigue') ? 1 : 0,
+      'nausea': symptoms.contains('Nausea') ? 1 : 0,
+      'body_pain': symptoms.contains('Body Pain') ? 1 : 0,
     };
 
-    try {
-      final response = await http
-          .post(
-        Uri.parse('http://10.0.2.2:5000/predict'),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(modelInput),
-      )
-          .timeout(const Duration(seconds: 60));
-
-      if (!mounted) return;
-
-      if (response.statusCode == 200) {
-        final result =
-        jsonDecode(response.body) as Map<String, dynamic>;
-
-        final String condition =
-            result['possible_condition']?.toString() ??
-                'Prediction unavailable';
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => AssessmentResultScreen(
-              condition: condition,
-              confidence: 0.0,
-              symptoms: widget.symptoms,
-            ),
-          ),
-        );
-      } else {
-        final error =
-        jsonDecode(response.body) as Map<String, dynamic>;
-
-        _showMessage(
-          error['error']?.toString() ??
-              'Prediction request failed (${response.statusCode}).',
-        );
-      }
-    } on TimeoutException {
-      if (mounted) {
-        _showMessage(
-          'Server response timed out. Please try again.',
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        _showMessage(
-          'Could not connect to Python server. '
-              'Make sure app.py is running.',
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
-    }
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PredictionScreen(
+          modelInput: modelInput,
+          symptoms: symptoms,
+        ),
+      ),
     );
   }
 
@@ -621,6 +703,7 @@ class _SymptomReviewScreenState
       appBar: AppBar(
         backgroundColor: symptomBackground,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(
@@ -633,32 +716,67 @@ class _SymptomReviewScreenState
           style: TextStyle(
             color: symptomNavy,
             fontWeight: FontWeight.bold,
+            fontSize: 18,
           ),
         ),
         centerTitle: true,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 25),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Confirm Your Details',
-                style: TextStyle(
-                  color: symptomNavy,
-                  fontSize: 23,
-                  fontWeight: FontWeight.bold,
+              // HEADER
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [
+                      symptomNavy,
+                      symptomTeal,
+                      symptomMint,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(22),
                 ),
-              ),
-
-              const SizedBox(height: 8),
-
-              const Text(
-                'Please review the information before continuing.',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 13,
+                child: const Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Confirm Your Details',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 21,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Review your information before starting the assessment.',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    Icon(
+                      Icons.fact_check_rounded,
+                      size: 43,
+                      color: Colors.white,
+                    ),
+                  ],
                 ),
               ),
 
@@ -668,12 +786,12 @@ class _SymptomReviewScreenState
                 title: 'Personal Information',
                 icon: Icons.person_rounded,
                 children: [
-                  reviewRow('Age', '${widget.age} years'),
-                  reviewRow('Gender', widget.gender),
+                  reviewRow('Age', '$age years'),
+                  reviewRow('Gender', gender),
                 ],
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 17),
 
               reviewCard(
                 title: 'Selected Symptoms',
@@ -681,24 +799,36 @@ class _SymptomReviewScreenState
                 children: [
                   Wrap(
                     spacing: 8,
-                    runSpacing: 8,
-                    children: widget.symptoms.map((symptom) {
+                    runSpacing: 9,
+                    children: symptoms.map((symptom) {
                       return Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: symptomTeal.withValues(alpha: 0.10),
+                          color: symptomAqua,
                           borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: symptomBorder),
                         ),
-                        child: Text(
-                          symptom,
-                          style: const TextStyle(
-                            color: symptomTeal,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: symptomTeal,
+                              size: 14,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              symptom,
+                              style: const TextStyle(
+                                color: symptomNavy,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       );
                     }).toList(),
@@ -706,37 +836,37 @@ class _SymptomReviewScreenState
                 ],
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 17),
 
               reviewCard(
                 title: 'Symptom Details',
                 icon: Icons.access_time_rounded,
                 children: [
-                  reviewRow('Duration', widget.duration),
-                  reviewRow('Severity', widget.severity),
+                  reviewRow('Duration', duration),
+                  reviewRow('Severity', severity),
                 ],
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 20),
 
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.10),
+                  color: symptomGreen,
                   borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: symptomBorder),
                 ),
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
-                      color: Colors.deepOrange,
+                      color: symptomTeal,
                     ),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'The assessment result is for educational '
-                            'purposes and is not a medical diagnosis.',
+                        'The assessment result is for educational purposes and is not a medical diagnosis. Consult a healthcare professional for medical advice.',
                         style: TextStyle(
                           color: symptomNavy,
                           fontSize: 12,
@@ -753,38 +883,35 @@ class _SymptomReviewScreenState
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed:
-                  isLoading ? null : startAssessment,
+                  onPressed: () => startAssessment(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: symptomTeal,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 17,
-                    ),
+                    elevation: 3,
+                    shadowColor: symptomTeal.withOpacity(0.25),
+                    padding: const EdgeInsets.symmetric(vertical: 17),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  child: isLoading
-                      ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
-                      : const Text(
-                    'Get Prediction',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Get Prediction',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 9),
+                      Icon(Icons.arrow_forward_rounded),
+                    ],
                   ),
                 ),
               ),
 
-              const SizedBox(height: 15),
+              const SizedBox(height: 13),
 
               SizedBox(
                 width: double.infinity,
@@ -794,17 +921,21 @@ class _SymptomReviewScreenState
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: symptomTeal,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
                     side: const BorderSide(
                       color: symptomTeal,
+                      width: 1.3,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  child: const Text('Edit Symptoms'),
+                  child: const Text(
+                    'Edit Symptoms',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -813,6 +944,10 @@ class _SymptomReviewScreenState
       ),
     );
   }
+
+  // -----------------------------------------------------
+  // REVIEW CARD
+  // -----------------------------------------------------
 
   Widget reviewCard({
     required String title,
@@ -825,53 +960,78 @@ class _SymptomReviewScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: symptomBorder),
+        boxShadow: [
+          BoxShadow(
+            color: symptomNavy.withOpacity(0.035),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: symptomTeal),
-              const SizedBox(width: 10),
+              Container(
+                height: 36,
+                width: 36,
+                decoration: BoxDecoration(
+                  color: symptomAqua,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  icon,
+                  color: symptomTeal,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 11),
               Text(
                 title,
                 style: const TextStyle(
                   color: symptomNavy,
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ],
           ),
-
-          const SizedBox(height: 16),
-
+          const SizedBox(height: 17),
           ...children,
         ],
       ),
     );
   }
 
+  // -----------------------------------------------------
+  // REVIEW ROW
+  // -----------------------------------------------------
+
   Widget reviewRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 11),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
               style: const TextStyle(
-                color: Colors.grey,
+                color: Colors.blueGrey,
                 fontSize: 13,
               ),
             ),
           ),
-          Text(
-            value,
-            style: const TextStyle(
-              color: symptomNavy,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                color: symptomNavy,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

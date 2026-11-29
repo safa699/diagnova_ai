@@ -7,9 +7,11 @@ import 'package:diagnova_ai/screens/my_appointments_screen.dart';
 import 'package:diagnova_ai/screens/medical_records_screen.dart';
 import 'package:diagnova_ai/screens/profile_screen.dart';
 import 'package:diagnova_ai/screens/notifications_screen.dart';
+import 'package:diagnova_ai/screens/ai_assistant_screen.dart';
+
 const Color diagnovaTeal = Color(0xFF087E8B);
 const Color diagnovaNavy = Color(0xFF102A43);
-const Color diagnovaBackground = Color(0xFFF6F9FC);
+const Color diagnovaBackground = Color(0xFFEAF2F8);
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,7 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<Widget> screens = const [
     DashboardScreen(),
-    DoctorFinderScreen(),
+    MyAppointmentsScreen(),
     MedicalRecordsScreen(),
     ProfileScreen(),
   ];
@@ -35,432 +37,51 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: screens[selectedIndex],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
-        backgroundColor: Colors.white,
-        indicatorColor: diagnovaTeal.withValues(alpha: 0.12),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month_rounded),
-            label: 'Appointments',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.folder_outlined),
-            selectedIcon: Icon(Icons.folder_rounded),
-            label: 'Records',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------------- DASHBOARD SCREEN ----------------
-
-class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // App Header
-          Row(
-            children: [
-              Container(
-                height: 48,
-                width: 48,
-                decoration: BoxDecoration(
-                  color: diagnovaTeal,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: const Icon(
-                  Icons.health_and_safety_rounded,
-                  color: Colors.white,
-                  size: 29,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'DIAGNOVA AI',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.bold,
-                        color: diagnovaNavy,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                    Text(
-                      'Your Smart Health Companion',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const NotificationsScreen(),
-                    ),
-                  );
-                },
-                icon: const Icon(
-                  Icons.notifications_none_rounded,
-                  color: diagnovaNavy,
-                  size: 27,
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 30),
-
-
-
-          // Health Assessment Card
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [
-                  diagnovaNavy,
-                  diagnovaTeal,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.favorite_rounded,
-                  color: Colors.white,
-                  size: 30,
-                ),
-
-                const SizedBox(height: 15),
-
-                const Text(
-                  'Your Health,\nOur Priority',
-                  style: TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                const Text(
-                  'Check your symptoms and get an AI-based '
-                      'health assessment.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.white70,
-                    height: 1.5,
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                          const SymptomScreen(),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: diagnovaNavy,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 15,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: const Text(
-                      'Check Symptoms',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 28),
-
-          // Services Heading
-          const Text(
-            'Our Services',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: diagnovaNavy,
-            ),
-          ),
-
-          const SizedBox(height: 15),
-
-          // Services Grid
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 14,
-            childAspectRatio: 1.15,
-            children: [
-              ServiceCard(
-                title: 'Symptom Checker',
-                subtitle: 'Check your symptoms',
-                icon: Icons.medical_services_rounded,
-                color: diagnovaTeal,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                      const SymptomScreen(),
-                    ),
-                  );
-                },
-              ),
-
-              ServiceCard(
-                title: 'Appointments',
-                subtitle: 'Book a doctor',
-                icon: Icons.calendar_month_rounded,
-                color: const Color(0xFF5B6CFF),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                      const DoctorFinderScreen(),
-                    ),
-                  );
-                },
-              ),
-
-              // My Appointments
-              ServiceCard(
-                title: 'My Appointments',
-                subtitle: 'View your bookings',
-                icon: Icons.event_available_rounded,
-                color: const Color(0xFF00A896),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                      const MyAppointmentsScreen(),
-                    ),
-                  );
-                },
-              ),
-
-              ServiceCard(
-                title: 'Medical Records',
-                subtitle: 'Manage your reports',
-                icon: Icons.folder_rounded,
-                color: const Color(0xFF00A896),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                      const MedicalRecordsScreen(),
-                    ),
-                  );
-                },
-              ),
-
-              ServiceCard(
-                title: 'AI Assistant',
-                subtitle: 'Health guidance',
-                icon: Icons.smart_toy_rounded,
-                color: const Color(0xFF8B5CF6),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'AI Assistant will be connected later.',
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 25),
-
-          // Health Tip
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Colors.grey.withValues(alpha: 0.12),
-              ),
-            ),
-            child: const Row(
-              children: [
-                Icon(
-                  Icons.lightbulb_rounded,
-                  color: Colors.orange,
-                  size: 30,
-                ),
-                SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Health Tip',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: diagnovaNavy,
-                          fontSize: 16,
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      Text(
-                        'Stay hydrated and maintain a healthy '
-                            'daily routine.',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------------- SERVICE CARD ----------------
-
-class ServiceCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  const ServiceCard({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: Colors.grey.withValues(alpha: 0.12),
-          ),
+      bottomNavigationBar: Container(
+        margin: const EdgeInsets.fromLTRB(14, 5, 14, 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 5,
+          vertical: 8,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
+        decoration: BoxDecoration(
+          color: const Color(0xFFFDFEFF),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+            color: const Color(0xFFD0E2EC),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: diagnovaNavy.withValues(alpha: 0.13),
+              blurRadius: 18,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
           children: [
-            Container(
-              height: 43,
-              width: 43,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: Icon(
-                icon,
-                color: color,
-                size: 25,
-              ),
+            _NavItem(
+              icon: Icons.home_rounded,
+              label: 'Home',
+              selected: selectedIndex == 0,
+              onTap: () => setState(() => selectedIndex = 0),
             ),
-
-            const SizedBox(height: 12),
-
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: diagnovaNavy,
-              ),
+            _NavItem(
+              icon: Icons.calendar_month_rounded,
+              label: 'Appointments',
+              selected: selectedIndex == 1,
+              onTap: () => setState(() => selectedIndex = 1),
             ),
-
-            const SizedBox(height: 5),
-
-            Text(
-              subtitle,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Colors.grey,
-              ),
+            _NavItem(
+              icon: Icons.folder_rounded,
+              label: 'Records',
+              selected: selectedIndex == 2,
+              onTap: () => setState(() => selectedIndex = 2),
+            ),
+            _NavItem(
+              icon: Icons.person_rounded,
+              label: 'Profile',
+              selected: selectedIndex == 3,
+              onTap: () => setState(() => selectedIndex = 3),
             ),
           ],
         ),
@@ -469,51 +90,1078 @@ class ServiceCard extends StatelessWidget {
   }
 }
 
-// ---------------- PLACEHOLDER SCREENS ----------------
+// =====================================================
+// CUSTOM BOTTOM NAVIGATION ITEM
+// =====================================================
 
-class SimpleScreen extends StatelessWidget {
-  final String title;
+
+class _NavItem extends StatelessWidget {
   final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
-  const SimpleScreen({
-    super.key,
-    required this.title,
+  const _NavItem({
     required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 65,
-            color: diagnovaTeal,
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          padding: const EdgeInsets.symmetric(
+            vertical: 9,
+            horizontal: 2,
           ),
+          decoration: BoxDecoration(
+            color: selected
+                ? const Color(0xFFC5E8E5)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 26,
+                color: selected
+                    ? const Color(0xFF056B75)
+                    : const Color(0xFF536B82),
+              ),
 
-          const SizedBox(height: 15),
+              const SizedBox(height: 5),
 
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
-              color: diagnovaNavy,
+              Text(
+                label,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: selected
+                      ? FontWeight.bold
+                      : FontWeight.w600,
+                  color: selected
+                      ? const Color(0xFF056B75)
+                      : const Color(0xFF536B82),
+                ),
+              ),
+
+              if (selected)
+                Container(
+                  margin: const EdgeInsets.only(top: 4),
+                  height: 3,
+                  width: 24,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF056B75),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// =====================================================
+// DASHBOARD
+// =====================================================
+
+class DashboardScreen extends StatelessWidget {
+  const DashboardScreen({super.key});
+
+  void openPage(BuildContext context, Widget page) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => page),
+    );
+  }
+
+  void showAllServices(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(28),
+        ),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 5,
+                  width: 45,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFCCDCE7),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'All Services',
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                    color: diagnovaNavy,
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                _AllServiceTile(
+                  icon: Icons.medical_services_rounded,
+                  title: 'Symptom Checker',
+                  subtitle: 'Check your symptoms',
+                  color: diagnovaTeal,
+                  onTap: () {
+                    Navigator.pop(context);
+                    openPage(context, const SymptomScreen());
+                  },
+                ),
+
+                _AllServiceTile(
+                  icon: Icons.calendar_month_rounded,
+                  title: 'Appointments',
+                  subtitle: 'Find and book a doctor',
+                  color: const Color(0xFF4669D8),
+                  onTap: () {
+                    Navigator.pop(context);
+                    openPage(context, const DoctorFinderScreen());
+                  },
+                ),
+
+                _AllServiceTile(
+                  icon: Icons.event_available_rounded,
+                  title: 'My Appointments',
+                  subtitle: 'View your Firebase bookings',
+                  color: const Color(0xFF008D7E),
+                  onTap: () {
+                    Navigator.pop(context);
+                    openPage(context, const MyAppointmentsScreen());
+                  },
+                ),
+
+                _AllServiceTile(
+                  icon: Icons.folder_rounded,
+                  title: 'Medical Records',
+                  subtitle: 'Manage your reports',
+                  color: const Color(0xFF8051C5),
+                  onTap: () {
+                    Navigator.pop(context);
+                    openPage(context, const MedicalRecordsScreen());
+                  },
+                ),
+
+                _AllServiceTile(
+                  icon: Icons.smart_toy_rounded,
+                  title: 'AI Assistant',
+                  subtitle: 'Health guidance',
+                  color: const Color(0xFF087E8B),
+                  onTap: () {
+                    Navigator.pop(context);
+                    openPage(context, const AiAssistantScreen());
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFDCEFF4),
+            Color(0xFFE8F1FA),
+            Color(0xFFDDE9F5),
+            Color(0xFFF0F6FA),
+          ],
+        ),
+      ),
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 25),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // HEADER
+            Row(
+              children: [
+                Container(
+                  height: 50,
+                  width: 50,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xFF0A9D9A),
+                        Color(0xFF086C83),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: diagnovaTeal.withValues(alpha: 0.25),
+                        blurRadius: 13,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.monitor_heart_rounded,
+                    color: Colors.white,
+                    size: 30,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'DIAGNOVA AI',
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                          color: diagnovaNavy,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Your Smart Health Companion',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF526E85),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color: diagnovaNavy.withValues(alpha: 0.08),
+                        blurRadius: 10,
+                      ),
+                    ],
+                  ),
+                  child: IconButton(
+                    onPressed: () {
+                      openPage(context, const NotificationsScreen());
+                    },
+                    icon: const Icon(
+                      Icons.notifications_none_rounded,
+                      color: diagnovaNavy,
+                      size: 27,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+
+            // HERO BOARD
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xFF075B73),
+                    Color(0xFF087E8B),
+                    Color(0xFF159EAA),
+                    Color(0xFF36BDB5),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(27),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF075B73)
+                        .withValues(alpha: 0.28),
+                    blurRadius: 22,
+                    offset: const Offset(0, 9),
+                  ),
+                ],
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: -35,
+                    right: 50,
+                    child: _CircleDecoration(
+                      size: 110,
+                      color: Colors.white.withValues(alpha: 0.09),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: -45,
+                    right: -20,
+                    child: _CircleDecoration(
+                      size: 130,
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
+                  ),
+                  const Positioned(
+                    right: 3,
+                    bottom: 35,
+                    child: Icon(
+                      Icons.add_circle_outline_rounded,
+                      color: Color(0x66FFFFFF),
+                      size: 48,
+                    ),
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(
+                                  alpha: 0.18,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.favorite_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(height: 13),
+                            const Text(
+                              'Your Health,\nOur Priority',
+                              style: TextStyle(
+                                fontSize: 25,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                height: 1.15,
+                              ),
+                            ),
+                            const SizedBox(height: 9),
+                            const Text(
+                              'Your personal health companion '
+                                  'is always here to help.',
+                              style: TextStyle(
+                                color: Color(0xFFE5FFFF),
+                                fontSize: 12,
+                                height: 1.5,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  openPage(
+                                    context,
+                                    const SymptomScreen(),
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: diagnovaNavy,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 13,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                child: const Row(
+                                  mainAxisAlignment:
+                                  MainAxisAlignment.center,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        'Check Symptoms',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 5),
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 16,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        flex: 4,
+                        child: DoctorRobot(),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // SERVICES HEADING
+            Row(
+              children: [
+                Container(
+                  height: 24,
+                  width: 4,
+                  decoration: BoxDecoration(
+                    color: diagnovaTeal,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+                const SizedBox(width: 9),
+                const Expanded(
+                  child: Text(
+                    'Our Services',
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.bold,
+                      color: diagnovaNavy,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => showAllServices(context),
+                  child: const Row(
+                    children: [
+                      Text(
+                        'See All',
+                        style: TextStyle(
+                          color: diagnovaTeal,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 12,
+                        color: diagnovaTeal,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 14),
+
+            // SERVICE GRID
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.35,
+              children: [
+                ServiceCard(
+                  title: 'Symptom Checker',
+                  subtitle: 'Check your symptoms',
+                  icon: Icons.medical_services_rounded,
+                  color: const Color(0xFF087E78),
+                  background: const Color(0xFFD0EEE8),
+                  onTap: () => openPage(
+                    context,
+                    const SymptomScreen(),
+                  ),
+                ),
+                ServiceCard(
+                  title: 'Appointments',
+                  subtitle: 'Book a doctor',
+                  icon: Icons.calendar_month_rounded,
+                  color: const Color(0xFF3F61CB),
+                  background: const Color(0xFFDCE5FF),
+                  onTap: () => openPage(
+                    context,
+                    const DoctorFinderScreen(),
+                  ),
+                ),
+                ServiceCard(
+                  title: 'Medical Records',
+                  subtitle: 'Manage your reports',
+                  icon: Icons.folder_rounded,
+                  color: const Color(0xFF7748B9),
+                  background: const Color(0xFFE9DDF9),
+                  onTap: () => openPage(
+                    context,
+                    const MedicalRecordsScreen(),
+                  ),
+                ),
+                ServiceCard(
+                  title: 'AI Assistant',
+                  subtitle: 'Health guidance',
+                  icon: Icons.smart_toy_rounded,
+                  color: const Color(0xFF087E8B),
+                  background: const Color(0xFFD3EBF0),
+                  onTap: () => openPage(
+                    context,
+                    const AiAssistantScreen(),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 13),
+
+            // MY APPOINTMENTS
+            InkWell(
+              onTap: () {
+                openPage(context, const MyAppointmentsScreen());
+              },
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFFCDEBE5),
+                      Color(0xFFE5F6F2),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color(0xFFB9DED7),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      height: 47,
+                      width: 47,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: const Icon(
+                        Icons.event_available_rounded,
+                        color: Color(0xFF008D7E),
+                        size: 27,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'My Appointments',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: diagnovaNavy,
+                            ),
+                          ),
+                          SizedBox(height: 5),
+                          Text(
+                            'View your saved bookings',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF526E85),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 15,
+                      color: Color(0xFF008D7E),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 19),
+
+            // HEALTH TIP
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xFFD4F0EA),
+                    Color(0xFFE4F1FA),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: const Color(0xFFC5E3E5),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    height: 49,
+                    width: 49,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFFFFE39A),
+                          Color(0xFFFFF0C8),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(
+                      Icons.wb_sunny_rounded,
+                      color: Color(0xFFD89513),
+                      size: 29,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Daily Health Tip',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: diagnovaNavy,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'Stay hydrated and maintain '
+                              'a healthy daily routine.',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF526E85),
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.eco_rounded,
+                    color: Color(0xFF258E7D),
+                    size: 32,
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 15),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// =====================================================
+// DECORATIVE CIRCLE
+// =====================================================
+
+class _CircleDecoration extends StatelessWidget {
+  final double size;
+  final Color color;
+
+  const _CircleDecoration({
+    required this.size,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: size,
+      width: size,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
+// =====================================================
+// ROBOT
+// =====================================================
+
+class DoctorRobot extends StatelessWidget {
+  const DoctorRobot({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 165,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            height: 125,
+            width: 112,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.13),
+              borderRadius: BorderRadius.circular(32),
             ),
           ),
 
-          const SizedBox(height: 8),
+          Positioned(
+            bottom: 5,
+            child: Container(
+              height: 75,
+              width: 76,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [
+                    Colors.white,
+                    Color(0xFFDDF3F7),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(25),
+                border: Border.all(
+                  color: const Color(0xFFC5E8ED),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.13),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.medical_services_rounded,
+                  color: diagnovaTeal,
+                  size: 32,
+                ),
+              ),
+            ),
+          ),
 
-          const Text(
-            'This feature will be developed soon.',
-            style: TextStyle(
-              color: Colors.grey,
-              fontSize: 14,
+          Positioned(
+            top: 14,
+            child: Container(
+              height: 65,
+              width: 92,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xFF173D59),
+                    Color(0xFF102A43),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: const Color(0xFF83DCD9),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.20),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.circle,
+                    color: Color(0xFF7CF5E9),
+                    size: 14,
+                  ),
+                  SizedBox(width: 13),
+                  Icon(
+                    Icons.circle,
+                    color: Color(0xFF7CF5E9),
+                    size: 14,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          Positioned(
+            top: 0,
+            child: Container(
+              height: 15,
+              width: 3,
+              color: const Color(0xFFB9FFF5),
+            ),
+          ),
+
+          Positioned(
+            top: -3,
+            child: Container(
+              height: 9,
+              width: 9,
+              decoration: const BoxDecoration(
+                color: Color(0xFFB9FFF5),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+
+          Positioned(
+            right: 0,
+            bottom: 27,
+            child: Container(
+              height: 32,
+              width: 32,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.favorite_rounded,
+                color: Color(0xFF0A9C91),
+                size: 19,
+              ),
+            ),
+          ),
+
+          const Positioned(
+            top: 17,
+            right: 0,
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              color: Color(0xFFFFE7A2),
+              size: 19,
+            ),
+          ),
+
+          const Positioned(
+            left: 0,
+            bottom: 48,
+            child: Icon(
+              Icons.star_rounded,
+              color: Color(0xFFFFE7A2),
+              size: 20,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// =====================================================
+// SERVICE CARD
+// =====================================================
+
+class ServiceCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final Color background;
+  final VoidCallback onTap;
+
+  const ServiceCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.background,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                background,
+                Color.lerp(background, Colors.white, 0.30)!,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.11),
+                blurRadius: 13,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                height: 44,
+                width: 44,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  icon,
+                  color: color,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: diagnovaNavy,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Color(0xFF526E85),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 11,
+                color: color,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// =====================================================
+// ALL SERVICES TILE
+// =====================================================
+
+class _AllServiceTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _AllServiceTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: ListTile(
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 3,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(17),
+        ),
+        tileColor: const Color(0xFFEAF2F8),
+        leading: Container(
+          height: 46,
+          width: 46,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(
+            icon,
+            color: color,
+          ),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: diagnovaNavy,
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: const TextStyle(
+            fontSize: 11,
+            color: Color(0xFF526E85),
+          ),
+        ),
+        trailing: Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 14,
+          color: color,
+        ),
       ),
     );
   }

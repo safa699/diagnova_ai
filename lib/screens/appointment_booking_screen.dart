@@ -4,8 +4,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 const Color bookingTeal = Color(0xFF087E8B);
-const Color bookingNavy = Color(0xFF142B4A);
-const Color bookingBackground = Color(0xFFF6F9FC);
+const Color bookingNavy = Color(0xFF102A43);
+const Color bookingMint = Color(0xFF65BFA9);
+const Color bookingAqua = Color(0xFFDDF4F5);
+const Color bookingGreen = Color(0xFFE8F7F2);
+const Color bookingBlue = Color(0xFFE7F0FA);
+const Color bookingBackground = Color(0xFFF4FAF9);
 
 class AppointmentBookingScreen extends StatefulWidget {
   final Map<String, dynamic> doctor;
@@ -25,9 +29,8 @@ class _AppointmentBookingScreenState
   final TextEditingController patientController =
   TextEditingController();
 
-  DateTime selectedDate = DateTime.now().add(
-    const Duration(days: 1),
-  );
+  DateTime selectedDate =
+  DateTime.now().add(const Duration(days: 1));
 
   String selectedTime = '10:00 AM';
   String appointmentType = 'In-person';
@@ -58,21 +61,34 @@ class _AppointmentBookingScreenState
       lastDate: DateTime.now().add(
         const Duration(days: 90),
       ),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: bookingTeal,
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: bookingNavy,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
 
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         selectedDate = picked;
       });
     }
   }
 
-  // Appointment booking + automatic notification
   Future<void> confirmBooking() async {
     if (patientController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter patient name'),
+          backgroundColor: bookingTeal,
         ),
       );
       return;
@@ -102,7 +118,7 @@ class _AppointmentBookingScreenState
       patientController.text.trim();
 
       final String doctorName =
-          widget.doctor['name'] ?? 'Doctor';
+          widget.doctor['name']?.toString() ?? 'Doctor';
 
       final DateTime appointmentDate = DateTime(
         selectedDate.year,
@@ -115,57 +131,43 @@ class _AppointmentBookingScreenState
           '${appointmentDate.month}/'
           '${appointmentDate.year}';
 
-      // Create appointment document reference
       final appointmentRef =
       firestore.collection('appointments').doc();
 
-      // Create notification document reference
       final notificationRef =
       firestore.collection('notifications').doc();
 
-      // Batch saves both documents together
       final batch = firestore.batch();
 
-      // Save appointment
       batch.set(appointmentRef, {
         'patientId': user.uid,
         'patientName': patientName,
-
         'doctorId': widget.doctor['id'] ?? '',
         'doctorName': doctorName,
         'specialty': widget.doctor['specialty'] ?? '',
         'doctorFee': widget.doctor['fee'] ?? '',
-
+        'image': widget.doctor['image'] ?? '',
         'appointmentDate':
         Timestamp.fromDate(appointmentDate),
-
         'appointmentTime': selectedTime,
         'appointmentType': appointmentType,
-
         'status': 'Pending',
         'createdAt': FieldValue.serverTimestamp(),
       });
 
-      // Save automatic in-app notification
       batch.set(notificationRef, {
         'userId': user.uid,
-
         'title': 'Appointment Request Submitted',
-
         'message':
         'Your appointment with $doctorName '
             'is booked for $dateText at $selectedTime. '
             'Status: Pending.',
-
         'type': 'appointment',
         'read': false,
         'createdAt': FieldValue.serverTimestamp(),
-
-        // Connect notification with appointment
         'appointmentId': appointmentRef.id,
       });
 
-      // Commit both documents
       await batch.commit();
 
       if (!mounted) return;
@@ -191,6 +193,7 @@ class _AppointmentBookingScreenState
           content: Text(
             'Booking failed: ${e.message ?? e.code}',
           ),
+          backgroundColor: Colors.redAccent,
         ),
       );
     } catch (e) {
@@ -201,6 +204,7 @@ class _AppointmentBookingScreenState
           content: Text(
             'Something went wrong. Please try again.',
           ),
+          backgroundColor: Colors.redAccent,
         ),
       );
     } finally {
@@ -215,324 +219,476 @@ class _AppointmentBookingScreenState
   @override
   Widget build(BuildContext context) {
     final String doctorName =
-        widget.doctor['name'] ?? 'Doctor';
+        widget.doctor['name']?.toString() ?? 'Doctor';
 
     final String specialty =
-        widget.doctor['specialty'] ??
+        widget.doctor['specialty']?.toString() ??
             'Medical Specialist';
 
     final String imageUrl =
-        widget.doctor['image'] ?? '';
+        widget.doctor['image']?.toString() ?? '';
 
     return Scaffold(
       backgroundColor: bookingBackground,
-
-      appBar: AppBar(
-        backgroundColor: bookingBackground,
-        foregroundColor: bookingNavy,
-        elevation: 0,
-
-        title: const Text(
-          'Book Appointment',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
+      body: Stack(
+        children: [
+          Positioned(
+            top: 250,
+            right: -100,
+            child: backgroundCircle(220, bookingAqua),
           ),
-        ),
-      ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-
-          children: [
-            // Doctor information card
-            Container(
-              padding: const EdgeInsets.all(16),
-
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius:
-                    BorderRadius.circular(15),
-
-                    child: imageUrl.isNotEmpty
-                        ? Image.network(
-                      imageUrl,
-                      width: 85,
-                      height: 85,
-                      fit: BoxFit.cover,
-
-                      errorBuilder:
-                          (context, error, stackTrace) {
-                        return doctorPlaceholder();
-                      },
-                    )
-                        : doctorPlaceholder(),
-                  ),
-
-                  const SizedBox(width: 15),
-
-                  Expanded(
+          Positioned(
+            bottom: 50,
+            left: -100,
+            child: backgroundCircle(220, bookingBlue),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                _buildHeader(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      18, 22, 18, 30,
+                    ),
                     child: Column(
                       crossAxisAlignment:
                       CrossAxisAlignment.start,
-
                       children: [
-                        Text(
+                        _buildDoctorCard(
                           doctorName,
-
-                          style: const TextStyle(
-                            color: bookingNavy,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-
-                        const SizedBox(height: 5),
-
-                        Text(
                           specialty,
-
-                          style: const TextStyle(
-                            color: bookingTeal,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          imageUrl,
                         ),
-
-                        const SizedBox(height: 5),
-
-                        const Text(
-                          'Appointment booking',
-
-                          style: TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
+                        const SizedBox(height: 25),
+                        _sectionTitle(
+                          'Patient Information',
+                          Icons.person_outline_rounded,
                         ),
+                        const SizedBox(height: 12),
+                        _buildPatientField(),
+                        const SizedBox(height: 25),
+                        _sectionTitle(
+                          'Appointment Date',
+                          Icons.calendar_month_rounded,
+                        ),
+                        const SizedBox(height: 12),
+                        _buildDatePicker(),
+                        const SizedBox(height: 25),
+                        _sectionTitle(
+                          'Available Time',
+                          Icons.access_time_rounded,
+                        ),
+                        const SizedBox(height: 12),
+                        _buildTimeSlots(),
+                        const SizedBox(height: 25),
+                        _sectionTitle(
+                          'Appointment Type',
+                          Icons.medical_services_outlined,
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: appointmentTypeCard(
+                                'In-person',
+                                Icons.local_hospital_outlined,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: appointmentTypeCard(
+                                'Online',
+                                Icons.video_call_outlined,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 25),
+                        _buildBookingSummary(),
+                        const SizedBox(height: 25),
+                        _buildConfirmButton(),
                       ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget backgroundCircle(double size, Color color) {
+    return Container(
+      height: size,
+      width: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withOpacity(0.55),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 15, 20, 22),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFF102A43),
+            Color(0xFF087E8B),
+            Color(0xFF65BFA9),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          stops: [0.0, 0.55, 1.0],
+        ),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(32),
+          bottomRight: Radius.circular(32),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 43,
+                width: 43,
+                decoration: BoxDecoration(
+                  color: bookingAqua,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.calendar_month_rounded,
+                  color: bookingTeal,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Diagnova AI',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+              Container(
+                height: 43,
+                width: 43,
+                decoration: BoxDecoration(
+                  color: bookingMint,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.health_and_safety_rounded,
+                  color: bookingNavy,
+                  size: 23,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 25),
+          const Text(
+            'Book Appointment',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 27,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            'Schedule your visit with a healthcare professional',
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.92),
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFFDDF4F5),
+                  Color(0xFFCDEFE5),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.35),
+              ),
+            ),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.favorite_rounded,
+                  color: bookingTeal,
+                  size: 21,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Your health deserves the best care',
+                    style: TextStyle(
+                      color: bookingNavy,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title, IconData icon) {
+    return Row(
+      children: [
+        Container(
+          height: 34,
+          width: 34,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [bookingAqua, bookingGreen],
+            ),
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Icon(
+            icon,
+            color: bookingTeal,
+            size: 19,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+            color: bookingNavy,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDoctorCard(
+      String doctorName,
+      String specialty,
+      String imageUrl,
+      ) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(21),
+        border: Border.all(
+          color: const Color(0xFFDDEFEA),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: bookingTeal.withOpacity(0.07),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 82,
+            width: 82,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [bookingTeal, bookingMint],
+              ),
+              borderRadius: BorderRadius.circular(19),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: imageUrl.isNotEmpty
+                  ? Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stack) {
+                  return doctorPlaceholder();
+                },
+              )
+                  : doctorPlaceholder(),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  doctorName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: bookingNavy,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  specialty,
+                  style: const TextStyle(
+                    color: bookingTeal,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 9),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: bookingGreen,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'Selected Doctor',
+                    style: TextStyle(
+                      color: bookingTeal,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget doctorPlaceholder() {
+    return Container(
+      color: bookingAqua,
+      child: const Icon(
+        Icons.person_rounded,
+        size: 43,
+        color: bookingTeal,
+      ),
+    );
+  }
+
+  Widget _buildPatientField() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFDDEFEA),
+        ),
+      ),
+      child: TextField(
+        controller: patientController,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(
+          hintText: 'Enter patient full name',
+          hintStyle: const TextStyle(
+            color: Color(0xFF9AAEAD),
+            fontSize: 13,
+          ),
+          prefixIcon: const Icon(
+            Icons.person_outline_rounded,
+            color: bookingTeal,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide.none,
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 17,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDatePicker() {
+    return InkWell(
+      onTap: selectDate,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [bookingAqua, bookingGreen],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: const Color(0xFFCDE9E3),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              height: 43,
+              width: 43,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: const Icon(
+                Icons.calendar_month_rounded,
+                color: bookingTeal,
+                size: 23,
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Selected Date',
+                    style: TextStyle(
+                      color: Color(0xFF78918F),
+                      fontSize: 11,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
+                    style: const TextStyle(
+                      color: bookingNavy,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
                     ),
                   ),
                 ],
               ),
             ),
-
-            const SizedBox(height: 25),
-
-            // Patient information
-            const Text(
-              'Patient Information',
-
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: bookingNavy,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            TextField(
-              controller: patientController,
-
-              decoration: InputDecoration(
-                hintText: 'Enter patient full name',
-
-                prefixIcon: const Icon(
-                  Icons.person_outline,
-                  color: bookingTeal,
-                ),
-
-                filled: true,
-                fillColor: Colors.white,
-
-                border: OutlineInputBorder(
-                  borderRadius:
-                  BorderRadius.circular(15),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            // Appointment date
-            const Text(
-              'Appointment Date',
-
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: bookingNavy,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            InkWell(
-              onTap: selectDate,
-
-              borderRadius:
-              BorderRadius.circular(15),
-
-              child: Container(
-                padding: const EdgeInsets.all(17),
-
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius:
-                  BorderRadius.circular(15),
-                ),
-
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.calendar_month,
-                      color: bookingTeal,
-                    ),
-
-                    const SizedBox(width: 12),
-
-                    Text(
-                      '${selectedDate.day}/'
-                          '${selectedDate.month}/'
-                          '${selectedDate.year}',
-
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: bookingNavy,
-                      ),
-                    ),
-
-                    const Spacer(),
-
-                    const Icon(Icons.arrow_drop_down),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            // Available time
-            const Text(
-              'Available Time',
-
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: bookingNavy,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-
-              children: timeSlots.map((time) {
-                final bool isSelected =
-                    selectedTime == time;
-
-                return ChoiceChip(
-                  label: Text(time),
-
-                  selected: isSelected,
-                  selectedColor: bookingTeal,
-                  backgroundColor: Colors.white,
-
-                  labelStyle: TextStyle(
-                    color: isSelected
-                        ? Colors.white
-                        : bookingNavy,
-                    fontWeight: FontWeight.w600,
-                  ),
-
-                  onSelected: (selected) {
-                    setState(() {
-                      selectedTime = time;
-                    });
-                  },
-                );
-              }).toList(),
-            ),
-
-            const SizedBox(height: 25),
-
-            // Appointment type
-            const Text(
-              'Appointment Type',
-
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: bookingNavy,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            Row(
-              children: [
-                Expanded(
-                  child: appointmentTypeCard(
-                    'In-person',
-                    Icons.local_hospital_outlined,
-                  ),
-                ),
-
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: appointmentTypeCard(
-                    'Online',
-                    Icons.video_call_outlined,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 30),
-
-            // Confirm booking button
-            SizedBox(
-              width: double.infinity,
-              height: 55,
-
-              child: ElevatedButton(
-                onPressed:
-                isBooking ? null : confirmBooking,
-
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: bookingTeal,
-                  foregroundColor: Colors.white,
-
-                  shape: RoundedRectangleBorder(
-                    borderRadius:
-                    BorderRadius.circular(15),
-                  ),
-                ),
-
-                child: isBooking
-                    ? const CircularProgressIndicator(
-                  color: Colors.white,
-                )
-                    : const Text(
-                  'Confirm Appointment',
-
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+            const Icon(
+              Icons.edit_calendar_rounded,
+              color: bookingTeal,
+              size: 22,
             ),
           ],
         ),
@@ -540,12 +696,44 @@ class _AppointmentBookingScreenState
     );
   }
 
-  Widget appointmentTypeCard(
-      String type,
-      IconData icon,
-      ) {
-    final bool selected =
-        appointmentType == type;
+  Widget _buildTimeSlots() {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 11,
+      children: timeSlots.map((time) {
+        final bool isSelected = selectedTime == time;
+
+        return ChoiceChip(
+          label: Text(time),
+          selected: isSelected,
+          selectedColor: bookingTeal,
+          backgroundColor: Colors.white,
+          showCheckmark: false,
+          side: BorderSide(
+            color: isSelected
+                ? bookingTeal
+                : const Color(0xFFDDEFEA),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          labelStyle: TextStyle(
+            color: isSelected ? Colors.white : bookingNavy,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+          onSelected: (selected) {
+            setState(() {
+              selectedTime = time;
+            });
+          },
+        );
+      }).toList(),
+    );
+  }
+
+  Widget appointmentTypeCard(String type, IconData icon) {
+    final bool selected = appointmentType == type;
 
     return InkWell(
       onTap: () {
@@ -553,48 +741,60 @@ class _AppointmentBookingScreenState
           appointmentType = type;
         });
       },
-
-      borderRadius:
-      BorderRadius.circular(15),
-
-      child: Container(
+      borderRadius: BorderRadius.circular(17),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
         padding: const EdgeInsets.symmetric(
-          vertical: 18,
+          vertical: 19,
           horizontal: 10,
         ),
-
         decoration: BoxDecoration(
-          color: selected
-              ? bookingTeal.withValues(alpha: 0.10)
-              : Colors.white,
-
-          borderRadius:
-          BorderRadius.circular(15),
-
+          gradient: selected
+              ? const LinearGradient(
+            colors: [bookingAqua, bookingGreen],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          )
+              : null,
+          color: selected ? null : Colors.white,
+          borderRadius: BorderRadius.circular(17),
           border: Border.all(
             color: selected
                 ? bookingTeal
-                : Colors.transparent,
+                : const Color(0xFFDDEFEA),
+            width: selected ? 1.5 : 1,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: bookingTeal.withOpacity(0.04),
+              blurRadius: 9,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
-
         child: Column(
           children: [
             Icon(
               icon,
               color: bookingTeal,
-              size: 28,
+              size: 29,
             ),
-
-            const SizedBox(height: 8),
-
+            const SizedBox(height: 9),
             Text(
               type,
-
               style: const TextStyle(
                 color: bookingNavy,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
               ),
+            ),
+            const SizedBox(height: 5),
+            Icon(
+              selected
+                  ? Icons.check_circle_rounded
+                  : Icons.circle_outlined,
+              color: bookingTeal,
+              size: 17,
             ),
           ],
         ),
@@ -602,25 +802,129 @@ class _AppointmentBookingScreenState
     );
   }
 
-  Widget doctorPlaceholder() {
+  Widget _buildBookingSummary() {
     return Container(
-      width: 85,
-      height: 85,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFFE8F7F2),
+            Color(0xFFE7F0FA),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFFD5EAE7),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.receipt_long_rounded,
+                color: bookingTeal,
+                size: 21,
+              ),
+              SizedBox(width: 9),
+              Text(
+                'Booking Summary',
+                style: TextStyle(
+                  color: bookingNavy,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          _summaryRow(
+            'Date',
+            '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
+          ),
+          _summaryRow('Time', selectedTime),
+          _summaryRow('Appointment Type', appointmentType),
+          _summaryRow('Status', 'Pending'),
+        ],
+      ),
+    );
+  }
 
-      color: const Color(0xFFE3F3F4),
+  Widget _summaryRow(String title, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: Color(0xFF78918F),
+                fontSize: 12,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              color: bookingNavy,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-      child: const Icon(
-        Icons.person,
-        size: 45,
-        color: bookingTeal,
+  Widget _buildConfirmButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 55,
+      child: ElevatedButton(
+        onPressed: isBooking ? null : confirmBooking,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: bookingTeal,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor:
+          bookingTeal.withOpacity(0.6),
+          elevation: 3,
+          shadowColor: bookingTeal.withOpacity(0.25),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        child: isBooking
+            ? const CircularProgressIndicator(
+          color: Colors.white,
+          strokeWidth: 2.5,
+        )
+            : const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.calendar_month_rounded,
+              size: 20,
+            ),
+            SizedBox(width: 10),
+            Text(
+              'Confirm Appointment',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-// Appointment confirmation screen
-class AppointmentConfirmationScreen
-    extends StatelessWidget {
+// APPOINTMENT CONFIRMATION SCREEN
+
+class AppointmentConfirmationScreen extends StatelessWidget {
   final String doctorName;
   final String patientName;
   final DateTime date;
@@ -640,164 +944,288 @@ class AppointmentConfirmationScreen
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: bookingBackground,
-
-      appBar: AppBar(
-        backgroundColor: bookingBackground,
-        foregroundColor: bookingNavy,
-
-        title: const Text(
-          'Appointment Details',
-        ),
-      ),
-
-      body: Padding(
-        padding: const EdgeInsets.all(22),
-
-        child: Column(
-          children: [
-            const SizedBox(height: 35),
-
-            Container(
-              width: 100,
-              height: 100,
-
-              decoration: const BoxDecoration(
-                color: Color(0xFFE1F5EC),
-                shape: BoxShape.circle,
-              ),
-
-              child: const Icon(
-                Icons.check_circle,
-                color: Colors.green,
-                size: 65,
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            const Text(
-              'Booking Request Saved!',
-
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-                color: bookingNavy,
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            const Text(
-              'Your appointment request has been submitted.',
-
-              textAlign: TextAlign.center,
-
-              style: TextStyle(
-                color: Colors.grey,
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-
+      body: Stack(
+        children: [
+          Positioned(
+            top: -90,
+            right: -80,
+            child: Container(
+              height: 240,
+              width: 240,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius:
-                BorderRadius.circular(20),
-              ),
-
-              child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
-
-                children: [
-                  detailRow('Doctor', doctorName),
-
-                  detailRow('Patient', patientName),
-
-                  detailRow(
-                    'Date',
-                    '${date.day}/${date.month}/${date.year}',
-                  ),
-
-                  detailRow('Time', time),
-
-                  detailRow(
-                    'Type',
-                    appointmentType,
-                  ),
-
-                  detailRow(
-                    'Status',
-                    'Pending',
-                  ),
-                ],
+                shape: BoxShape.circle,
+                color: bookingAqua.withOpacity(0.6),
               ),
             ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                _buildConfirmationHeader(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      20, 20, 20, 25,
+                    ),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 10),
 
-            const Spacer(),
+                        Container(
+                          height: 100,
+                          width: 100,
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                bookingAqua,
+                                bookingGreen,
+                                bookingBlue,
+                              ],
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.check_circle_rounded,
+                            color: bookingTeal,
+                            size: 65,
+                          ),
+                        ),
 
-            SizedBox(
-              width: double.infinity,
-              height: 55,
+                        const SizedBox(height: 18),
 
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.popUntil(
-                    context,
-                        (route) => route.isFirst,
-                  );
-                },
+                        const Text(
+                          'Booking Request Saved!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 23,
+                            fontWeight: FontWeight.bold,
+                            color: bookingNavy,
+                          ),
+                        ),
 
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: bookingTeal,
-                  foregroundColor: Colors.white,
+                        const SizedBox(height: 9),
+
+                        const Text(
+                          'Your appointment request has been submitted successfully.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Color(0xFF78918F),
+                            fontSize: 13,
+                            height: 1.5,
+                          ),
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        _buildConfirmationDetails(),
+
+                        const SizedBox(height: 16),
+
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: bookingAqua,
+                            borderRadius:
+                            BorderRadius.circular(15),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(
+                                Icons.info_outline_rounded,
+                                color: bookingTeal,
+                                size: 21,
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Your appointment is currently Pending confirmation.',
+                                  style: TextStyle(
+                                    color: bookingNavy,
+                                    fontSize: 11,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 22),
+
+                        SizedBox(
+                          width: double.infinity,
+                          height: 54,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              Navigator.popUntil(
+                                context,
+                                    (route) => route.isFirst,
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: bookingTeal,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                BorderRadius.circular(15),
+                              ),
+                            ),
+                            child: const Text(
+                              'Back to Home',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-
-                child: const Text(
-                  'Back to Home',
-                ),
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget detailRow(
-      String title,
-      String value,
-      ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: 9,
+  Widget _buildConfirmationHeader() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 15, 20, 23),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFF102A43),
+            Color(0xFF087E8B),
+            Color(0xFF65BFA9),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(30),
+          bottomRight: Radius.circular(30),
+        ),
       ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 42,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: bookingAqua,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(
+                  Icons.calendar_month_rounded,
+                  color: bookingTeal,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Text(
+                'Diagnova AI',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          const Text(
+            'Appointment Confirmation',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            'Your booking details are ready',
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.9),
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
+  Widget _buildConfirmationDetails() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(19),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFFDDEFEA),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: bookingTeal.withOpacity(0.06),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Appointment Details',
+            style: TextStyle(
+              color: bookingNavy,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 14),
+          _detailRow('Doctor', doctorName),
+          _detailRow('Patient', patientName),
+          _detailRow(
+            'Date',
+            '${date.day}/${date.month}/${date.year}',
+          ),
+          _detailRow('Time', time),
+          _detailRow('Type', appointmentType),
+          _detailRow('Status', 'Pending'),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailRow(String title, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         children: [
           Expanded(
             child: Text(
               title,
-
               style: const TextStyle(
-                color: Colors.grey,
+                color: Color(0xFF829B99),
+                fontSize: 12,
               ),
             ),
           ),
-
-          Expanded(
+          Flexible(
             child: Text(
               value,
-
               textAlign: TextAlign.end,
-
               style: const TextStyle(
                 color: bookingNavy,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
               ),
             ),
           ),
