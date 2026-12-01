@@ -47,3 +47,9 @@ flutter:
     - assets/chatbot_vocab.json
     - assets/chatbot_labels.json
     - assets/chatbot_responses.json
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/icon/diagnova_icon.png"
+
+  adaptive_icon_background: "#F4FAF9"
+  adaptive_icon_foreground: "assets/icon/diagnova_icon.png"
