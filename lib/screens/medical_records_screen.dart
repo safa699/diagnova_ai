@@ -1,7 +1,9 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const Color medicalNavy = Color(0xFF102A43);
 const Color medicalTeal = Color(0xFF087E8B);
@@ -140,9 +142,9 @@ class _MedicalRecordsScreenState
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xFF102A43), // Deep Navy
-            Color(0xFF087E8B), // Teal
-            Color(0xFF65BFA9), // Mint Green
+            Color(0xFF102A43),
+            Color(0xFF087E8B),
+            Color(0xFF65BFA9),
           ],
           stops: [0.0, 0.58, 1.0],
           begin: Alignment.topLeft,
@@ -162,12 +164,12 @@ class _MedicalRecordsScreenState
                 height: 43,
                 width: 43,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDDF4F5),
+                  color: medicalAqua,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.folder_shared_outlined,
-                  color: Color(0xFF087E8B),
+                  color: medicalTeal,
                   size: 24,
                 ),
               ),
@@ -185,7 +187,7 @@ class _MedicalRecordsScreenState
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF65BFA9),
+                  color: medicalMint,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
@@ -227,9 +229,7 @@ class _MedicalRecordsScreenState
                 ],
               ),
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(
-                color: Colors.white24,
-              ),
+              border: Border.all(color: Colors.white24),
             ),
             child: const Row(
               children: [
@@ -256,7 +256,6 @@ class _MedicalRecordsScreenState
       ),
     );
   }
-
 
   // SECTION HEADING
 
@@ -542,7 +541,7 @@ class _MedicalRecordsScreenState
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return _errorCard(
-            'Could not load records. Please check your internet connection and Firestore rules.',
+            'Could not load records. Check your internet connection and Firestore rules.',
           );
         }
 
@@ -624,11 +623,9 @@ class _MedicalRecordsScreenState
 
         return Column(
           children: sortedDocuments.map((document) {
-            final record = document.data();
-
             return _recordCard(
               recordId: document.id,
-              record: record,
+              record: document.data(),
             );
           }).toList(),
         );
@@ -643,13 +640,15 @@ class _MedicalRecordsScreenState
     final title =
         record['title']?.toString() ?? 'Medical Record';
 
-    final type =
-        record['type']?.toString() ?? 'Other';
+    final type = record['type']?.toString() ?? 'Other';
 
     final doctor =
         record['doctor']?.toString() ?? 'Not specified';
 
     final date = _formatDate(record['recordDate']);
+
+    final hasFile =
+        record['fileUrl']?.toString().isNotEmpty == true;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
@@ -722,6 +721,27 @@ class _MedicalRecordsScreenState
                     fontSize: 11,
                   ),
                 ),
+                if (hasFile) ...[
+                  const SizedBox(height: 5),
+                  const Row(
+                    children: [
+                      Icon(
+                        Icons.attach_file_rounded,
+                        size: 13,
+                        color: medicalTeal,
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'File attached',
+                        style: TextStyle(
+                          color: medicalTeal,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -733,12 +753,14 @@ class _MedicalRecordsScreenState
             onSelected: (value) {
               if (value == 'view') {
                 _viewRecord(record);
+              } else if (value == 'file') {
+                _openRecordFile(record);
               } else if (value == 'delete') {
-                _deleteRecord(recordId);
+                _deleteRecord(recordId, record);
               }
             },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
+            itemBuilder: (context) => [
+              const PopupMenuItem(
                 value: 'view',
                 child: Row(
                   children: [
@@ -752,7 +774,22 @@ class _MedicalRecordsScreenState
                   ],
                 ),
               ),
-              PopupMenuItem(
+              if (hasFile)
+                const PopupMenuItem(
+                  value: 'file',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.file_open_outlined,
+                        color: medicalTeal,
+                        size: 19,
+                      ),
+                      SizedBox(width: 9),
+                      Text('Open File'),
+                    ],
+                  ),
+                ),
+              const PopupMenuItem(
                 value: 'delete',
                 child: Row(
                   children: [
@@ -794,7 +831,9 @@ class _MedicalRecordsScreenState
 
     try {
       await userDocument.set({
-        'medicalInfo': {title: result},
+        'medicalInfo': {
+          title: result,
+        },
       }, SetOptions(merge: true));
 
       if (!mounted) return;
@@ -818,7 +857,7 @@ class _MedicalRecordsScreenState
     }
   }
 
-  // ADD MEDICAL RECORD
+  // ADD MEDICAL RECORD + FILE UPLOAD
 
   Future<void> _addRecord() async {
     final result = await showDialog<Map<String, dynamic>>(
@@ -831,6 +870,50 @@ class _MedicalRecordsScreenState
     if (!mounted || result == null) return;
 
     try {
+      final PlatformFile? selectedFile =
+      result['file'] as PlatformFile?;
+
+      String? fileUrl;
+      String? fileName;
+      String? storagePath;
+
+      // Upload file to Firebase Storage
+      if (selectedFile != null) {
+        if (selectedFile.bytes == null) {
+          throw Exception('Could not read selected file.');
+        }
+
+        if (selectedFile.size > 10 * 1024 * 1024) {
+          throw Exception('File must be smaller than 10 MB.');
+        }
+
+        final safeFileName = selectedFile.name.replaceAll(
+          RegExp(r'[^a-zA-Z0-9._-]'),
+          '_',
+        );
+
+        storagePath =
+        'medical_records/$userId/'
+            '${DateTime.now().millisecondsSinceEpoch}_'
+            '$safeFileName';
+
+        final storageRef =
+        FirebaseStorage.instance.ref().child(storagePath);
+
+        final uploadTask = storageRef.putData(
+          selectedFile.bytes!,
+          SettableMetadata(
+            contentType: _getContentType(selectedFile.name),
+          ),
+        );
+
+        final uploadSnapshot = await uploadTask;
+
+        fileUrl = await uploadSnapshot.ref.getDownloadURL();
+        fileName = selectedFile.name;
+      }
+
+      // Save record details in Firestore
       await recordsCollection.add({
         'patientId': userId,
         'title': result['title'],
@@ -841,6 +924,12 @@ class _MedicalRecordsScreenState
           result['recordDate'] as DateTime,
         ),
         'createdAt': FieldValue.serverTimestamp(),
+
+        // File details
+        'fileUrl': fileUrl,
+        'fileName': fileName,
+        'storagePath': storagePath,
+        'fileSize': selectedFile?.size,
       });
 
       if (!mounted) return;
@@ -856,15 +945,80 @@ class _MedicalRecordsScreenState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not add record: $e'),
+          content: Text('Could not save medical record: $e'),
         ),
       );
     }
   }
 
-  // DELETE MEDICAL RECORD
+  String _getContentType(String fileName) {
+    final extension = fileName.split('.').last.toLowerCase();
 
-  Future<void> _deleteRecord(String recordId) async {
+    switch (extension) {
+      case 'pdf':
+        return 'application/pdf';
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'webp':
+        return 'image/webp';
+      default:
+        return 'application/octet-stream';
+    }
+  }
+
+  // OPEN UPLOADED FILE
+
+  Future<void> _openRecordFile(
+      Map<String, dynamic> record,
+      ) async {
+    final fileUrl = record['fileUrl']?.toString();
+
+    if (fileUrl == null || fileUrl.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No file attached to this record.'),
+        ),
+      );
+      return;
+    }
+
+    final uri = Uri.tryParse(fileUrl);
+
+    if (uri == null) return;
+
+    try {
+      final opened = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not open the file.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not open file: $e'),
+        ),
+      );
+    }
+  }
+
+  // DELETE MEDICAL RECORD AND ATTACHED FILE
+
+  Future<void> _deleteRecord(
+      String recordId,
+      Map<String, dynamic> record,
+      ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -880,7 +1034,7 @@ class _MedicalRecordsScreenState
             ),
           ),
           content: const Text(
-            'Are you sure you want to delete this record?',
+            'Are you sure you want to delete this record and its attached file?',
           ),
           actions: [
             TextButton(
@@ -908,6 +1062,20 @@ class _MedicalRecordsScreenState
     if (!mounted || confirmed != true) return;
 
     try {
+      // Delete attached Storage file if available
+      final storagePath = record['storagePath']?.toString();
+
+      if (storagePath != null && storagePath.isNotEmpty) {
+        try {
+          await FirebaseStorage.instance
+              .ref()
+              .child(storagePath)
+              .delete();
+        } catch (_) {
+          // Continue deleting Firestore record
+        }
+      }
+
       await recordsCollection.doc(recordId).delete();
 
       if (!mounted) return;
@@ -935,6 +1103,9 @@ class _MedicalRecordsScreenState
     showDialog<void>(
       context: context,
       builder: (dialogContext) {
+        final hasFile =
+            record['fileUrl']?.toString().isNotEmpty == true;
+
         return AlertDialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -979,10 +1150,52 @@ class _MedicalRecordsScreenState
                       ? record['notes'].toString()
                       : 'No notes added.',
                 ),
+                if (hasFile) ...[
+                  const SizedBox(height: 15),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: medicalLightGreen,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.attach_file_rounded,
+                          color: medicalTeal,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            record['fileName']?.toString() ??
+                                'Attached file',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: medicalNavy,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
           actions: [
+            if (hasFile)
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  _openRecordFile(record);
+                },
+                child: const Text(
+                  'Open File',
+                  style: TextStyle(color: medicalTeal),
+                ),
+              ),
             TextButton(
               onPressed: () =>
                   Navigator.of(dialogContext).pop(),
@@ -1070,9 +1283,11 @@ class _MedicalRecordsScreenState
   DateTime _getDate(dynamic value) {
     if (value is Timestamp) return value.toDate();
     if (value is DateTime) return value;
+
     if (value is String) {
       return DateTime.tryParse(value) ?? DateTime(2000);
     }
+
     return DateTime(2000);
   }
 
@@ -1111,6 +1326,7 @@ class _EditHealthInfoDialogState
   @override
   void initState() {
     super.initState();
+
     _controller = TextEditingController(
       text: widget.currentValue,
     );
@@ -1202,6 +1418,8 @@ class _AddMedicalRecordDialogState
   String _selectedType = 'Lab Report';
   DateTime _selectedDate = DateTime.now();
 
+  PlatformFile? _selectedFile;
+
   final List<String> _recordTypes = [
     'Lab Report',
     'Prescription',
@@ -1218,6 +1436,62 @@ class _AddMedicalRecordDialogState
     _notesController.dispose();
     super.dispose();
   }
+
+  // PICK FILE
+
+  Future<void> _pickMedicalFile() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: [
+          'pdf',
+          'jpg',
+          'jpeg',
+          'png',
+          'webp',
+        ],
+        withData: true,
+      );
+
+      if (!mounted || result == null) return;
+
+      final file = result.files.single;
+
+      if (file.size > 10 * 1024 * 1024) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'File must be smaller than 10 MB.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      if (file.bytes == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not read selected file.'),
+          ),
+        );
+        return;
+      }
+
+      setState(() {
+        _selectedFile = file;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('File selection failed: $e'),
+        ),
+      );
+    }
+  }
+
+  // PICK DATE
 
   Future<void> _pickDate() async {
     final selected = await showDatePicker(
@@ -1247,6 +1521,8 @@ class _AddMedicalRecordDialogState
     });
   }
 
+  // SAVE RECORD
+
   void _saveRecord() {
     if (!_formKey.currentState!.validate()) return;
 
@@ -1256,6 +1532,7 @@ class _AddMedicalRecordDialogState
       'doctor': _doctorController.text.trim(),
       'notes': _notesController.text.trim(),
       'recordDate': _selectedDate,
+      'file': _selectedFile,
     });
   }
 
@@ -1280,6 +1557,8 @@ class _AddMedicalRecordDialogState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // TITLE
+
                 TextFormField(
                   controller: _titleController,
                   decoration: _inputDecoration('Record Title'),
@@ -1288,10 +1567,15 @@ class _AddMedicalRecordDialogState
                         value.trim().isEmpty) {
                       return 'Please enter a title';
                     }
+
                     return null;
                   },
                 ),
+
                 const SizedBox(height: 13),
+
+                // TYPE
+
                 DropdownButtonFormField<String>(
                   value: _selectedType,
                   decoration: _inputDecoration('Record Type'),
@@ -1303,23 +1587,36 @@ class _AddMedicalRecordDialogState
                   }).toList(),
                   onChanged: (value) {
                     if (value == null) return;
+
                     setState(() {
                       _selectedType = value;
                     });
                   },
                 ),
+
                 const SizedBox(height: 13),
+
+                // DOCTOR
+
                 TextFormField(
                   controller: _doctorController,
                   decoration: _inputDecoration('Doctor Name'),
                 ),
+
                 const SizedBox(height: 13),
+
+                // NOTES
+
                 TextFormField(
                   controller: _notesController,
                   maxLines: 3,
                   decoration: _inputDecoration('Notes'),
                 ),
+
                 const SizedBox(height: 13),
+
+                // DATE PICKER
+
                 InkWell(
                   onTap: _pickDate,
                   borderRadius: BorderRadius.circular(13),
@@ -1341,7 +1638,8 @@ class _AddMedicalRecordDialogState
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Date: ${_selectedDate.day.toString().padLeft(2, '0')}/'
+                            'Date: '
+                                '${_selectedDate.day.toString().padLeft(2, '0')}/'
                                 '${_selectedDate.month.toString().padLeft(2, '0')}/'
                                 '${_selectedDate.year}',
                             style: const TextStyle(
@@ -1356,6 +1654,101 @@ class _AddMedicalRecordDialogState
                         ),
                       ],
                     ),
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                // FILE UPLOAD SECTION
+
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: medicalLightGreen,
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(
+                      color: const Color(0xFFD4EAE3),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(
+                            Icons.attach_file_rounded,
+                            color: medicalTeal,
+                          ),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Attach Medical Report',
+                              style: TextStyle(
+                                color: medicalNavy,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      Text(
+                        _selectedFile == null
+                            ? 'PDF or image • Maximum 10 MB'
+                            : _selectedFile!.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF829B99),
+                          fontSize: 12,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _pickMedicalFile,
+                              icon: const Icon(
+                                Icons.upload_file_rounded,
+                              ),
+                              label: Text(
+                                _selectedFile == null
+                                    ? 'Choose File'
+                                    : 'Change File',
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: medicalTeal,
+                                side: const BorderSide(
+                                  color: medicalTeal,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          if (_selectedFile != null) ...[
+                            const SizedBox(width: 8),
+                            IconButton(
+                              tooltip: 'Remove selected file',
+                              onPressed: () {
+                                setState(() {
+                                  _selectedFile = null;
+                                });
+                              },
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                color: Colors.redAccent,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
