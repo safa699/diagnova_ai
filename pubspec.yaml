@@ -27,6 +27,7 @@ dependencies:
   firebase_storage: ^14.1.0
   path_provider: ^2.1.6
   shared_preferences: ^2.5.6
+  tflite_flutter: ^0.12.1
 
 dev_dependencies:
   flutter_test:
@@ -38,11 +39,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # Diagnova AI TFLite model assets
   assets:
-    - assets/symptom_model.tflite
-    - assets/symptom_labels.json
-    - assets/symptom_features.json
+    - assets/
+    - assets/ml/
     - assets/chatbot_model.tflite
     - assets/chatbot_vocab.json
     - assets/chatbot_labels.json
