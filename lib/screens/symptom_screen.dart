@@ -1,23 +1,25 @@
 
-import 'package:flutter/material.dart';
-import 'package:diagnova_ai/screens/prediction_screen.dart';
+import 'dart:convert';
 
-// -----------------------------------------------------
-// DIAGNOVA AI THEME COLORS
-// -----------------------------------------------------
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:diagnova_ai/screens/assessment_result_screen.dart';
+
+// =====================================================
+// DIAGNOVA AI THEME COLORS - ORIGINAL DESIGN
+// =====================================================
 
 const Color symptomNavy = Color(0xFF102A43);
 const Color symptomTeal = Color(0xFF087E8B);
 const Color symptomMint = Color(0xFF65BFA9);
 const Color symptomAqua = Color(0xFFDDF4F5);
 const Color symptomGreen = Color(0xFFE8F7F2);
-const Color symptomBlue = Color(0xFFE7F0FA);
 const Color symptomBackground = Color(0xFFF4FAF9);
 const Color symptomBorder = Color(0xFFDDEFEA);
 
-// -----------------------------------------------------
+// =====================================================
 // SYMPTOM SCREEN
-// -----------------------------------------------------
+// =====================================================
 
 class SymptomScreen extends StatefulWidget {
   const SymptomScreen({super.key});
@@ -35,16 +37,17 @@ class _SymptomScreenState extends State<SymptomScreen> {
 
   final Set<String> selectedSymptoms = {};
 
-  final List<Map<String, dynamic>> symptoms = [
-    {'name': 'Fever', 'icon': Icons.thermostat_rounded},
-    {'name': 'Headache', 'icon': Icons.psychology_rounded},
-    {'name': 'Cough', 'icon': Icons.sick_rounded},
-    {'name': 'Fatigue', 'icon': Icons.battery_1_bar_rounded},
-    {'name': 'Sore Throat', 'icon': Icons.record_voice_over_rounded},
-    {'name': 'Nausea', 'icon': Icons.sick_outlined},
-    {'name': 'Body Pain', 'icon': Icons.accessibility_new_rounded},
-    {'name': 'Runny Nose', 'icon': Icons.water_drop_rounded},
-  ];
+  // Symptoms JSON se load hongi.
+  List<String> symptoms = [];
+
+  bool isLoadingSymptoms = true;
+  String? symptomLoadError;
+
+  @override
+  void initState() {
+    super.initState();
+    loadSymptoms();
+  }
 
   @override
   void dispose() {
@@ -52,18 +55,179 @@ class _SymptomScreenState extends State<SymptomScreen> {
     super.dispose();
   }
 
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: symptomNavy,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-      ),
-    );
+  // =====================================================
+  // LOAD SYMPTOMS FROM JSON
+  // =====================================================
+
+  Future<void> loadSymptoms() async {
+    try {
+      final String jsonString = await rootBundle.loadString(
+        'assets/ml/symptom_features.json',
+      );
+
+      final dynamic decoded = jsonDecode(jsonString);
+
+      if (decoded is! List) {
+        throw const FormatException(
+          'Symptom features JSON must contain a list.',
+        );
+      }
+
+      final List<String> loadedSymptoms = decoded
+          .map((item) => item.toString())
+          .toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        symptoms = loadedSymptoms;
+        isLoadingSymptoms = false;
+        symptomLoadError = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoadingSymptoms = false;
+        symptomLoadError = 'Symptoms could not be loaded.';
+      });
+
+      debugPrint('Symptom loading error: $e');
+    }
   }
+
+  // =====================================================
+  // DISPLAY NAME
+  // Original feature key remains unchanged for the model.
+  // =====================================================
+
+  String symptomDisplayName(String feature) {
+    String cleaned = feature
+        .replaceAll('_', ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+    // Hide duplicate suffix only for display.
+    // Example: fluid_overload.1 -> Fluid Overload
+    cleaned = cleaned.replaceAll(RegExp(r'\.1$'), '');
+
+    return cleaned
+        .split(' ')
+        .map((word) {
+      if (word.isEmpty) return word;
+
+      return word[0].toUpperCase() + word.substring(1);
+    })
+        .join(' ');
+  }
+
+  // =====================================================
+  // SYMPTOM ICONS
+  // =====================================================
+
+  IconData symptomIcon(String feature) {
+    final String name = feature.toLowerCase();
+
+    if (name.contains('fever') ||
+        name.contains('shivering') ||
+        name.contains('chills')) {
+      return Icons.thermostat_rounded;
+    }
+
+    if (name.contains('pain') ||
+        name.contains('cramp') ||
+        name.contains('ache')) {
+      return Icons.personal_injury_rounded;
+    }
+
+    if (name.contains('skin') ||
+        name.contains('rash') ||
+        name.contains('itch') ||
+        name.contains('pimple') ||
+        name.contains('blister') ||
+        name.contains('blackhead')) {
+      return Icons.face_rounded;
+    }
+
+    if (name.contains('cough') ||
+        name.contains('throat') ||
+        name.contains('sputum') ||
+        name.contains('breath') ||
+        name.contains('sneeze') ||
+        name.contains('nose') ||
+        name.contains('phlegm')) {
+      return Icons.air_rounded;
+    }
+
+    if (name.contains('urine') ||
+        name.contains('urination') ||
+        name.contains('bladder')) {
+      return Icons.water_drop_rounded;
+    }
+
+    if (name.contains('eye') ||
+        name.contains('vision') ||
+        name.contains('visual')) {
+      return Icons.visibility_rounded;
+    }
+
+    if (name.contains('stomach') ||
+        name.contains('abdominal') ||
+        name.contains('vomit') ||
+        name.contains('nausea') ||
+        name.contains('diarrhoea') ||
+        name.contains('diarrhea') ||
+        name.contains('appetite') ||
+        name.contains('bowel')) {
+      return Icons.sick_rounded;
+    }
+
+    if (name.contains('fatigue') ||
+        name.contains('weakness') ||
+        name.contains('lethargy') ||
+        name.contains('malaise')) {
+      return Icons.battery_1_bar_rounded;
+    }
+
+    if (name.contains('heart') ||
+        name.contains('pulse') ||
+        name.contains('palpitation')) {
+      return Icons.favorite_rounded;
+    }
+
+    if (name.contains('swelling') ||
+        name.contains('swollen') ||
+        name.contains('edema')) {
+      return Icons.healing_rounded;
+    }
+
+    if (name.contains('dizziness') ||
+        name.contains('balance') ||
+        name.contains('sensorium') ||
+        name.contains('coma')) {
+      return Icons.psychology_rounded;
+    }
+
+    return Icons.medical_services_rounded;
+  }
+
+  // =====================================================
+  // SELECT / UNSELECT SYMPTOM
+  // =====================================================
+
+  void toggleSymptom(String feature) {
+    setState(() {
+      if (selectedSymptoms.contains(feature)) {
+        selectedSymptoms.remove(feature);
+      } else {
+        selectedSymptoms.add(feature);
+      }
+    });
+  }
+
+  // =====================================================
+  // CONTINUE TO REVIEW
+  // =====================================================
 
   void continueToReview() {
     final int? age = int.tryParse(ageController.text.trim());
@@ -86,7 +250,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => SymptomReviewScreen(
+        builder: (_) => SymptomReviewScreen(
           age: age,
           gender: selectedGender!,
           symptoms: selectedSymptoms.toList(),
@@ -97,9 +261,26 @@ class _SymptomScreenState extends State<SymptomScreen> {
     );
   }
 
-  // -----------------------------------------------------
-  // BUILD SCREEN
-  // -----------------------------------------------------
+  // =====================================================
+  // SNACKBAR
+  // =====================================================
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: symptomNavy,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    );
+  }
+
+  // =====================================================
+  // ORIGINAL SCREEN UI
+  // =====================================================
 
   @override
   Widget build(BuildContext context) {
@@ -158,11 +339,11 @@ class _SymptomScreenState extends State<SymptomScreen> {
                 ),
                 child: Row(
                   children: [
-                    Expanded(
+                    const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Let’s understand\nhow you feel',
                             style: TextStyle(
                               fontSize: 22,
@@ -171,12 +352,12 @@ class _SymptomScreenState extends State<SymptomScreen> {
                               height: 1.3,
                             ),
                           ),
-                          const SizedBox(height: 9),
+                          SizedBox(height: 9),
                           Text(
                             'Share your symptoms to get a preliminary health assessment.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.white.withOpacity(0.85),
+                              color: Colors.white70,
                               height: 1.5,
                             ),
                           ),
@@ -276,108 +457,10 @@ class _SymptomScreenState extends State<SymptomScreen> {
 
               const SizedBox(height: 15),
 
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: symptoms.length,
-                gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
+              // Dynamic symptom grid.
+              // Original card design preserved.
 
-                  // Increased card height to prevent overflow.
-                  childAspectRatio: 1.25,
-                ),
-                itemBuilder: (context, index) {
-                  final symptom = symptoms[index];
-                  final String name = symptom['name'];
-                  final IconData icon = symptom['icon'];
-
-                  final bool isSelected =
-                  selectedSymptoms.contains(name);
-
-                  return InkWell(
-                    onTap: () {
-                      setState(() {
-                        if (isSelected) {
-                          selectedSymptoms.remove(name);
-                        } else {
-                          selectedSymptoms.add(name);
-                        }
-                      });
-                    },
-                    borderRadius: BorderRadius.circular(17),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected ? symptomAqua : Colors.white,
-                        borderRadius: BorderRadius.circular(17),
-                        border: Border.all(
-                          color: isSelected ? symptomTeal : symptomBorder,
-                          width: isSelected ? 1.6 : 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: symptomNavy.withOpacity(0.035),
-                            blurRadius: 9,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            height: 36,
-                            width: 36,
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? symptomTeal.withOpacity(0.13)
-                                  : symptomGreen,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              icon,
-                              color: symptomTeal,
-                              size: 21,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            name,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: symptomNavy,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-
-                          // Fixed-height selection indicator area
-                          SizedBox(
-                            height: 17,
-                            child: isSelected
-                                ? const Icon(
-                              Icons.check_circle_rounded,
-                              color: symptomTeal,
-                              size: 15,
-                            )
-                                : null,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
+              buildSymptomGrid(),
 
               const SizedBox(height: 27),
 
@@ -401,7 +484,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
               const SizedBox(height: 12),
 
               DropdownButtonFormField<String>(
-                value: selectedDuration,
+                initialValue: selectedDuration,
                 isExpanded: true,
                 decoration: inputDecoration(
                   hint: 'Select duration',
@@ -467,7 +550,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
 
               const SizedBox(height: 30),
 
-              // CONTINUE BUTTON
+              // REVIEW BUTTON
 
               SizedBox(
                 width: double.infinity,
@@ -518,9 +601,166 @@ class _SymptomScreenState extends State<SymptomScreen> {
     );
   }
 
-  // -----------------------------------------------------
+  // =====================================================
+  // DYNAMIC SYMPTOM GRID
+  // ORIGINAL CARD STYLE
+  // =====================================================
+
+  Widget buildSymptomGrid() {
+    if (isLoadingSymptoms) {
+      return const Padding(
+        padding: EdgeInsets.all(30),
+        child: Center(
+          child: CircularProgressIndicator(
+            color: symptomTeal,
+          ),
+        ),
+      );
+    }
+
+    if (symptomLoadError != null) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: symptomBorder),
+        ),
+        child: Column(
+          children: [
+            const Icon(
+              Icons.error_outline_rounded,
+              color: symptomTeal,
+              size: 35,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              symptomLoadError!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: symptomNavy,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  isLoadingSymptoms = true;
+                  symptomLoadError = null;
+                });
+
+                loadSymptoms();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: symptomTeal,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Try Again'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: symptoms.length,
+      gridDelegate:
+      const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 1.25,
+      ),
+      itemBuilder: (context, index) {
+        // Exact feature key from JSON.
+        final String feature = symptoms[index];
+
+        final bool isSelected =
+        selectedSymptoms.contains(feature);
+
+        return InkWell(
+          onTap: () => toggleSymptom(feature),
+          borderRadius: BorderRadius.circular(17),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? symptomAqua
+                  : Colors.white,
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(
+                color: isSelected
+                    ? symptomTeal
+                    : symptomBorder,
+                width: isSelected ? 1.6 : 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: symptomNavy.withOpacity(0.035),
+                  blurRadius: 9,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 36,
+                  width: 36,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? symptomTeal.withOpacity(0.13)
+                        : symptomGreen,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    symptomIcon(feature),
+                    color: symptomTeal,
+                    size: 21,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  symptomDisplayName(feature),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: symptomNavy,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(
+                  height: 17,
+                  child: isSelected
+                      ? const Icon(
+                    Icons.check_circle_rounded,
+                    color: symptomTeal,
+                    size: 15,
+                  )
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // =====================================================
   // REUSABLE WIDGETS
-  // -----------------------------------------------------
+  // =====================================================
 
   Widget sectionHeading(String title, IconData icon) {
     return Row(
@@ -649,9 +889,10 @@ class _SymptomScreenState extends State<SymptomScreen> {
   }
 }
 
-// -----------------------------------------------------
+// =====================================================
 // SYMPTOM REVIEW SCREEN
-// -----------------------------------------------------
+// ORIGINAL REVIEW DESIGN
+// =====================================================
 
 class SymptomReviewScreen extends StatelessWidget {
   final int age;
@@ -669,27 +910,37 @@ class SymptomReviewScreen extends StatelessWidget {
     required this.severity,
   });
 
-  // -----------------------------------------------------
-  // SEND INPUT TO TFLITE PREDICTION SCREEN
-  // -----------------------------------------------------
+  // =====================================================
+  // FRIENDLY SYMPTOM NAME
+  // =====================================================
+
+  String symptomDisplayName(String feature) {
+    String cleaned = feature
+        .replaceAll('_', ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+    cleaned = cleaned.replaceAll(RegExp(r'\.1$'), '');
+
+    return cleaned
+        .split(' ')
+        .map((word) {
+      if (word.isEmpty) return word;
+
+      return word[0].toUpperCase() + word.substring(1);
+    })
+        .join(' ');
+  }
+
+  // =====================================================
+  // DIRECT NAVIGATION TO ASSESSMENT RESULT
+  // =====================================================
 
   void startAssessment(BuildContext context) {
-    final Map<String, int> modelInput = {
-      'fever': symptoms.contains('Fever') ? 1 : 0,
-      'cough': symptoms.contains('Cough') ? 1 : 0,
-      'headache': symptoms.contains('Headache') ? 1 : 0,
-      'sore_throat': symptoms.contains('Sore Throat') ? 1 : 0,
-      'runny_nose': symptoms.contains('Runny Nose') ? 1 : 0,
-      'fatigue': symptoms.contains('Fatigue') ? 1 : 0,
-      'nausea': symptoms.contains('Nausea') ? 1 : 0,
-      'body_pain': symptoms.contains('Body Pain') ? 1 : 0,
-    };
-
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => PredictionScreen(
-          modelInput: modelInput,
+        builder: (_) => AssessmentResultScreen(
           symptoms: symptoms,
         ),
       ),
@@ -800,7 +1051,7 @@ class SymptomReviewScreen extends StatelessWidget {
                   Wrap(
                     spacing: 8,
                     runSpacing: 9,
-                    children: symptoms.map((symptom) {
+                    children: symptoms.map((feature) {
                       return Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -821,7 +1072,7 @@ class SymptomReviewScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              symptom,
+                              symptomDisplayName(feature),
                               style: const TextStyle(
                                 color: symptomNavy,
                                 fontSize: 12,
@@ -848,6 +1099,8 @@ class SymptomReviewScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: 20),
+
+              // DISCLAIMER
 
               Container(
                 padding: const EdgeInsets.all(16),
@@ -879,6 +1132,8 @@ class SymptomReviewScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: 25),
+
+              // GET PREDICTION BUTTON
 
               SizedBox(
                 width: double.infinity,
@@ -913,12 +1168,12 @@ class SymptomReviewScreen extends StatelessWidget {
 
               const SizedBox(height: 13),
 
+              // EDIT BUTTON
+
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
+                  onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: symptomTeal,
                     padding: const EdgeInsets.symmetric(vertical: 15),
@@ -945,9 +1200,9 @@ class SymptomReviewScreen extends StatelessWidget {
     );
   }
 
-  // -----------------------------------------------------
+  // =====================================================
   // REVIEW CARD
-  // -----------------------------------------------------
+  // =====================================================
 
   Widget reviewCard({
     required String title,
@@ -1005,9 +1260,9 @@ class SymptomReviewScreen extends StatelessWidget {
     );
   }
 
-  // -----------------------------------------------------
+  // =====================================================
   // REVIEW ROW
-  // -----------------------------------------------------
+  // =====================================================
 
   Widget reviewRow(String label, String value) {
     return Padding(
