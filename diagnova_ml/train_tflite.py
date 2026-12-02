@@ -22,7 +22,7 @@ LABELS_FILE = "symptom_labels.json"
 FEATURES_FILE = "symptom_features.json"
 
 EPOCHS = 60
-BATCH_SIZE = 4
+BATCH_SIZE = 8
 
 RANDOM_STATE = 42
 
@@ -30,23 +30,7 @@ tf.keras.utils.set_random_seed(RANDOM_STATE)
 
 
 # ==================================================
-# 2. EXPECTED SYMPTOM FEATURES
-# ==================================================
-
-EXPECTED_FEATURES = [
-    "fever",
-    "cough",
-    "headache",
-    "sore_throat",
-    "runny_nose",
-    "fatigue",
-    "nausea",
-    "body_pain"
-]
-
-
-# ==================================================
-# 3. LOAD DATASET
+# 2. LOAD DATASET
 # ==================================================
 
 print("\nLoading symptom dataset...")
@@ -59,36 +43,46 @@ if not os.path.exists(DATASET_FILE):
 
 df = pd.read_csv(DATASET_FILE)
 
+# Remove exact duplicate records
+df = df.drop_duplicates().reset_index(drop=True)
+
 if "condition" not in df.columns:
     raise ValueError(
         "Dataset must contain a 'condition' column."
     )
 
-missing_features = [
-    feature for feature in EXPECTED_FEATURES
-    if feature not in df.columns
+# All columns except condition are symptom features
+features = [
+    column for column in df.columns
+    if column != "condition"
 ]
 
-if missing_features:
-    raise ValueError(
-        f"Missing symptom columns: {missing_features}"
-    )
+if len(features) == 0:
+    raise ValueError("No symptom features found.")
 
-df = df[EXPECTED_FEATURES + ["condition"]]
-
+# Check missing values
 if df.isnull().values.any():
     raise ValueError(
         "Dataset contains missing values. "
         "Please correct the CSV first."
     )
 
-if df["condition"].astype(str).str.strip().eq("").any():
+# Check empty condition labels
+df["condition"] = df["condition"].astype(str).str.strip()
+
+if df["condition"].eq("").any():
     raise ValueError(
         "Dataset contains an empty condition label."
     )
 
-features = EXPECTED_FEATURES
+# Convert symptoms to numeric values
+for feature in features:
+    df[feature] = pd.to_numeric(
+        df[feature],
+        errors="raise"
+    )
 
+# Symptoms must contain only 0 and 1
 X = df[features].astype("float32").values
 
 if not np.isin(X, [0, 1]).all():
@@ -96,8 +90,13 @@ if not np.isin(X, [0, 1]).all():
         "Symptom values must only be 0 or 1."
     )
 
+
+# ==================================================
+# 3. PREPARE CONDITION LABELS
+# ==================================================
+
 labels = sorted(
-    df["condition"].astype(str).unique().tolist()
+    df["condition"].unique().tolist()
 )
 
 if len(labels) < 2:
@@ -112,7 +111,6 @@ label_to_id = {
 
 y = (
     df["condition"]
-    .astype(str)
     .map(label_to_id)
     .values
     .astype("int32")
@@ -120,7 +118,7 @@ y = (
 
 
 # ==================================================
-# 4. DISPLAY DATASET INFORMATION
+# 4. DATASET INFORMATION
 # ==================================================
 
 print("\n========== DATASET INFORMATION ==========")
@@ -153,10 +151,10 @@ if class_counts.min() < 2:
         "for stratified splitting."
     )
 
-if len(df) < 30:
+if len(df) < 100:
     print("\nWARNING:")
     print(
-        "Dataset is very small. "
+        "Dataset is small. "
         "Model results may not be reliable."
     )
 
@@ -165,7 +163,7 @@ if len(df) < 30:
 # 6. TRAIN / TEST SPLIT
 # ==================================================
 
-print("\nSplitting dataset into training and testing data...")
+print("\nSplitting dataset...")
 
 X_train, X_test, y_train, y_test = train_test_split(
     X,
@@ -175,12 +173,12 @@ X_train, X_test, y_train, y_test = train_test_split(
     stratify=y
 )
 
-print("\nTraining records:", len(X_train))
+print("Training records:", len(X_train))
 print("Testing records:", len(X_test))
 
 
 # ==================================================
-# 7. BUILD MODEL
+# 7. BUILD TENSORFLOW MODEL
 # ==================================================
 
 def build_model():
@@ -193,16 +191,18 @@ def build_model():
         ),
 
         tf.keras.layers.Dense(
-            16,
+            128,
+            activation="relu"
+        ),
+
+        tf.keras.layers.Dropout(0.25),
+
+        tf.keras.layers.Dense(
+            64,
             activation="relu"
         ),
 
         tf.keras.layers.Dropout(0.15),
-
-        tf.keras.layers.Dense(
-            8,
-            activation="relu"
-        ),
 
         tf.keras.layers.Dense(
             len(labels),
@@ -247,7 +247,7 @@ evaluation_model.fit(
 
 
 # ==================================================
-# 9. EVALUATE ON TEST DATA
+# 9. EVALUATE MODEL
 # ==================================================
 
 print("\n========== MODEL EVALUATION ==========")
@@ -357,7 +357,7 @@ print("Labels saved:", LABELS_FILE)
 
 
 # ==================================================
-# 14. CONVERT TO TFLITE
+# 14. CONVERT TO TENSORFLOW LITE
 # ==================================================
 
 print("\nConverting model to TensorFlow Lite...")
