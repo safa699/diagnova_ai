@@ -25,7 +25,7 @@ RESPONSES_PATH = BASE_DIR / "chatbot_responses.json"
 
 def tokenize(text):
     """Convert text into lowercase words."""
-    return re.findall(r"[a-z]+", text.lower())
+   return re.findall(r"[a-z]+", text.lower())
 
 
 def train_chatbot():
