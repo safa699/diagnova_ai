@@ -36,6 +36,8 @@ dependencies:
   # Supabase Storage
   http: ^1.6.0
   supabase_flutter: ^2.18.3
+  open_filex: ^5.0.0
+  path: ^1.9.1
 
 # Android File Picker compatibility fix
 dependency_overrides:

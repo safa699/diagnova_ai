@@ -1,12 +1,13 @@
 
-import 'dart:convert';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 // ============================================================
 // MEDICAL THEME
@@ -19,15 +20,6 @@ const Color medicalMint = Color(0xFF65BFA9);
 const Color medicalAqua = Color(0xFFDDF4F5);
 const Color medicalLightGreen = Color(0xFFE8F7F2);
 const Color medicalSoftBlue = Color(0xFFE7F0FA);
-
-// ============================================================
-// SUPABASE CONFIGURATION
-// ============================================================
-const String supabaseFunctionUrl =
-  'https://wxnvctmekjufdqorishh.supabase.co/functions/v1/hyper-endpoint';
-
-const String supabasePublishableKey =
-    'sb_publishable_wHjyrKEgKX80RYDjdA24Yw_eRCqaB-F';
 
 const int maxMedicalFileSize = 10 * 1024 * 1024;
 
@@ -60,108 +52,45 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
   bool _isDeleting = false;
 
   // ==========================================================
-  // FIREBASE AUTH TOKEN
+  // LOCAL STORAGE DIRECTORY
   // ==========================================================
 
-  Future<String> _getFirebaseToken() async {
-    final user = _currentUser;
+  Future<Directory> _getMedicalRecordsDirectory() async {
+    final appDirectory = await getApplicationDocumentsDirectory();
 
-    if (user == null) {
-      throw Exception('Please login again.');
+    final recordsDirectory = Directory(
+      p.join(
+        appDirectory.path,
+        'medical_records',
+        userId,
+      ),
+    );
+
+    if (!await recordsDirectory.exists()) {
+      await recordsDirectory.create(recursive: true);
     }
 
-    final token = await user.getIdToken(true);
-
-    if (token == null || token.isEmpty) {
-      throw Exception('Could not verify your login.');
-    }
-
-    return token;
+    return recordsDirectory;
   }
 
   // ==========================================================
-  // RESPONSE DECODER
+  // SAVE FILE TO MOBILE INTERNAL STORAGE
   // ==========================================================
 
-  Map<String, dynamic> _decodeResponse(String body) {
-    try {
-      final decoded = jsonDecode(body);
-
-      if (decoded is Map) {
-        return Map<String, dynamic>.from(decoded);
-      }
-
-      throw Exception();
-    } catch (_) {
-      throw Exception(
-        'Invalid response from storage server: $body',
-      );
-    }
-  }
-
-  // ==========================================================
-  // SUPABASE JSON REQUEST
-  // GET SIGNED URL / DELETE FILE
-  // ==========================================================
-
-  Future<Map<String, dynamic>> _callStorageFunction({
-    required String action,
-    required String path,
-  }) async {
-    final token = await _getFirebaseToken();
-
-    final response = await http
-        .post(
-      Uri.parse(supabaseFunctionUrl),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-        'apikey': supabasePublishableKey,
-      },
-      body: jsonEncode({
-        'action': action,
-        'path': path,
-      }),
-    )
-        .timeout(const Duration(seconds: 60));
-
-    final result = _decodeResponse(response.body);
-
-    if (response.statusCode < 200 ||
-        response.statusCode >= 300) {
-      throw Exception(
-        result['error']?.toString() ??
-            result['message']?.toString() ??
-            'Storage request failed (${response.statusCode}).',
-      );
-    }
-
-    if (result['error'] != null) {
-      throw Exception(result['error'].toString());
-    }
-
-    return result;
-  }
-
-  // ==========================================================
-  // SUPABASE MULTIPART FILE UPLOAD
-  // FILE PICKER 13 API
-  // ==========================================================
-
-  Future<Map<String, dynamic>> _uploadFileToSupabase(
-      PlatformFile file,
+  Future<Map<String, dynamic>> _saveFileLocally(
+      PlatformFile selectedFile,
       ) async {
-    final fileLength = await file.length();
+    final fileSize = await selectedFile.length();
 
-    if (fileLength == null || fileLength <= 0) {
-      throw Exception('Could not read the selected file.');
+    if (fileSize == null || fileSize <= 0) {
+      throw Exception('Could not read selected file.');
     }
 
-    if (fileLength > maxMedicalFileSize) {
+    if (fileSize > maxMedicalFileSize) {
       throw Exception('File must be smaller than 10 MB.');
     }
 
-    final bytes = await file.readAsBytes();
+    final bytes = await selectedFile.readAsBytes();
 
     if (bytes.isEmpty) {
       throw Exception('Selected file is empty.');
@@ -171,69 +100,123 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
       throw Exception('File must be smaller than 10 MB.');
     }
 
-    final token = await _getFirebaseToken();
+    final directory = await _getMedicalRecordsDirectory();
 
-    final request = http.MultipartRequest(
-      'POST',
-      Uri.parse(supabaseFunctionUrl),
+    final originalName = p.basename(selectedFile.name);
+    final extension = p.extension(originalName);
+
+    final safeName = p
+        .basenameWithoutExtension(originalName)
+        .replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+
+    final uniqueName =
+        '${DateTime.now().microsecondsSinceEpoch}_$safeName$extension';
+
+    final filePath = p.join(directory.path, uniqueName);
+
+    final savedFile = File(filePath);
+
+    await savedFile.writeAsBytes(
+      bytes,
+      flush: true,
     );
 
-    request.headers.addAll({
-      'Authorization': 'Bearer $token',
-      'apikey': supabasePublishableKey,
-    });
-
-    request.fields['action'] = 'upload';
-
-    request.files.add(
-      http.MultipartFile.fromBytes(
-        'file',
-        bytes,
-        filename: file.name,
-      ),
-    );
-
-    final streamedResponse = await request.send().timeout(
-      const Duration(seconds: 90),
-    );
-
-    final responseBody =
-    await streamedResponse.stream.bytesToString();
-
-    final result = _decodeResponse(responseBody);
-
-    if (streamedResponse.statusCode < 200 ||
-        streamedResponse.statusCode >= 300) {
-      throw Exception(
-        result['error']?.toString() ??
-            result['message']?.toString() ??
-            'File upload failed (${streamedResponse.statusCode}).',
-      );
+    if (!await savedFile.exists()) {
+      throw Exception('File could not be saved on this device.');
     }
-
-    if (result['error'] != null) {
-      throw Exception(result['error'].toString());
-    }
-
-    final path = result['path']?.toString();
-
-    if (path == null || path.trim().isEmpty) {
-      throw Exception(
-        'Upload server did not return a storage path. '
-            'Response: $responseBody',
-      );
-    }
-
-    final returnedSize = result['fileSize'];
 
     return {
-      ...result,
-      'path': path,
-      'fileName': result['fileName']?.toString() ?? file.name,
-      'fileSize': returnedSize is num
-          ? returnedSize.toInt()
-          : bytes.length,
+      'localPath': savedFile.path,
+      'fileName': originalName,
+      'fileSize': bytes.length,
+      'storageProvider': 'local',
     };
+  }
+
+  // ==========================================================
+  // DELETE LOCAL FILE
+  // ==========================================================
+
+  Future<void> _deleteLocalFile(String? filePath) async {
+    if (filePath == null || filePath.trim().isEmpty) {
+      return;
+    }
+
+    final file = File(filePath);
+
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
+
+  // ==========================================================
+  // OPEN LOCAL FILE
+  // ==========================================================
+
+  Future<void> _openRecordFile(Map<String, dynamic> record) async {
+    final localPath = record['localPath']?.toString();
+
+    if (localPath == null || localPath.trim().isEmpty) {
+      _showMessage('File path is not available.', isError: true);
+      return;
+    }
+
+    try {
+      final file = File(localPath);
+
+      if (!await file.exists()) {
+        _showMessage(
+          'File not found on this device. Please attach it again.',
+          isError: true,
+        );
+        return;
+      }
+
+      final extension = p.extension(localPath).toLowerCase();
+
+      String mimeType;
+
+      switch (extension) {
+        case '.pdf':
+          mimeType = 'application/pdf';
+          break;
+        case '.jpg':
+        case '.jpeg':
+          mimeType = 'image/jpeg';
+          break;
+        case '.png':
+          mimeType = 'image/png';
+          break;
+        case '.webp':
+          mimeType = 'image/webp';
+          break;
+        default:
+          mimeType = '*/*';
+      }
+
+      final result = await OpenFilex.open(
+        localPath,
+        type: mimeType,
+      );
+
+      if (!mounted) return;
+
+      if (result.type != ResultType.done) {
+        _showMessage(
+          result.message.isNotEmpty
+              ? result.message
+              : 'No suitable application found to open this file.',
+          isError: true,
+        );
+      }
+    } catch (e) {
+      debugPrint('Open medical file error: $e');
+
+      _showMessage(
+        'Could not open file: $e',
+        isError: true,
+      );
+    }
   }
 
   // ==========================================================
@@ -465,14 +448,14 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             child: const Row(
               children: [
                 Icon(
-                  Icons.lock_outline_rounded,
+                  Icons.phone_android_rounded,
                   color: Colors.white,
                   size: 19,
                 ),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Keep your medical history in one place',
+                    'Your medical files are saved on this device',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 12,
@@ -597,8 +580,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
           {
             'title': 'Medical Conditions',
             'icon': Icons.health_and_safety_outlined,
-            'value':
-            medicalInfo['Medical Conditions'] ?? 'Not added',
+            'value': medicalInfo['Medical Conditions'] ?? 'Not added',
             'color': medicalSoftBlue,
             'iconColor': const Color(0xFF5486B5),
           },
@@ -746,7 +728,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             borderRadius: BorderRadius.circular(20),
           ),
           child: const Text(
-            'Firebase + Supabase',
+            'Local Storage',
             style: TextStyle(
               color: medicalTeal,
               fontSize: 10,
@@ -883,8 +865,8 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
     final doctor = record['doctor']?.toString() ?? 'Not specified';
     final date = _formatDate(record['recordDate']);
 
-    final storagePath = record['storagePath']?.toString() ?? '';
-    final hasFile = storagePath.trim().isNotEmpty;
+    final localPath = record['localPath']?.toString() ?? '';
+    final hasFile = localPath.trim().isNotEmpty;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
@@ -982,7 +964,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   )
                 else
                   const Text(
-                    'No file attached',
+                    'No local file attached',
                     style: TextStyle(
                       color: Colors.redAccent,
                       fontSize: 10,
@@ -1068,9 +1050,8 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
       context: context,
       builder: (dialogContext) => EditHealthInfoDialog(
         title: title,
-        currentValue: currentValue == 'Not added'
-            ? ''
-            : currentValue,
+        currentValue:
+        currentValue == 'Not added' ? '' : currentValue,
       ),
     );
 
@@ -1094,7 +1075,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
 
   // ==========================================================
   // ADD MEDICAL RECORD
-  // UPLOAD FIRST, FIRESTORE SECOND
+  // SAVE FILE LOCALLY, THEN SAVE FIRESTORE METADATA
   // ==========================================================
 
   Future<void> _addRecord() async {
@@ -1120,36 +1101,21 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
 
     setState(() => _isSaving = true);
 
-    String? uploadedPath;
+    String? savedLocalPath;
 
     try {
-      _showMessage('Uploading medical document...');
+      _showMessage('Saving medical document on your device...');
 
-      // STEP 1: Upload file to Supabase.
-      final uploadResult =
-      await _uploadFileToSupabase(selectedFile);
+      // STEP 1: Save the actual file in mobile storage.
+      final localResult = await _saveFileLocally(selectedFile);
 
-      uploadedPath = uploadResult['path']?.toString();
+      savedLocalPath = localResult['localPath']?.toString();
 
-      if (uploadedPath == null || uploadedPath.trim().isEmpty) {
-        throw Exception('Supabase file path is missing.');
+      if (savedLocalPath == null || savedLocalPath.isEmpty) {
+        throw Exception('Local file path is missing.');
       }
 
-      final fileName =
-          uploadResult['fileName']?.toString() ??
-              selectedFile.name;
-
-      final fileSizeValue = uploadResult['fileSize'];
-
-      final int? fileSize = fileSizeValue is num
-          ? fileSizeValue.toInt()
-          : await selectedFile.length();
-
-      if (fileSize == null || fileSize <= 0) {
-        throw Exception('Could not verify uploaded file size.');
-      }
-
-      // STEP 2: Save metadata to Firestore.
+      // STEP 2: Save only file information in Firestore.
       await recordsCollection.add({
         'patientId': userId,
         'title': result['title'],
@@ -1160,32 +1126,26 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
           result['recordDate'] as DateTime,
         ),
         'createdAt': FieldValue.serverTimestamp(),
-        'storagePath': uploadedPath,
-        'fileName': fileName,
-        'fileSize': fileSize,
-        'storageProvider': 'supabase',
+        'localPath': savedLocalPath,
+        'fileName': localResult['fileName'],
+        'fileSize': localResult['fileSize'],
+        'storageProvider': 'local',
       });
 
-      // Both operations completed.
-      uploadedPath = null;
+      savedLocalPath = null;
 
       _showMessage(
-        'Medical record and file saved successfully!',
+        'Medical record saved successfully on this device!',
       );
     } catch (e) {
-      debugPrint('Medical record upload/save error: $e');
+      debugPrint('Medical record save error: $e');
 
-      // Remove uploaded file if Firestore save failed.
-      if (uploadedPath != null) {
+      // If Firestore save fails, remove the copied file.
+      if (savedLocalPath != null) {
         try {
-          await _callStorageFunction(
-            action: 'delete',
-            path: uploadedPath,
-          );
+          await _deleteLocalFile(savedLocalPath);
         } catch (deleteError) {
-          debugPrint(
-            'Uploaded file cleanup failed: $deleteError',
-          );
+          debugPrint('Local cleanup failed: $deleteError');
         }
       }
 
@@ -1201,63 +1161,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
   }
 
   // ==========================================================
-  // OPEN PRIVATE SUPABASE FILE
-  // ==========================================================
-
-  Future<void> _openRecordFile(
-      Map<String, dynamic> record,
-      ) async {
-    final storagePath = record['storagePath']?.toString();
-
-    if (storagePath == null || storagePath.trim().isEmpty) {
-      _showMessage(
-        'No file attached to this record.',
-        isError: true,
-      );
-      return;
-    }
-
-    try {
-      final result = await _callStorageFunction(
-        action: 'get-url',
-        path: storagePath,
-      );
-
-      final url = result['signedUrl']?.toString();
-
-      if (url == null || url.isEmpty) {
-        throw Exception(
-          'Could not generate secure file link.',
-        );
-      }
-
-      final uri = Uri.tryParse(url);
-
-      if (uri == null) {
-        throw Exception('Invalid file URL.');
-      }
-
-      final opened = await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
-
-      if (!opened) {
-        _showMessage(
-          'Could not open the file.',
-          isError: true,
-        );
-      }
-    } catch (e) {
-      _showMessage(
-        'Could not open file: $e',
-        isError: true,
-      );
-    }
-  }
-
-  // ==========================================================
-  // DELETE RECORD AND FILE
+  // DELETE RECORD AND LOCAL FILE
   // ==========================================================
 
   Future<void> _deleteRecord(
@@ -1282,7 +1186,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
           ),
           content: const Text(
             'Are you sure you want to delete this record '
-                'and its attached file?',
+                'and its saved file from this device?',
           ),
           actions: [
             TextButton(
@@ -1312,18 +1216,29 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
     setState(() => _isDeleting = true);
 
     try {
-      final storagePath = record['storagePath']?.toString();
+      final localPath = record['localPath']?.toString();
 
-      if (storagePath != null && storagePath.isNotEmpty) {
-        await _callStorageFunction(
-          action: 'delete',
-          path: storagePath,
-        );
-      }
-
+      // Delete Firestore metadata first.
       await recordsCollection.doc(recordId).delete();
 
-      _showMessage('Medical record deleted');
+      // Then remove local file.
+      if (localPath != null && localPath.isNotEmpty) {
+        try {
+          await _deleteLocalFile(localPath);
+        } catch (fileError) {
+          debugPrint('Local file deletion error: $fileError');
+
+          _showMessage(
+            'Record deleted, but local file could not be removed: '
+                '$fileError',
+            isError: true,
+          );
+
+          return;
+        }
+      }
+
+      _showMessage('Medical record and local file deleted.');
     } catch (e) {
       _showMessage(
         'Could not delete record: $e',
@@ -1345,7 +1260,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
       context: context,
       builder: (dialogContext) {
         final hasFile =
-            record['storagePath']?.toString().isNotEmpty == true;
+            record['localPath']?.toString().isNotEmpty == true;
 
         final notes = record['notes']?.toString().trim() ?? '';
 
