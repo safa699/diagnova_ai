@@ -28,8 +28,19 @@ dependencies:
   path_provider: ^2.1.6
   shared_preferences: ^2.5.6
   tflite_flutter: ^0.12.1
+
+  # File Picker
   file_picker: ^13.4.1
   url_launcher: ^6.3.3
+
+  # Supabase Storage
+  http: ^1.6.0
+  supabase_flutter: ^2.18.3
+
+# Android File Picker compatibility fix
+dependency_overrides:
+  android_file_picker:
+    path: packages/android_file_picker
 
 dev_dependencies:
   flutter_test:
@@ -48,9 +59,9 @@ flutter:
     - assets/chatbot_vocab.json
     - assets/chatbot_labels.json
     - assets/chatbot_responses.json
+
 flutter_launcher_icons:
   android: true
   image_path: "assets/icon/diagnova_icon.png"
-
   adaptive_icon_background: "#F4FAF9"
   adaptive_icon_foreground: "assets/icon/diagnova_icon.png"

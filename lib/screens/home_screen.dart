@@ -37,53 +37,58 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: screens[selectedIndex],
       ),
-      bottomNavigationBar: Container(
-        margin: const EdgeInsets.fromLTRB(14, 5, 14, 12),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 5,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFDFEFF),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(
-            color: const Color(0xFFD0E2EC),
+
+      // FIXED: Bottom navigation is now protected by SafeArea.
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(14, 5, 14, 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 5,
+            vertical: 8,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: diagnovaNavy.withValues(alpha: 0.13),
-              blurRadius: 18,
-              offset: const Offset(0, 5),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFDFEFF),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: const Color(0xFFD0E2EC),
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            _NavItem(
-              icon: Icons.home_rounded,
-              label: 'Home',
-              selected: selectedIndex == 0,
-              onTap: () => setState(() => selectedIndex = 0),
-            ),
-            _NavItem(
-              icon: Icons.calendar_month_rounded,
-              label: 'Appointments',
-              selected: selectedIndex == 1,
-              onTap: () => setState(() => selectedIndex = 1),
-            ),
-            _NavItem(
-              icon: Icons.folder_rounded,
-              label: 'Records',
-              selected: selectedIndex == 2,
-              onTap: () => setState(() => selectedIndex = 2),
-            ),
-            _NavItem(
-              icon: Icons.person_rounded,
-              label: 'Profile',
-              selected: selectedIndex == 3,
-              onTap: () => setState(() => selectedIndex = 3),
-            ),
-          ],
+            boxShadow: [
+              BoxShadow(
+                color: diagnovaNavy.withValues(alpha: 0.13),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              _NavItem(
+                icon: Icons.home_rounded,
+                label: 'Home',
+                selected: selectedIndex == 0,
+                onTap: () => setState(() => selectedIndex = 0),
+              ),
+              _NavItem(
+                icon: Icons.calendar_month_rounded,
+                label: 'Appointments',
+                selected: selectedIndex == 1,
+                onTap: () => setState(() => selectedIndex = 1),
+              ),
+              _NavItem(
+                icon: Icons.folder_rounded,
+                label: 'Records',
+                selected: selectedIndex == 2,
+                onTap: () => setState(() => selectedIndex = 2),
+              ),
+              _NavItem(
+                icon: Icons.person_rounded,
+                label: 'Profile',
+                selected: selectedIndex == 3,
+                onTap: () => setState(() => selectedIndex = 3),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -93,7 +98,6 @@ class _HomeScreenState extends State<HomeScreen> {
 // =====================================================
 // CUSTOM BOTTOM NAVIGATION ITEM
 // =====================================================
-
 
 class _NavItem extends StatelessWidget {
   final IconData icon;
@@ -136,9 +140,7 @@ class _NavItem extends StatelessWidget {
                     ? const Color(0xFF056B75)
                     : const Color(0xFF536B82),
               ),
-
               const SizedBox(height: 5),
-
               Text(
                 label,
                 maxLines: 1,
@@ -154,7 +156,6 @@ class _NavItem extends StatelessWidget {
                       : const Color(0xFF536B82),
                 ),
               ),
-
               if (selected)
                 Container(
                   margin: const EdgeInsets.only(top: 4),

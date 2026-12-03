@@ -1,8 +1,10 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 const Color medicalNavy = Color(0xFF102A43);
@@ -13,6 +15,14 @@ const Color medicalAqua = Color(0xFFDDF4F5);
 const Color medicalLightGreen = Color(0xFFE8F7F2);
 const Color medicalSoftBlue = Color(0xFFE7F0FA);
 
+const String supabaseFunctionUrl =
+    'https://wxnvctmekjufdqorishh.supabase.co/functions/v1/medical-records';
+
+const String supabasePublishableKey =
+    'sb_publishable_wHjyrKEgKX80RYDjdA24Yw_eRCqaB-F';
+
+const int maxMedicalFileSize = 10 * 1024 * 1024;
+
 class MedicalRecordsScreen extends StatefulWidget {
   const MedicalRecordsScreen({super.key});
 
@@ -21,13 +31,12 @@ class MedicalRecordsScreen extends StatefulWidget {
       _MedicalRecordsScreenState();
 }
 
-class _MedicalRecordsScreenState
-    extends State<MedicalRecordsScreen> {
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
+class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  String get userId =>
-      FirebaseAuth.instance.currentUser!.uid;
+  User? get _currentUser => FirebaseAuth.instance.currentUser;
+
+  String get userId => _currentUser!.uid;
 
   DocumentReference<Map<String, dynamic>> get userDocument =>
       _firestore.collection('users').doc(userId);
@@ -35,11 +44,175 @@ class _MedicalRecordsScreenState
   CollectionReference<Map<String, dynamic>> get recordsCollection =>
       _firestore.collection('medical_records');
 
-  @override
-  Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
+  bool _isSaving = false;
+  bool _isDeleting = false;
+
+  // ----------------------------------------------------------
+  // FIREBASE TOKEN
+  // ----------------------------------------------------------
+
+  Future<String> _getFirebaseToken() async {
+    final user = _currentUser;
 
     if (user == null) {
+      throw Exception('Please login again.');
+    }
+
+    final token = await user.getIdToken(true);
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Could not verify your login.');
+    }
+
+    return token;
+  }
+
+  // ----------------------------------------------------------
+  // SUPABASE JSON REQUEST: GET URL / DELETE
+  // ----------------------------------------------------------
+
+  Future<Map<String, dynamic>> _callStorageFunction({
+    required String action,
+    required String path,
+  }) async {
+    final token = await _getFirebaseToken();
+
+    final response = await http.post(
+      Uri.parse(supabaseFunctionUrl),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+        'apikey': supabasePublishableKey,
+      },
+      body: jsonEncode({
+        'action': action,
+        'path': path,
+      }),
+    );
+
+    final result = _decodeResponse(response.body);
+
+    if (response.statusCode < 200 ||
+        response.statusCode >= 300) {
+      throw Exception(
+        result['error']?.toString() ??
+            'Storage request failed (${response.statusCode}).',
+      );
+    }
+
+    return result;
+  }
+
+  Map<String, dynamic> _decodeResponse(String body) {
+    try {
+      final decoded = jsonDecode(body);
+
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+
+      throw Exception();
+    } catch (_) {
+      throw Exception('Invalid response from storage server.');
+    }
+  }
+
+  // ----------------------------------------------------------
+  // SUPABASE MULTIPART UPLOAD
+  // FilePicker v13: readAsBytes() and length()
+  // ----------------------------------------------------------
+
+  Future<Map<String, dynamic>> _uploadFileToSupabase(
+      PlatformFile file,
+      ) async {
+    final fileLength = await file.length();
+
+    if (fileLength == null || fileLength <= 0) {
+      throw Exception('Could not read the selected file.');
+    }
+
+    if (fileLength > maxMedicalFileSize) {
+      throw Exception('File must be smaller than 10 MB.');
+    }
+
+    final bytes = await file.readAsBytes();
+
+    if (bytes.isEmpty) {
+      throw Exception('Selected file is empty.');
+    }
+
+    if (bytes.length > maxMedicalFileSize) {
+      throw Exception('File must be smaller than 10 MB.');
+    }
+
+    final token = await _getFirebaseToken();
+
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse(supabaseFunctionUrl),
+    );
+
+    request.headers.addAll({
+      'Authorization': 'Bearer $token',
+      'apikey': supabasePublishableKey,
+    });
+
+    request.fields['action'] = 'upload';
+
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'file',
+        bytes,
+        filename: file.name,
+      ),
+    );
+
+    final streamedResponse = await request.send();
+    final responseBody =
+    await streamedResponse.stream.bytesToString();
+
+    final result = _decodeResponse(responseBody);
+
+    if (streamedResponse.statusCode < 200 ||
+        streamedResponse.statusCode >= 300) {
+      throw Exception(
+        result['error']?.toString() ??
+            'File upload failed (${streamedResponse.statusCode}).',
+      );
+    }
+
+    return result;
+  }
+
+  // ----------------------------------------------------------
+  // SNACKBAR
+  // ----------------------------------------------------------
+
+  void _showMessage(
+      String message, {
+        bool isError = false,
+      }) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor:
+          isError ? Colors.redAccent : medicalTeal,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  // ----------------------------------------------------------
+  // MAIN SCREEN
+  // ----------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    if (_currentUser == null) {
       return const Scaffold(
         backgroundColor: medicalBackground,
         body: Center(
@@ -59,7 +232,7 @@ class _MedicalRecordsScreenState
           'Add Record',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
-        onPressed: _addRecord,
+        onPressed: _isSaving ? null : _addRecord,
       ),
       body: Stack(
         children: [
@@ -122,6 +295,10 @@ class _MedicalRecordsScreenState
     );
   }
 
+  // ----------------------------------------------------------
+  // BACKGROUND
+  // ----------------------------------------------------------
+
   Widget _backgroundCircle(double size, Color color) {
     return Container(
       height: size,
@@ -133,7 +310,9 @@ class _MedicalRecordsScreenState
     );
   }
 
+  // ----------------------------------------------------------
   // HEADER
+  // ----------------------------------------------------------
 
   Widget _buildHeader() {
     return Container(
@@ -257,7 +436,9 @@ class _MedicalRecordsScreenState
     );
   }
 
+  // ----------------------------------------------------------
   // SECTION HEADING
+  // ----------------------------------------------------------
 
   Widget _buildSectionHeading(
       String title,
@@ -277,11 +458,7 @@ class _MedicalRecordsScreenState
             ),
             borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(
-            icon,
-            color: medicalTeal,
-            size: 22,
-          ),
+          child: Icon(icon, color: medicalTeal, size: 22),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -311,7 +488,9 @@ class _MedicalRecordsScreenState
     );
   }
 
+  // ----------------------------------------------------------
   // PERSONAL HEALTH INFORMATION
+  // ----------------------------------------------------------
 
   Widget _buildHealthInformation() {
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
@@ -323,8 +502,7 @@ class _MedicalRecordsScreenState
           );
         }
 
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(20),
@@ -336,10 +514,11 @@ class _MedicalRecordsScreenState
         }
 
         final data = snapshot.data?.data() ?? {};
+        final rawInfo = data['medicalInfo'];
 
-        final medicalInfo = Map<String, dynamic>.from(
-          data['medicalInfo'] ?? {},
-        );
+        final medicalInfo = rawInfo is Map
+            ? Map<String, dynamic>.from(rawInfo)
+            : <String, dynamic>{};
 
         final items = [
           {
@@ -404,9 +583,7 @@ class _MedicalRecordsScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(
-          color: cardColor.withOpacity(0.9),
-        ),
+        border: Border.all(color: cardColor.withOpacity(0.9)),
         boxShadow: [
           BoxShadow(
             color: medicalTeal.withOpacity(0.045),
@@ -423,11 +600,7 @@ class _MedicalRecordsScreenState
               color: cardColor,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(
-              icon,
-              color: iconColor,
-              size: 22,
-            ),
+            child: Icon(icon, color: iconColor, size: 22),
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -468,7 +641,9 @@ class _MedicalRecordsScreenState
     );
   }
 
+  // ----------------------------------------------------------
   // MEDICAL DOCUMENTS HEADING
+  // ----------------------------------------------------------
 
   Widget _buildRecordsHeading() {
     return Row(
@@ -519,7 +694,7 @@ class _MedicalRecordsScreenState
             borderRadius: BorderRadius.circular(20),
           ),
           child: const Text(
-            'Firebase',
+            'Firebase + Supabase',
             style: TextStyle(
               color: medicalTeal,
               fontSize: 10,
@@ -531,7 +706,9 @@ class _MedicalRecordsScreenState
     );
   }
 
-  // MEDICAL RECORDS LIST
+  // ----------------------------------------------------------
+  // FIRESTORE RECORDS STREAM
+  // ----------------------------------------------------------
 
   Widget _buildRecordsList() {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -545,8 +722,7 @@ class _MedicalRecordsScreenState
           );
         }
 
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Padding(
             padding: EdgeInsets.all(25),
             child: Center(
@@ -560,65 +736,17 @@ class _MedicalRecordsScreenState
         final documents = snapshot.data?.docs ?? [];
 
         if (documents.isEmpty) {
-          return Container(
-            padding: const EdgeInsets.all(26),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: const Color(0xFFDDEFEA),
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  height: 82,
-                  width: 82,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Color(0xFFD9F2E9),
-                        Color(0xFFDDF2F6),
-                      ],
-                    ),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.folder_open_outlined,
-                    size: 39,
-                    color: medicalTeal,
-                  ),
-                ),
-                const SizedBox(height: 15),
-                const Text(
-                  'No Medical Records Yet',
-                  style: TextStyle(
-                    color: medicalNavy,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 7),
-                const Text(
-                  'Tap Add Record to save your first medical document.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Color(0xFF829B99),
-                    fontSize: 12,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          );
+          return _emptyRecordsCard();
         }
 
         final sortedDocuments = [...documents];
 
         sortedDocuments.sort((a, b) {
-          final aDate = _getDate(a.data()['recordDate']);
-          final bDate = _getDate(b.data()['recordDate']);
-          return bDate.compareTo(aDate);
+          return _getDate(
+            b.data()['recordDate'],
+          ).compareTo(
+            _getDate(a.data()['recordDate']),
+          );
         });
 
         return Column(
@@ -633,22 +761,73 @@ class _MedicalRecordsScreenState
     );
   }
 
+  Widget _emptyRecordsCard() {
+    return Container(
+      padding: const EdgeInsets.all(26),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFDDEFEA)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            height: 82,
+            width: 82,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFFD9F2E9),
+                  Color(0xFFDDF2F6),
+                ],
+              ),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.folder_open_outlined,
+              size: 39,
+              color: medicalTeal,
+            ),
+          ),
+          const SizedBox(height: 15),
+          const Text(
+            'No Medical Records Yet',
+            style: TextStyle(
+              color: medicalNavy,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 7),
+          const Text(
+            'Tap Add Record to save your first medical document.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFF829B99),
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------
+  // RECORD CARD
+  // ----------------------------------------------------------
+
   Widget _recordCard({
     required String recordId,
     required Map<String, dynamic> record,
   }) {
-    final title =
-        record['title']?.toString() ?? 'Medical Record';
-
+    final title = record['title']?.toString() ?? 'Medical Record';
     final type = record['type']?.toString() ?? 'Other';
-
-    final doctor =
-        record['doctor']?.toString() ?? 'Not specified';
-
+    final doctor = record['doctor']?.toString() ?? 'Not specified';
     final date = _formatDate(record['recordDate']);
 
     final hasFile =
-        record['fileUrl']?.toString().isNotEmpty == true;
+        record['storagePath']?.toString().isNotEmpty == true;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
@@ -656,9 +835,7 @@ class _MedicalRecordsScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFDDEFEA),
-        ),
+        border: Border.all(color: const Color(0xFFDDEFEA)),
         boxShadow: [
           BoxShadow(
             color: medicalTeal.withOpacity(0.05),
@@ -810,7 +987,9 @@ class _MedicalRecordsScreenState
     );
   }
 
+  // ----------------------------------------------------------
   // EDIT HEALTH INFORMATION
+  // ----------------------------------------------------------
 
   Future<void> _editHealthInfo(
       String title,
@@ -818,13 +997,10 @@ class _MedicalRecordsScreenState
       ) async {
     final result = await showDialog<String>(
       context: context,
-      builder: (dialogContext) {
-        return EditHealthInfoDialog(
-          title: title,
-          currentValue:
-          currentValue == 'Not added' ? '' : currentValue,
-        );
-      },
+      builder: (dialogContext) => EditHealthInfoDialog(
+        title: title,
+        currentValue: currentValue == 'Not added' ? '' : currentValue,
+      ),
     );
 
     if (!mounted || result == null) return;
@@ -836,84 +1012,58 @@ class _MedicalRecordsScreenState
         },
       }, SetOptions(merge: true));
 
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('$title updated successfully'),
-          backgroundColor: medicalTeal,
-        ),
-      );
+      _showMessage('$title updated successfully');
     } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Could not save health information: $e',
-          ),
-        ),
+      _showMessage(
+        'Could not save health information: $e',
+        isError: true,
       );
     }
   }
 
-  // ADD MEDICAL RECORD + FILE UPLOAD
+  // ----------------------------------------------------------
+  // ADD RECORD
+  // ----------------------------------------------------------
 
   Future<void> _addRecord() async {
+    if (_isSaving) return;
+
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) {
-        return const AddMedicalRecordDialog();
-      },
+      builder: (dialogContext) => const AddMedicalRecordDialog(),
     );
 
     if (!mounted || result == null) return;
 
+    setState(() => _isSaving = true);
+
+    String? uploadedPath;
+
     try {
-      final PlatformFile? selectedFile =
-      result['file'] as PlatformFile?;
+      final selectedFile = result['file'] as PlatformFile?;
 
-      String? fileUrl;
       String? fileName;
-      String? storagePath;
+      int? fileSize;
 
-      // Upload file to Firebase Storage
       if (selectedFile != null) {
-        if (selectedFile.bytes == null) {
-          throw Exception('Could not read selected file.');
+        final uploadResult =
+        await _uploadFileToSupabase(selectedFile);
+
+        uploadedPath = uploadResult['path']?.toString();
+
+        if (uploadedPath == null || uploadedPath.isEmpty) {
+          throw Exception(
+            'Supabase did not return a file path.',
+          );
         }
 
-        if (selectedFile.size > 10 * 1024 * 1024) {
-          throw Exception('File must be smaller than 10 MB.');
-        }
+        fileName =
+            uploadResult['fileName']?.toString() ??
+                selectedFile.name;
 
-        final safeFileName = selectedFile.name.replaceAll(
-          RegExp(r'[^a-zA-Z0-9._-]'),
-          '_',
-        );
-
-        storagePath =
-        'medical_records/$userId/'
-            '${DateTime.now().millisecondsSinceEpoch}_'
-            '$safeFileName';
-
-        final storageRef =
-        FirebaseStorage.instance.ref().child(storagePath);
-
-        final uploadTask = storageRef.putData(
-          selectedFile.bytes!,
-          SettableMetadata(
-            contentType: _getContentType(selectedFile.name),
-          ),
-        );
-
-        final uploadSnapshot = await uploadTask;
-
-        fileUrl = await uploadSnapshot.ref.getDownloadURL();
-        fileName = selectedFile.name;
+        fileSize = await selectedFile.length();
       }
 
-      // Save record details in Firestore
       await recordsCollection.add({
         'patientId': userId,
         'title': result['title'],
@@ -924,101 +1074,94 @@ class _MedicalRecordsScreenState
           result['recordDate'] as DateTime,
         ),
         'createdAt': FieldValue.serverTimestamp(),
-
-        // File details
-        'fileUrl': fileUrl,
+        'storagePath': uploadedPath,
         'fileName': fileName,
-        'storagePath': storagePath,
-        'fileSize': selectedFile?.size,
+        'fileSize': fileSize,
+        'storageProvider': 'supabase',
       });
 
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Medical record saved successfully'),
-          backgroundColor: medicalTeal,
-        ),
-      );
+      _showMessage('Medical record saved successfully');
     } catch (e) {
-      if (!mounted) return;
+      if (uploadedPath != null) {
+        try {
+          await _callStorageFunction(
+            action: 'delete',
+            path: uploadedPath,
+          );
+        } catch (_) {
+          // Keep original save error for the user.
+        }
+      }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not save medical record: $e'),
-        ),
+      _showMessage(
+        'Could not save medical record: $e',
+        isError: true,
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
     }
   }
 
-  String _getContentType(String fileName) {
-    final extension = fileName.split('.').last.toLowerCase();
-
-    switch (extension) {
-      case 'pdf':
-        return 'application/pdf';
-      case 'jpg':
-      case 'jpeg':
-        return 'image/jpeg';
-      case 'png':
-        return 'image/png';
-      case 'webp':
-        return 'image/webp';
-      default:
-        return 'application/octet-stream';
-    }
-  }
-
-  // OPEN UPLOADED FILE
+  // ----------------------------------------------------------
+  // OPEN PRIVATE SUPABASE FILE
+  // ----------------------------------------------------------
 
   Future<void> _openRecordFile(
       Map<String, dynamic> record,
       ) async {
-    final fileUrl = record['fileUrl']?.toString();
+    final storagePath = record['storagePath']?.toString();
 
-    if (fileUrl == null || fileUrl.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No file attached to this record.'),
-        ),
-      );
+    if (storagePath == null || storagePath.isEmpty) {
+      _showMessage('No file attached to this record.');
       return;
     }
 
-    final uri = Uri.tryParse(fileUrl);
-
-    if (uri == null) return;
-
     try {
+      final result = await _callStorageFunction(
+        action: 'get-url',
+        path: storagePath,
+      );
+
+      final url = result['signedUrl']?.toString();
+
+      if (url == null || url.isEmpty) {
+        throw Exception('Could not generate secure file link.');
+      }
+
+      final uri = Uri.tryParse(url);
+
+      if (uri == null) {
+        throw Exception('Invalid file URL.');
+      }
+
       final opened = await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,
       );
 
-      if (!opened && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open the file.'),
-          ),
-        );
+      if (!opened) {
+        _showMessage('Could not open the file.', isError: true);
       }
     } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not open file: $e'),
-        ),
+      _showMessage(
+        'Could not open file: $e',
+        isError: true,
       );
     }
   }
 
-  // DELETE MEDICAL RECORD AND ATTACHED FILE
+  // ----------------------------------------------------------
+  // DELETE RECORD AND FILE
+  // ----------------------------------------------------------
 
   Future<void> _deleteRecord(
       String recordId,
       Map<String, dynamic> record,
       ) async {
+    if (_isDeleting) return;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -1061,50 +1204,45 @@ class _MedicalRecordsScreenState
 
     if (!mounted || confirmed != true) return;
 
+    setState(() => _isDeleting = true);
+
     try {
-      // Delete attached Storage file if available
       final storagePath = record['storagePath']?.toString();
 
       if (storagePath != null && storagePath.isNotEmpty) {
-        try {
-          await FirebaseStorage.instance
-              .ref()
-              .child(storagePath)
-              .delete();
-        } catch (_) {
-          // Continue deleting Firestore record
-        }
+        await _callStorageFunction(
+          action: 'delete',
+          path: storagePath,
+        );
       }
 
       await recordsCollection.doc(recordId).delete();
 
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Medical record deleted'),
-          backgroundColor: medicalTeal,
-        ),
-      );
+      _showMessage('Medical record deleted');
     } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not delete record: $e'),
-        ),
+      _showMessage(
+        'Could not delete record: $e',
+        isError: true,
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isDeleting = false);
+      }
     }
   }
 
+  // ----------------------------------------------------------
   // VIEW RECORD DETAILS
+  // ----------------------------------------------------------
 
   void _viewRecord(Map<String, dynamic> record) {
     showDialog<void>(
       context: context,
       builder: (dialogContext) {
         final hasFile =
-            record['fileUrl']?.toString().isNotEmpty == true;
+            record['storagePath']?.toString().isNotEmpty == true;
+
+        final notes = record['notes']?.toString().trim() ?? '';
 
         return AlertDialog(
           shape: RoundedRectangleBorder(
@@ -1132,8 +1270,7 @@ class _MedicalRecordsScreenState
                 ),
                 _detailRow(
                   'Doctor',
-                  record['doctor']?.toString() ??
-                      'Not specified',
+                  record['doctor']?.toString() ?? 'Not specified',
                 ),
                 const SizedBox(height: 12),
                 const Text(
@@ -1144,12 +1281,7 @@ class _MedicalRecordsScreenState
                   ),
                 ),
                 const SizedBox(height: 5),
-                Text(
-                  record['notes']?.toString().trim().isNotEmpty ==
-                      true
-                      ? record['notes'].toString()
-                      : 'No notes added.',
-                ),
+                Text(notes.isNotEmpty ? notes : 'No notes added.'),
                 if (hasFile) ...[
                   const SizedBox(height: 15),
                   Container(
@@ -1210,6 +1342,10 @@ class _MedicalRecordsScreenState
     );
   }
 
+  // ----------------------------------------------------------
+  // DETAIL ROW
+  // ----------------------------------------------------------
+
   Widget _detailRow(String title, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -1232,15 +1368,17 @@ class _MedicalRecordsScreenState
     );
   }
 
+  // ----------------------------------------------------------
+  // ERROR CARD
+  // ----------------------------------------------------------
+
   Widget _errorCard(String message) {
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFF2D5D5),
-        ),
+        border: Border.all(color: const Color(0xFFF2D5D5)),
       ),
       child: Row(
         children: [
@@ -1263,6 +1401,10 @@ class _MedicalRecordsScreenState
     );
   }
 
+  // ----------------------------------------------------------
+  // RECORD ICON
+  // ----------------------------------------------------------
+
   IconData _recordIcon(String type) {
     switch (type.toLowerCase()) {
       case 'lab report':
@@ -1279,6 +1421,10 @@ class _MedicalRecordsScreenState
         return Icons.folder_outlined;
     }
   }
+
+  // ----------------------------------------------------------
+  // DATE HELPERS
+  // ----------------------------------------------------------
 
   DateTime _getDate(dynamic value) {
     if (value is Timestamp) return value.toDate();
@@ -1300,9 +1446,9 @@ class _MedicalRecordsScreenState
   }
 }
 
-// ------------------------------------------------------------
+// ============================================================
 // EDIT HEALTH INFORMATION DIALOG
-// ------------------------------------------------------------
+// ============================================================
 
 class EditHealthInfoDialog extends StatefulWidget {
   final String title;
@@ -1326,7 +1472,6 @@ class _EditHealthInfoDialogState
   @override
   void initState() {
     super.initState();
-
     _controller = TextEditingController(
       text: widget.currentValue,
     );
@@ -1384,9 +1529,7 @@ class _EditHealthInfoDialogState
             foregroundColor: Colors.white,
           ),
           onPressed: () {
-            Navigator.of(context).pop(
-              _controller.text.trim(),
-            );
+            Navigator.of(context).pop(_controller.text.trim());
           },
           child: const Text('Save'),
         ),
@@ -1395,9 +1538,9 @@ class _EditHealthInfoDialogState
   }
 }
 
-// ------------------------------------------------------------
+// ============================================================
 // ADD MEDICAL RECORD DIALOG
-// ------------------------------------------------------------
+// ============================================================
 
 class AddMedicalRecordDialog extends StatefulWidget {
   const AddMedicalRecordDialog({super.key});
@@ -1417,8 +1560,8 @@ class _AddMedicalRecordDialogState
 
   String _selectedType = 'Lab Report';
   DateTime _selectedDate = DateTime.now();
-
   PlatformFile? _selectedFile;
+  bool _isPickingFile = false;
 
   final List<String> _recordTypes = [
     'Lab Report',
@@ -1437,11 +1580,17 @@ class _AddMedicalRecordDialogState
     super.dispose();
   }
 
-  // PICK FILE
+  // ----------------------------------------------------------
+  // PICK FILE - FILE_PICKER 13 API
+  // ----------------------------------------------------------
 
   Future<void> _pickMedicalFile() async {
+    if (_isPickingFile) return;
+
+    setState(() => _isPickingFile = true);
+
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final PlatformFile? file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: [
           'pdf',
@@ -1450,28 +1599,25 @@ class _AddMedicalRecordDialogState
           'png',
           'webp',
         ],
-        withData: true,
       );
 
-      if (!mounted || result == null) return;
+      if (!mounted || file == null) return;
 
-      final file = result.files.single;
+      final fileLength = await file.length();
 
-      if (file.size > 10 * 1024 * 1024) {
+      if (fileLength == null || fileLength <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'File must be smaller than 10 MB.',
-            ),
+            content: Text('Could not read selected file.'),
           ),
         );
         return;
       }
 
-      if (file.bytes == null) {
+      if (fileLength > maxMedicalFileSize) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Could not read selected file.'),
+            content: Text('File must be smaller than 10 MB.'),
           ),
         );
         return;
@@ -1488,10 +1634,16 @@ class _AddMedicalRecordDialogState
           content: Text('File selection failed: $e'),
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isPickingFile = false);
+      }
     }
   }
 
+  // ----------------------------------------------------------
   // PICK DATE
+  // ----------------------------------------------------------
 
   Future<void> _pickDate() async {
     final selected = await showDatePicker(
@@ -1516,12 +1668,12 @@ class _AddMedicalRecordDialogState
 
     if (!mounted || selected == null) return;
 
-    setState(() {
-      _selectedDate = selected;
-    });
+    setState(() => _selectedDate = selected);
   }
 
+  // ----------------------------------------------------------
   // SAVE RECORD
+  // ----------------------------------------------------------
 
   void _saveRecord() {
     if (!_formKey.currentState!.validate()) return;
@@ -1535,6 +1687,38 @@ class _AddMedicalRecordDialogState
       'file': _selectedFile,
     });
   }
+
+  // ----------------------------------------------------------
+  // INPUT DECORATION
+  // ----------------------------------------------------------
+
+  InputDecoration _inputDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      filled: true,
+      fillColor: medicalBackground,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(
+          color: Color(0xFFDCEAE7),
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(
+          color: medicalTeal,
+          width: 2,
+        ),
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------
+  // DIALOG UI
+  // ----------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -1557,25 +1741,17 @@ class _AddMedicalRecordDialogState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // TITLE
-
                 TextFormField(
                   controller: _titleController,
                   decoration: _inputDecoration('Record Title'),
                   validator: (value) {
-                    if (value == null ||
-                        value.trim().isEmpty) {
+                    if (value == null || value.trim().isEmpty) {
                       return 'Please enter a title';
                     }
-
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 13),
-
-                // TYPE
-
                 DropdownButtonFormField<String>(
                   value: _selectedType,
                   decoration: _inputDecoration('Record Type'),
@@ -1587,36 +1763,21 @@ class _AddMedicalRecordDialogState
                   }).toList(),
                   onChanged: (value) {
                     if (value == null) return;
-
-                    setState(() {
-                      _selectedType = value;
-                    });
+                    setState(() => _selectedType = value);
                   },
                 ),
-
                 const SizedBox(height: 13),
-
-                // DOCTOR
-
                 TextFormField(
                   controller: _doctorController,
                   decoration: _inputDecoration('Doctor Name'),
                 ),
-
                 const SizedBox(height: 13),
-
-                // NOTES
-
                 TextFormField(
                   controller: _notesController,
                   maxLines: 3,
                   decoration: _inputDecoration('Notes'),
                 ),
-
                 const SizedBox(height: 13),
-
-                // DATE PICKER
-
                 InkWell(
                   onTap: _pickDate,
                   borderRadius: BorderRadius.circular(13),
@@ -1656,101 +1817,8 @@ class _AddMedicalRecordDialogState
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 15),
-
-                // FILE UPLOAD SECTION
-
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: medicalLightGreen,
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(
-                      color: const Color(0xFFD4EAE3),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(
-                            Icons.attach_file_rounded,
-                            color: medicalTeal,
-                          ),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Attach Medical Report',
-                              style: TextStyle(
-                                color: medicalNavy,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      Text(
-                        _selectedFile == null
-                            ? 'PDF or image • Maximum 10 MB'
-                            : _selectedFile!.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF829B99),
-                          fontSize: 12,
-                        ),
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: _pickMedicalFile,
-                              icon: const Icon(
-                                Icons.upload_file_rounded,
-                              ),
-                              label: Text(
-                                _selectedFile == null
-                                    ? 'Choose File'
-                                    : 'Change File',
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: medicalTeal,
-                                side: const BorderSide(
-                                  color: medicalTeal,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          if (_selectedFile != null) ...[
-                            const SizedBox(width: 8),
-                            IconButton(
-                              tooltip: 'Remove selected file',
-                              onPressed: () {
-                                setState(() {
-                                  _selectedFile = null;
-                                });
-                              },
-                              icon: const Icon(
-                                Icons.close_rounded,
-                                color: Colors.redAccent,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                _buildAttachmentSection(),
               ],
             ),
           ),
@@ -1779,26 +1847,96 @@ class _AddMedicalRecordDialogState
     );
   }
 
-  InputDecoration _inputDecoration(String label) {
-    return InputDecoration(
-      labelText: label,
-      filled: true,
-      fillColor: medicalBackground,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: Color(0xFFDCEAE7),
+  Widget _buildAttachmentSection() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: medicalLightGreen,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: const Color(0xFFD4EAE3),
         ),
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: medicalTeal,
-          width: 2,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.attach_file_rounded,
+                color: medicalTeal,
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Attach Medical Report',
+                  style: TextStyle(
+                    color: medicalNavy,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _selectedFile == null
+                ? 'PDF or image • Maximum 10 MB'
+                : _selectedFile!.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Color(0xFF829B99),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed:
+                  _isPickingFile ? null : _pickMedicalFile,
+                  icon: _isPickingFile
+                      ? const SizedBox(
+                    height: 17,
+                    width: 17,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: medicalTeal,
+                    ),
+                  )
+                      : const Icon(Icons.upload_file_rounded),
+                  label: Text(
+                    _isPickingFile
+                        ? 'Please wait...'
+                        : _selectedFile == null
+                        ? 'Choose File'
+                        : 'Change File',
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: medicalTeal,
+                    side: const BorderSide(color: medicalTeal),
+                  ),
+                ),
+              ),
+              if (_selectedFile != null) ...[
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Remove selected file',
+                  onPressed: () {
+                    setState(() => _selectedFile = null);
+                  },
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: Colors.redAccent,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }
