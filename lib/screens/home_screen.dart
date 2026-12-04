@@ -1,5 +1,7 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:diagnova_ai/screens/symptom_screen.dart';
 import 'package:diagnova_ai/screens/doctor_finder_screen.dart';
@@ -37,8 +39,6 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: screens[selectedIndex],
       ),
-
-      // FIXED: Bottom navigation is now protected by SafeArea.
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
@@ -181,14 +181,22 @@ class _NavItem extends StatelessWidget {
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
+  // Safe navigation using the root navigator.
   void openPage(BuildContext context, Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => page),
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => page,
+      ),
     );
   }
 
+  // ===================================================
+  // ALL SERVICES BOTTOM SHEET
+  // ===================================================
+
   void showAllServices(BuildContext context) {
+    final dashboardContext = context;
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -198,87 +206,107 @@ class DashboardScreen extends StatelessWidget {
           top: Radius.circular(28),
         ),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  height: 5,
-                  width: 45,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCCDCE7),
-                    borderRadius: BorderRadius.circular(10),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    height: 5,
+                    width: 45,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFCCDCE7),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'All Services',
-                  style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.bold,
-                    color: diagnovaNavy,
+
+                  const SizedBox(height: 20),
+
+                  const Text(
+                    'All Services',
+                    style: TextStyle(
+                      fontSize: 23,
+                      fontWeight: FontWeight.bold,
+                      color: diagnovaNavy,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 18),
 
-                _AllServiceTile(
-                  icon: Icons.medical_services_rounded,
-                  title: 'Symptom Checker',
-                  subtitle: 'Check your symptoms',
-                  color: diagnovaTeal,
-                  onTap: () {
-                    Navigator.pop(context);
-                    openPage(context, const SymptomScreen());
-                  },
-                ),
+                  const SizedBox(height: 18),
 
-                _AllServiceTile(
-                  icon: Icons.calendar_month_rounded,
-                  title: 'Appointments',
-                  subtitle: 'Find and book a doctor',
-                  color: const Color(0xFF4669D8),
-                  onTap: () {
-                    Navigator.pop(context);
-                    openPage(context, const DoctorFinderScreen());
-                  },
-                ),
+                  _AllServiceTile(
+                    icon: Icons.medical_services_rounded,
+                    title: 'Symptom Checker',
+                    subtitle: 'Check your symptoms',
+                    color: diagnovaTeal,
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      openPage(
+                        dashboardContext,
+                        const SymptomScreen(),
+                      );
+                    },
+                  ),
 
-                _AllServiceTile(
-                  icon: Icons.event_available_rounded,
-                  title: 'My Appointments',
-                  subtitle: 'View your Firebase bookings',
-                  color: const Color(0xFF008D7E),
-                  onTap: () {
-                    Navigator.pop(context);
-                    openPage(context, const MyAppointmentsScreen());
-                  },
-                ),
+                  _AllServiceTile(
+                    icon: Icons.calendar_month_rounded,
+                    title: 'Appointments',
+                    subtitle: 'Find and book a doctor',
+                    color: const Color(0xFF4669D8),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      openPage(
+                        dashboardContext,
+                        const DoctorFinderScreen(),
+                      );
+                    },
+                  ),
 
-                _AllServiceTile(
-                  icon: Icons.folder_rounded,
-                  title: 'Medical Records',
-                  subtitle: 'Manage your reports',
-                  color: const Color(0xFF8051C5),
-                  onTap: () {
-                    Navigator.pop(context);
-                    openPage(context, const MedicalRecordsScreen());
-                  },
-                ),
+                  _AllServiceTile(
+                    icon: Icons.event_available_rounded,
+                    title: 'My Appointments',
+                    subtitle: 'View your Firebase bookings',
+                    color: const Color(0xFF008D7E),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      openPage(
+                        dashboardContext,
+                        const MyAppointmentsScreen(),
+                      );
+                    },
+                  ),
 
-                _AllServiceTile(
-                  icon: Icons.smart_toy_rounded,
-                  title: 'AI Assistant',
-                  subtitle: 'Health guidance',
-                  color: const Color(0xFF087E8B),
-                  onTap: () {
-                    Navigator.pop(context);
-                    openPage(context, const AiAssistantScreen());
-                  },
-                ),
-              ],
+                  _AllServiceTile(
+                    icon: Icons.folder_rounded,
+                    title: 'Medical Records',
+                    subtitle: 'Manage your reports',
+                    color: const Color(0xFF8051C5),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      openPage(
+                        dashboardContext,
+                        const MedicalRecordsScreen(),
+                      );
+                    },
+                  ),
+
+                  _AllServiceTile(
+                    icon: Icons.smart_toy_rounded,
+                    title: 'AI Assistant',
+                    subtitle: 'Health guidance',
+                    color: const Color(0xFF087E8B),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      openPage(
+                        dashboardContext,
+                        const AiAssistantScreen(),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -373,7 +401,10 @@ class DashboardScreen extends StatelessWidget {
                   ),
                   child: IconButton(
                     onPressed: () {
-                      openPage(context, const NotificationsScreen());
+                      openPage(
+                        context,
+                        const NotificationsScreen(),
+                      );
                     },
                     icon: const Icon(
                       Icons.notifications_none_rounded,
@@ -635,10 +666,12 @@ class DashboardScreen extends StatelessWidget {
                   icon: Icons.smart_toy_rounded,
                   color: const Color(0xFF087E8B),
                   background: const Color(0xFFD3EBF0),
-                  onTap: () => openPage(
-                    context,
-                    const AiAssistantScreen(),
-                  ),
+                  onTap: () {
+                    openPage(
+                      context,
+                      const AiAssistantScreen(),
+                    );
+                  },
                 ),
               ],
             ),
@@ -648,7 +681,10 @@ class DashboardScreen extends StatelessWidget {
             // MY APPOINTMENTS
             InkWell(
               onTap: () {
-                openPage(context, const MyAppointmentsScreen());
+                openPage(
+                  context,
+                  const MyAppointmentsScreen(),
+                );
               },
               borderRadius: BorderRadius.circular(20),
               child: Container(
@@ -788,9 +824,274 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
 
+            const SizedBox(height: 19),
+
+            // HEALTH OVERVIEW - LIVE FIRESTORE COUNTS
+            const _HealthOverviewCard(),
+
             const SizedBox(height: 15),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// =====================================================
+// HEALTH OVERVIEW CARD
+// =====================================================
+
+class _HealthOverviewCard extends StatelessWidget {
+  const _HealthOverviewCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return _buildCard(
+        appointments: 0,
+        records: 0,
+        symptomChecks: 0,
+      );
+    }
+
+    final firestore = FirebaseFirestore.instance;
+
+    final appointmentsStream = firestore
+        .collection('appointments')
+        .where('patientId', isEqualTo: user.uid)
+        .snapshots();
+
+    final recordsStream = firestore
+        .collection('medical_records')
+        .where('patientId', isEqualTo: user.uid)
+        .snapshots();
+
+    final symptomChecksStream = firestore
+        .collection('users')
+        .doc(user.uid)
+        .collection('prediction_history')
+        .snapshots();
+
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: appointmentsStream,
+      builder: (context, appointmentSnapshot) {
+        return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+          stream: recordsStream,
+          builder: (context, recordsSnapshot) {
+            return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: symptomChecksStream,
+              builder: (context, symptomSnapshot) {
+                return _buildCard(
+                  appointments: appointmentSnapshot.data?.docs.length ?? 0,
+                  records: recordsSnapshot.data?.docs.length ?? 0,
+                  symptomChecks: symptomSnapshot.data?.docs.length ?? 0,
+                  isLoading: appointmentSnapshot.connectionState ==
+                      ConnectionState.waiting ||
+                      recordsSnapshot.connectionState ==
+                          ConnectionState.waiting ||
+                      symptomSnapshot.connectionState ==
+                          ConnectionState.waiting,
+                  hasError: appointmentSnapshot.hasError ||
+                      recordsSnapshot.hasError ||
+                      symptomSnapshot.hasError,
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildCard({
+    required int appointments,
+    required int records,
+    required int symptomChecks,
+    bool isLoading = false,
+    bool hasError = false,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFC5E3E5)),
+        boxShadow: [
+          BoxShadow(
+            color: diagnovaNavy.withValues(alpha: 0.07),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 42,
+                width: 42,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDDF4F5),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(
+                  Icons.health_and_safety_rounded,
+                  color: diagnovaTeal,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 11),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Health Overview',
+                      style: TextStyle(
+                        color: diagnovaNavy,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 3),
+                    Text(
+                      'A summary of your health activity',
+                      style: TextStyle(
+                        color: Color(0xFF526E85),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (isLoading)
+                const SizedBox(
+                  height: 17,
+                  width: 17,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: diagnovaTeal,
+                  ),
+                )
+              else if (hasError)
+                const Icon(
+                  Icons.cloud_off_rounded,
+                  color: Color(0xFFB58B32),
+                  size: 19,
+                )
+              else
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Color(0xFF258E7D),
+                  size: 19,
+                ),
+            ],
+          ),
+          const SizedBox(height: 17),
+          Row(
+            children: [
+              Expanded(
+                child: _OverviewCountItem(
+                  icon: Icons.calendar_month_rounded,
+                  label: 'Appointments',
+                  count: appointments,
+                  background: const Color(0xFFDDF4F5),
+                  iconColor: diagnovaTeal,
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: _OverviewCountItem(
+                  icon: Icons.folder_rounded,
+                  label: 'Medical Records',
+                  count: records,
+                  background: const Color(0xFFE9DDF9),
+                  iconColor: const Color(0xFF7748B9),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: _OverviewCountItem(
+                  icon: Icons.medical_services_rounded,
+                  label: 'Symptom Checks',
+                  count: symptomChecks,
+                  background: const Color(0xFFDCE5FF),
+                  iconColor: const Color(0xFF3F61CB),
+                ),
+              ),
+            ],
+          ),
+          if (hasError) ...[
+            const SizedBox(height: 10),
+            const Text(
+              'Some counts could not be loaded. Check your connection.',
+              style: TextStyle(
+                color: Color(0xFFB58B32),
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _OverviewCountItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int count;
+  final Color background;
+  final Color iconColor;
+
+  const _OverviewCountItem({
+    required this.icon,
+    required this.label,
+    required this.count,
+    required this.background,
+    required this.iconColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 105),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 11),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: iconColor, size: 21),
+          const SizedBox(height: 7),
+          Text(
+            '$count',
+            style: const TextStyle(
+              color: diagnovaNavy,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Color(0xFF526E85),
+              fontSize: 9,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
