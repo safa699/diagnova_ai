@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:diagnova_ai/constants/app_colors.dart';
+
 class MyAppointmentsScreen extends StatefulWidget {
   const MyAppointmentsScreen({super.key});
 
@@ -11,22 +13,12 @@ class MyAppointmentsScreen extends StatefulWidget {
       _MyAppointmentsScreenState();
 }
 
-class _MyAppointmentsScreenState
-    extends State<MyAppointmentsScreen> {
+class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
   int selectedTab = 0;
-
-  // Diagnova AI Theme Colors
-  static const Color primaryTeal = Color(0xFF087E8B);
-  static const Color darkNavy = Color(0xFF102A43);
-  static const Color mintGreen = Color(0xFF65BFA9);
-  static const Color lightGreen = Color(0xFFE8F7F2);
-  static const Color aqua = Color(0xFFDDF4F5);
-  static const Color softBlue = Color(0xFFE7F0FA);
-  static const Color backgroundColor = Color(0xFFF4FAF9);
 
   final User? currentUser = FirebaseAuth.instance.currentUser;
 
-  Stream<QuerySnapshot> getAppointments() {
+  Stream<QuerySnapshot<Map<String, dynamic>>> getAppointments() {
     return FirebaseFirestore.instance
         .collection('appointments')
         .where('patientId', isEqualTo: currentUser!.uid)
@@ -34,35 +26,34 @@ class _MyAppointmentsScreenState
   }
 
   bool isUpcoming(String status) {
-    return status.toLowerCase() == 'pending' ||
-        status.toLowerCase() == 'upcoming' ||
-        status.toLowerCase() == 'confirmed';
+    final normalizedStatus = status.toLowerCase();
+
+    return normalizedStatus == 'pending' ||
+        normalizedStatus == 'upcoming' ||
+        normalizedStatus == 'confirmed';
   }
 
-  List<QueryDocumentSnapshot> filterAppointments(
-      List<QueryDocumentSnapshot> appointments,
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> filterAppointments(
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> appointments,
       ) {
     if (selectedTab == 0) {
       return appointments.where((doc) {
-        final data = doc.data() as Map<String, dynamic>;
-        final status = data['status']?.toString() ?? '';
+        final status = doc.data()['status']?.toString() ?? '';
         return isUpcoming(status);
       }).toList();
     }
 
     if (selectedTab == 1) {
       return appointments.where((doc) {
-        final data = doc.data() as Map<String, dynamic>;
         final status =
-        (data['status']?.toString() ?? '').toLowerCase();
+        (doc.data()['status']?.toString() ?? '').toLowerCase();
         return status == 'completed';
       }).toList();
     }
 
     return appointments.where((doc) {
-      final data = doc.data() as Map<String, dynamic>;
       final status =
-      (data['status']?.toString() ?? '').toLowerCase();
+      (doc.data()['status']?.toString() ?? '').toLowerCase();
       return status == 'cancelled';
     }).toList();
   }
@@ -82,7 +73,7 @@ class _MyAppointmentsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Appointment cancelled successfully'),
-          backgroundColor: primaryTeal,
+          backgroundColor: AppColors.teal,
         ),
       );
     } catch (e) {
@@ -91,7 +82,7 @@ class _MyAppointmentsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Unable to cancel appointment: $e'),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
     }
@@ -102,14 +93,14 @@ class _MyAppointmentsScreenState
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
           ),
           title: const Text(
             'Cancel Appointment?',
             style: TextStyle(
-              color: darkNavy,
+              color: AppColors.navy,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -125,13 +116,13 @@ class _MyAppointmentsScreenState
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text(
                 'No, Keep It',
-                style: TextStyle(color: primaryTeal),
+                style: TextStyle(color: AppColors.teal),
               ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryTeal,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.teal,
+                foregroundColor: AppColors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -164,8 +155,18 @@ class _MyAppointmentsScreenState
     }
 
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     return '${parsedDate.day} ${months[parsedDate.month - 1]} ${parsedDate.year}';
@@ -174,50 +175,44 @@ class _MyAppointmentsScreenState
   Color getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'completed':
-        return const Color(0xFF239B75);
+        return AppColors.success;
       case 'cancelled':
-        return const Color(0xFFE36D6D);
+        return AppColors.danger;
       case 'confirmed':
-        return const Color(0xFF2586B8);
+        return AppColors.teal;
       default:
-        return const Color(0xFFB58B32);
+        return AppColors.warning;
     }
   }
 
   Color getStatusBackground(String status) {
-    switch (status.toLowerCase()) {
-      case 'completed':
-        return const Color(0xFFE2F6ED);
-      case 'cancelled':
-        return const Color(0xFFFFEAEA);
-      case 'confirmed':
-        return const Color(0xFFE4F3FC);
-      default:
-        return const Color(0xFFFFF5DC);
-    }
+    return getStatusColor(status).withValues(alpha: 0.12);
   }
 
   @override
   Widget build(BuildContext context) {
     if (currentUser == null) {
       return const Scaffold(
+        backgroundColor: AppColors.background,
         body: Center(
-          child: Text('Please login to view your appointments'),
+          child: Text(
+            'Please login to view your appointments',
+            style: TextStyle(color: AppColors.navy),
+          ),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
-          // Soft colorful background
           Positioned(
             top: -100,
             right: -80,
             child: _backgroundCircle(
               250,
-              const Color(0xFFD4F0E8),
+              AppColors.gradientMint,
             ),
           ),
           Positioned(
@@ -225,7 +220,7 @@ class _MyAppointmentsScreenState
             left: -100,
             child: _backgroundCircle(
               220,
-              const Color(0xFFDDF3F5),
+              AppColors.aqua,
             ),
           ),
           Positioned(
@@ -233,30 +228,26 @@ class _MyAppointmentsScreenState
             right: -60,
             child: _backgroundCircle(
               240,
-              const Color(0xFFE0F0FA),
+              AppColors.blueSoft,
             ),
           ),
-
           SafeArea(
             child: Column(
               children: [
                 _buildHeader(),
-
                 const SizedBox(height: 22),
-
                 _buildTabs(),
-
                 const SizedBox(height: 18),
-
                 Expanded(
-                  child: StreamBuilder<QuerySnapshot>(
+                  child: StreamBuilder<
+                      QuerySnapshot<Map<String, dynamic>>>(
                     stream: getAppointments(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState ==
                           ConnectionState.waiting) {
                         return const Center(
                           child: CircularProgressIndicator(
-                            color: primaryTeal,
+                            color: AppColors.teal,
                           ),
                         );
                       }
@@ -282,15 +273,10 @@ class _MyAppointmentsScreenState
                       snapshot.data!.docs.toList();
 
                       allAppointments.sort((a, b) {
-                        final dataA =
-                        a.data() as Map<String, dynamic>;
-                        final dataB =
-                        b.data() as Map<String, dynamic>;
-
                         final dateA =
-                            dataA['appointmentDate']?.toString() ?? '';
+                            a.data()['appointmentDate']?.toString() ?? '';
                         final dateB =
-                            dataB['appointmentDate']?.toString() ?? '';
+                            b.data()['appointmentDate']?.toString() ?? '';
 
                         return dateA.compareTo(dateB);
                       });
@@ -308,16 +294,17 @@ class _MyAppointmentsScreenState
 
                       return ListView.builder(
                         padding: const EdgeInsets.fromLTRB(
-                          18, 4, 18, 25,
+                          18,
+                          4,
+                          18,
+                          25,
                         ),
                         itemCount: appointments.length,
                         itemBuilder: (context, index) {
                           final doc = appointments[index];
-                          final data =
-                          doc.data() as Map<String, dynamic>;
 
                           return _buildAppointmentCard(
-                            data,
+                            doc.data(),
                             doc.id,
                           );
                         },
@@ -339,12 +326,12 @@ class _MyAppointmentsScreenState
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: color.withOpacity(0.55),
+        color: color.withValues(alpha: 0.55),
       ),
     );
   }
 
-  // Updated Medical Records Matching Header
+  // HEADER
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
@@ -352,9 +339,9 @@ class _MyAppointmentsScreenState
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xFF102A43),
-            Color(0xFF087E8B),
-            Color(0xFF65BFA9),
+            AppColors.navy,
+            AppColors.teal,
+            AppColors.mint,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -370,78 +357,66 @@ class _MyAppointmentsScreenState
         children: [
           Row(
             children: [
-              // Light Aqua Icon Tile
               Container(
                 height: 45,
                 width: 45,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDDF4F5),
+                  color: AppColors.aqua,
                   borderRadius: BorderRadius.circular(15),
                 ),
                 child: const Icon(
                   Icons.calendar_month_rounded,
-                  color: primaryTeal,
+                  color: AppColors.teal,
                   size: 25,
                 ),
               ),
-
               const SizedBox(width: 12),
-
               const Expanded(
                 child: Text(
                   'Diagnova AI',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.white,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
                   ),
                 ),
               ),
-
-              // Mint Green Icon Tile
               Container(
                 height: 43,
                 width: 43,
                 decoration: BoxDecoration(
-                  color: mintGreen,
+                  color: AppColors.mint,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.notifications_none_rounded,
-                  color: darkNavy,
+                  color: AppColors.navy,
                   size: 23,
                 ),
               ),
             ],
           ),
-
           const SizedBox(height: 27),
-
           const Text(
             'My Appointments',
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.white,
               fontSize: 27,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.2,
             ),
           ),
-
           const SizedBox(height: 7),
-
           Text(
             'Manage and track your doctor appointments',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.92),
+              color: AppColors.white.withValues(alpha: 0.92),
               fontSize: 13,
               height: 1.5,
             ),
           ),
-
           const SizedBox(height: 20),
-
-          // Aqua and Mint Information Strip
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 14,
@@ -450,22 +425,22 @@ class _MyAppointmentsScreenState
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFFDDF4F5),
-                  Color(0xFFCDEFE5),
+                  AppColors.aqua,
+                  AppColors.gradientMint,
                 ],
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
               ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: Colors.white.withOpacity(0.35),
+                color: AppColors.white.withValues(alpha: 0.35),
               ),
             ),
             child: const Row(
               children: [
                 Icon(
                   Icons.health_and_safety_rounded,
-                  color: primaryTeal,
+                  color: AppColors.teal,
                   size: 22,
                 ),
                 SizedBox(width: 11),
@@ -473,7 +448,7 @@ class _MyAppointmentsScreenState
                   child: Text(
                     'Your health journey, organized in one place',
                     style: TextStyle(
-                      color: darkNavy,
+                      color: AppColors.navy,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -481,7 +456,7 @@ class _MyAppointmentsScreenState
                 ),
                 Icon(
                   Icons.arrow_forward_ios_rounded,
-                  color: primaryTeal,
+                  color: AppColors.teal,
                   size: 13,
                 ),
               ],
@@ -492,7 +467,7 @@ class _MyAppointmentsScreenState
     );
   }
 
-  // Appointment Tabs
+  // APPOINTMENT TABS
   Widget _buildTabs() {
     final tabs = [
       'Upcoming',
@@ -505,14 +480,12 @@ class _MyAppointmentsScreenState
       child: Container(
         padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.85),
+          color: AppColors.white.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(17),
-          border: Border.all(
-            color: const Color(0xFFDCEFEA),
-          ),
+          border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
-              color: primaryTeal.withOpacity(0.06),
+              color: AppColors.teal.withValues(alpha: 0.06),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -539,9 +512,9 @@ class _MyAppointmentsScreenState
                     gradient: isSelected
                         ? const LinearGradient(
                       colors: [
-                        Color(0xFF102A43),
-                        Color(0xFF087E8B),
-                        Color(0xFF65BFA9),
+                        AppColors.navy,
+                        AppColors.teal,
+                        AppColors.mint,
                       ],
                     )
                         : null,
@@ -553,8 +526,8 @@ class _MyAppointmentsScreenState
                       tabs[index],
                       style: TextStyle(
                         color: isSelected
-                            ? Colors.white
-                            : darkNavy.withOpacity(0.65),
+                            ? AppColors.white
+                            : AppColors.navy.withValues(alpha: 0.65),
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -569,7 +542,7 @@ class _MyAppointmentsScreenState
     );
   }
 
-  // Appointment Card
+  // APPOINTMENT CARD
   Widget _buildAppointmentCard(
       Map<String, dynamic> data,
       String documentId,
@@ -598,15 +571,15 @@ class _MyAppointmentsScreenState
     return Container(
       margin: const EdgeInsets.only(bottom: 17),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.97),
+        color: AppColors.white.withValues(alpha: 0.97),
         borderRadius: BorderRadius.circular(23),
         border: Border.all(
-          color: const Color(0xFFDDEFEA),
+          color: AppColors.border,
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: primaryTeal.withOpacity(0.075),
+            color: AppColors.teal.withValues(alpha: 0.075),
             blurRadius: 18,
             offset: const Offset(0, 7),
           ),
@@ -625,9 +598,9 @@ class _MyAppointmentsScreenState
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [
-                        Color(0xFFDDF4F5),
-                        Color(0xFFCDEFE5),
-                        Color(0xFFE7F0FA),
+                        AppColors.aqua,
+                        AppColors.gradientMint,
+                        AppColors.blueSoft,
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -642,20 +615,18 @@ class _MyAppointmentsScreenState
                     errorBuilder: (context, error, stack) {
                       return const Icon(
                         Icons.person_rounded,
-                        color: primaryTeal,
+                        color: AppColors.teal,
                         size: 38,
                       );
                     },
                   )
                       : const Icon(
                     Icons.person_rounded,
-                    color: primaryTeal,
+                    color: AppColors.teal,
                     size: 38,
                   ),
                 ),
-
                 const SizedBox(width: 14),
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -665,27 +636,23 @@ class _MyAppointmentsScreenState
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: darkNavy,
+                          color: AppColors.navy,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       const SizedBox(height: 5),
-
                       Text(
                         specialty,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: primaryTeal,
+                          color: AppColors.teal,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-
                       const SizedBox(height: 10),
-
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -707,23 +674,20 @@ class _MyAppointmentsScreenState
                     ],
                   ),
                 ),
-
                 const Icon(
                   Icons.more_horiz_rounded,
-                  color: Color(0xFF9BB5B3),
+                  color: AppColors.textHint,
                 ),
               ],
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Divider(
-              color: const Color(0xFFDDEFEA).withOpacity(0.9),
+              color: AppColors.border.withValues(alpha: 0.9),
               height: 1,
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
             child: Row(
@@ -733,7 +697,7 @@ class _MyAppointmentsScreenState
                     Icons.calendar_month_rounded,
                     'Date',
                     date,
-                    lightGreen,
+                    AppColors.greenSoft,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -742,13 +706,12 @@ class _MyAppointmentsScreenState
                     Icons.access_time_rounded,
                     'Time',
                     time,
-                    aqua,
+                    AppColors.aqua,
                   ),
                 ),
               ],
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 15),
             child: Row(
@@ -758,13 +721,12 @@ class _MyAppointmentsScreenState
                     Icons.medical_services_outlined,
                     'Appointment',
                     type,
-                    softBlue,
+                    AppColors.blueSoft,
                   ),
                 ),
               ],
             ),
           ),
-
           if (canCancel)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -787,11 +749,12 @@ class _MyAppointmentsScreenState
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFE16D6D),
-                    side: const BorderSide(
-                      color: Color(0xFFF3CACA),
+                    foregroundColor: AppColors.danger,
+                    side: BorderSide(
+                      color: AppColors.danger.withValues(alpha: 0.25),
                     ),
-                    backgroundColor: const Color(0xFFFFF7F6),
+                    backgroundColor:
+                    AppColors.danger.withValues(alpha: 0.045),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(13),
                     ),
@@ -804,7 +767,7 @@ class _MyAppointmentsScreenState
     );
   }
 
-  // Appointment Detail Item
+  // APPOINTMENT DETAIL ITEM
   Widget _detailItem(
       IconData icon,
       String title,
@@ -824,7 +787,7 @@ class _MyAppointmentsScreenState
         children: [
           Icon(
             icon,
-            color: primaryTeal,
+            color: AppColors.teal,
             size: 18,
           ),
           const SizedBox(width: 8),
@@ -835,7 +798,7 @@ class _MyAppointmentsScreenState
                 Text(
                   title,
                   style: const TextStyle(
-                    color: Color(0xFF78918F),
+                    color: AppColors.labelMuted,
                     fontSize: 9,
                     fontWeight: FontWeight.w600,
                   ),
@@ -846,7 +809,7 @@ class _MyAppointmentsScreenState
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: darkNavy,
+                    color: AppColors.navy,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
@@ -859,7 +822,7 @@ class _MyAppointmentsScreenState
     );
   }
 
-  // Empty / Error Message
+  // EMPTY / ERROR MESSAGE
   Widget _buildMessage(
       IconData icon,
       String title,
@@ -877,9 +840,9 @@ class _MyAppointmentsScreenState
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    Color(0xFFDDF4F5),
-                    Color(0xFFCDEFE5),
-                    Color(0xFFE7F0FA),
+                    AppColors.aqua,
+                    AppColors.gradientMint,
+                    AppColors.blueSoft,
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -889,29 +852,25 @@ class _MyAppointmentsScreenState
               child: Icon(
                 icon,
                 size: 46,
-                color: primaryTeal,
+                color: AppColors.teal,
               ),
             ),
-
             const SizedBox(height: 20),
-
             Text(
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: darkNavy,
+                color: AppColors.navy,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
               subtitle,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Color(0xFF829B99),
+                color: AppColors.textMuted,
                 fontSize: 13,
                 height: 1.5,
               ),
