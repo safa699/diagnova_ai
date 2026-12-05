@@ -24,13 +24,18 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = isLoading
-        ? const SizedBox(
+    final bool isDisabled = isLoading || onPressed == null;
+
+    final Color foregroundColor =
+    isOutlined ? AppColors.teal : AppColors.white;
+
+    final Widget child = isLoading
+        ? SizedBox(
       height: 21,
       width: 21,
       child: CircularProgressIndicator(
         strokeWidth: 2.2,
-        color: AppColors.white,
+        color: foregroundColor,
       ),
     )
         : Row(
@@ -41,17 +46,33 @@ class CustomButton extends StatelessWidget {
           Icon(icon, size: 19),
           const SizedBox(width: 9),
         ],
-        Text(text),
+        Flexible(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
       ],
     );
 
-    final button = isOutlined
+    final Widget button = isOutlined
         ? OutlinedButton(
-      onPressed: isLoading ? null : onPressed,
+      onPressed: isDisabled ? null : onPressed,
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.teal,
-        side: const BorderSide(color: AppColors.teal),
+        disabledForegroundColor: AppColors.textLight,
+        side: BorderSide(
+          color: isDisabled
+              ? AppColors.border
+              : AppColors.teal,
+        ),
         minimumSize: Size(0, height),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -59,12 +80,15 @@ class CustomButton extends StatelessWidget {
       child: child,
     )
         : ElevatedButton(
-      onPressed: isLoading ? null : onPressed,
+      onPressed: isDisabled ? null : onPressed,
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.teal,
         foregroundColor: AppColors.white,
+        disabledBackgroundColor: AppColors.textLight,
+        disabledForegroundColor: AppColors.white,
         minimumSize: Size(0, height),
         elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),

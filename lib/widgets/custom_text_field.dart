@@ -41,7 +41,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final hideText = widget.obscureText && !isPasswordVisible;
+    final bool hideText =
+        widget.obscureText && !isPasswordVisible;
 
     return TextFormField(
       controller: widget.controller,
@@ -67,6 +68,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
             : null,
         suffixIcon: widget.obscureText
             ? IconButton(
+          tooltip: isPasswordVisible
+              ? 'Hide password'
+              : 'Show password',
           onPressed: () {
             setState(() {
               isPasswordVisible = !isPasswordVisible;
