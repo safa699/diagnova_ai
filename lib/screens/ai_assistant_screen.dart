@@ -3,12 +3,16 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_litert/flutter_litert.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:diagnova_ai/services/firebase_service.dart';
+
+const Color medicalTeal = Color(0xFF087E8B);
+const Color medicalNavy = Color(0xFF102A43);
+const Color medicalBackground = Color(0xFFF1F7F8);
 
 class AiAssistantScreen extends StatefulWidget {
   const AiAssistantScreen({super.key});
@@ -18,16 +22,17 @@ class AiAssistantScreen extends StatefulWidget {
       _AiAssistantScreenState();
 }
 
-class _AiAssistantScreenState
-    extends State<AiAssistantScreen> {
+class _AiAssistantScreenState extends State<AiAssistantScreen> {
+  final GlobalKey<ScaffoldState> _scaffoldKey =
+  GlobalKey<ScaffoldState>();
+
   final TextEditingController messageController =
   TextEditingController();
 
   final ScrollController scrollController =
   ScrollController();
 
-  final FirebaseService firebaseService =
-  FirebaseService();
+  final FirebaseService firebaseService = FirebaseService();
 
   Interpreter? interpreter;
 
@@ -36,61 +41,70 @@ class _AiAssistantScreenState
 
   Map<String, dynamic> chatbotResponses = {};
 
-  bool isLoading = false;
-  bool modelReady = false;
-  String modelError = '';
-
-  final List<Map<String, dynamic>> messages = [
-    {
-      'message':
-      'Hello! I am Diagnova AI Health Assistant.',
-      'isUser': false,
-    },
-    {
-      'message':
-      'You can ask me general health-related questions. '
-          'How can I help you today?',
-      'isUser': false,
-    },
-  ];
+  List<Map<String, dynamic>> messages = [];
 
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>?
-  chatHistorySubscription;
+  messageSubscription;
+
+  String? currentConversationId;
+
+  bool isLoading = false;
+  bool modelReady = false;
+  bool isLoadingMessages = false;
+
+  String modelError = '';
 
   final List<String> suggestions = [
     'Explain my symptoms',
     'Healthy lifestyle tips',
     'Common cold information',
+    'How can I improve my sleep?',
   ];
 
   @override
   void initState() {
     super.initState();
 
+    // Initialize welcome messages without navigating or popping.
+    messages = welcomeMessages();
+
     loadChatbotModel();
-    loadChatHistory();
   }
 
-  // ==========================================
-  // LOAD OFFLINE CHATBOT MODEL
-  // ==========================================
+  // =====================================================
+  // DEFAULT WELCOME MESSAGE
+  // =====================================================
+
+  List<Map<String, dynamic>> welcomeMessages() {
+    return [
+      {
+        'message': 'Hello! I am Diagnova AI Health Assistant.',
+        'isUser': false,
+      },
+      {
+        'message':
+        'You can ask me general health-related questions. '
+            'How can I help you today?',
+        'isUser': false,
+      },
+    ];
+  }
+
+  // =====================================================
+  // LOAD TFLITE MODEL
+  // =====================================================
 
   Future<void> loadChatbotModel() async {
     try {
-      debugPrint('Loading chatbot assets...');
-
-      final vocabularyJson =
-      await rootBundle.loadString(
+      final vocabularyJson = await rootBundle.loadString(
         'assets/chatbot_vocab.json',
       );
 
-      final labelsJson =
-      await rootBundle.loadString(
+      final labelsJson = await rootBundle.loadString(
         'assets/chatbot_labels.json',
       );
 
-      final responsesJson =
-      await rootBundle.loadString(
+      final responsesJson = await rootBundle.loadString(
         'assets/chatbot_responses.json',
       );
 
@@ -102,14 +116,11 @@ class _AiAssistantScreenState
         jsonDecode(labelsJson),
       );
 
-      final decodedResponses =
-      jsonDecode(responsesJson);
+      final decodedResponses = jsonDecode(responsesJson);
 
       if (decodedResponses is Map) {
         chatbotResponses =
-        Map<String, dynamic>.from(
-          decodedResponses,
-        );
+        Map<String, dynamic>.from(decodedResponses);
       } else if (decodedResponses is List) {
         for (final item in decodedResponses) {
           if (item is Map) {
@@ -117,44 +128,35 @@ class _AiAssistantScreenState
 
             if (tag != null) {
               chatbotResponses[tag] =
-                  item['responses'] ??
-                      item['response'] ??
-                      [];
+                  item['responses'] ?? item['response'] ?? [];
             }
           }
         }
       }
 
-      debugPrint(
-        'Vocabulary loaded: ${vocabulary.length}',
-      );
-
-      debugPrint(
-        'Labels loaded: ${labels.length}',
-      );
-
-      interpreter = await Interpreter.fromAsset(
+      final newInterpreter = await Interpreter.fromAsset(
         'assets/chatbot_model.tflite',
       );
 
-      if (!mounted) return;
+      if (!mounted) {
+        newInterpreter.close();
+        return;
+      }
+
+      interpreter?.close();
 
       setState(() {
+        interpreter = newInterpreter;
         modelReady = true;
         modelError = '';
       });
 
-      debugPrint(
-        'Chatbot TFLite model loaded successfully.',
-      );
+      debugPrint('TFLite model loaded successfully.');
+      debugPrint('Vocabulary: ${vocabulary.length}');
+      debugPrint('Labels: ${labels.length}');
     } catch (error, stackTrace) {
-      debugPrint(
-        'Chatbot model loading error: $error',
-      );
-
-      debugPrint(
-        'Chatbot loading stack trace: $stackTrace',
-      );
+      debugPrint('TFLite loading error: $error');
+      debugPrint('$stackTrace');
 
       if (!mounted) return;
 
@@ -165,85 +167,158 @@ class _AiAssistantScreenState
     }
   }
 
-  // ==========================================
-  // LOAD CHAT HISTORY FROM FIRESTORE
-  // ==========================================
+  // =====================================================
+  // CLOSE DRAWER ONLY
+  // =====================================================
 
-  void loadChatHistory() {
+  void closeDrawerIfOpen() {
+    if (_scaffoldKey.currentState?.isDrawerOpen == true) {
+      _scaffoldKey.currentState?.closeDrawer();
+    }
+  }
+
+  // =====================================================
+  // NEW CHAT
+  // =====================================================
+
+  void startNewChat() {
+    messageSubscription?.cancel();
+    messageSubscription = null;
+
+    if (!mounted) return;
+
+    setState(() {
+      currentConversationId = null;
+      messages = welcomeMessages();
+      isLoadingMessages = false;
+    });
+
+    // Close drawer only. Never pop the AI Assistant screen.
+    closeDrawerIfOpen();
+
+    scrollToBottom();
+  }
+
+  // =====================================================
+  // OPEN PREVIOUS CONVERSATION
+  // =====================================================
+
+  void openConversation(String conversationId) {
+    messageSubscription?.cancel();
+
+    setState(() {
+      currentConversationId = conversationId;
+      messages = [];
+      isLoadingMessages = true;
+    });
+
+    // Close only the sidebar drawer.
+    closeDrawerIfOpen();
+
+    messageSubscription = firebaseService
+        .getConversationMessages(conversationId)
+        .listen(
+          (snapshot) {
+        if (!mounted ||
+            currentConversationId != conversationId) {
+          return;
+        }
+
+        final List<Map<String, dynamic>> loaded = [];
+
+        for (final document in snapshot.docs) {
+          final data = document.data();
+
+          final userMessage =
+              data['userMessage']?.toString() ?? '';
+
+          final botResponse =
+              data['botResponse']?.toString() ?? '';
+
+          if (userMessage.isNotEmpty) {
+            loaded.add({
+              'message': userMessage,
+              'isUser': true,
+            });
+          }
+
+          if (botResponse.isNotEmpty) {
+            loaded.add({
+              'message': botResponse,
+              'isUser': false,
+            });
+          }
+        }
+
+        if (!mounted) return;
+
+        setState(() {
+          messages = loaded.isEmpty
+              ? welcomeMessages()
+              : loaded;
+
+          isLoadingMessages = false;
+        });
+
+        scrollToBottom();
+      },
+      onError: (error) {
+        debugPrint('Conversation loading error: $error');
+
+        if (!mounted) return;
+
+        setState(() {
+          isLoadingMessages = false;
+        });
+      },
+    );
+  }
+
+  // =====================================================
+  // DELETE CONVERSATION
+  // =====================================================
+
+  Future<void> deleteConversation(
+      String conversationId,
+      ) async {
     try {
-      chatHistorySubscription =
-          firebaseService.getChatHistory().listen(
-                (snapshot) {
-              if (!mounted) return;
+      if (currentConversationId == conversationId) {
+        messageSubscription?.cancel();
+        messageSubscription = null;
 
-              final List<Map<String, dynamic>>
-              loadedMessages = [];
+        setState(() {
+          currentConversationId = null;
+          messages = welcomeMessages();
+        });
+      }
 
-              // Oldest message first
-              for (final document
-              in snapshot.docs.reversed) {
-                final data = document.data();
+      await firebaseService.deleteConversation(
+        conversationId,
+      );
 
-                final userMessage =
-                    data['userMessage']?.toString() ?? '';
+      if (!mounted) return;
 
-                final botResponse =
-                    data['botResponse']?.toString() ?? '';
-
-                if (userMessage.isNotEmpty) {
-                  loadedMessages.add({
-                    'message': userMessage,
-                    'isUser': true,
-                  });
-                }
-
-                if (botResponse.isNotEmpty) {
-                  loadedMessages.add({
-                    'message': botResponse,
-                    'isUser': false,
-                  });
-                }
-              }
-
-              setState(() {
-                messages.clear();
-
-                if (loadedMessages.isEmpty) {
-                  messages.add({
-                    'message':
-                    'Hello! I am Diagnova AI Health Assistant.',
-                    'isUser': false,
-                  });
-
-                  messages.add({
-                    'message':
-                    'You can ask me general health-related '
-                        'questions. How can I help you today?',
-                    'isUser': false,
-                  });
-                } else {
-                  messages.addAll(loadedMessages);
-                }
-              });
-
-              scrollToBottom();
-            },
-            onError: (error) {
-              debugPrint(
-                'Chat history loading error: $error',
-              );
-            },
-          );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Conversation deleted.'),
+        ),
+      );
     } catch (error) {
-      debugPrint(
-        'Unable to load chat history: $error',
+      debugPrint('Delete conversation error: $error');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to delete conversation.'),
+        ),
       );
     }
   }
 
-  // ==========================================
-  // CREATE BAG OF WORDS INPUT
-  // ==========================================
+  // =====================================================
+  // CREATE INPUT VECTOR
+  // =====================================================
 
   List<double> createInputVector(String text) {
     final words = RegExp(r'[a-z]+')
@@ -256,24 +331,21 @@ class _AiAssistantScreenState
     }).toList();
   }
 
-  // ==========================================
-  // OFFLINE CHATBOT PREDICTION
-  // ==========================================
+  // =====================================================
+  // TFLITE PREDICTION
+  // =====================================================
 
   String predictResponse(String text) {
     if (interpreter == null ||
         vocabulary.isEmpty ||
         labels.isEmpty) {
-      return 'Chatbot model is not ready. '
-          'Please try again.';
+      return 'Chatbot model is not ready. Please try again.';
     }
 
     final inputVector = createInputVector(text);
 
     if (inputVector.isEmpty ||
-        inputVector.every(
-              (value) => value == 0.0,
-        )) {
+        inputVector.every((value) => value == 0.0)) {
       return 'I could not understand your question. '
           'Please ask about common health topics, '
           'wellness, fever, cold, headache, or sleep.';
@@ -299,8 +371,7 @@ class _AiAssistantScreenState
       }
     }
 
-    // This is a classification score,
-    // not medical confidence.
+    // Classification threshold, not medical confidence.
     if (bestScore < 0.45) {
       return 'I am not sure how to answer that. '
           'Please try asking in a different way.';
@@ -308,8 +379,7 @@ class _AiAssistantScreenState
 
     final predictedIntent = labels[bestIndex];
 
-    final responseData =
-    chatbotResponses[predictedIntent];
+    final responseData = chatbotResponses[predictedIntent];
 
     List<dynamic> responseList = [];
 
@@ -318,8 +388,7 @@ class _AiAssistantScreenState
     } else if (responseData is String) {
       return responseData;
     } else if (responseData is Map) {
-      final nestedResponses =
-      responseData['responses'];
+      final nestedResponses = responseData['responses'];
 
       if (nestedResponses is List) {
         responseList = nestedResponses;
@@ -335,39 +404,26 @@ class _AiAssistantScreenState
 
     final random = Random();
 
-    final selectedResponse =
-    responseList[
+    return responseList[
     random.nextInt(responseList.length)
-    ];
-
-    return selectedResponse.toString();
+    ].toString();
   }
 
-  // ==========================================
-  // SEND MESSAGE AND SAVE TO FIREBASE
-  // ==========================================
+  // =====================================================
+  // SEND MESSAGE
+  // =====================================================
 
-  Future<void> sendMessage([
-    String? suggestion,
-  ]) async {
+  Future<void> sendMessage([String? suggestion]) async {
     final text =
-        suggestion ?? messageController.text.trim();
+    (suggestion ?? messageController.text).trim();
 
-    if (text.isEmpty || isLoading) {
-      return;
-    }
-
-    setState(() {
-      messages.add({
-        'message': text,
-        'isUser': true,
-      });
-
-      isLoading = true;
-    });
+    if (text.isEmpty || isLoading) return;
 
     messageController.clear();
-    scrollToBottom();
+
+    setState(() {
+      isLoading = true;
+    });
 
     try {
       if (!modelReady || interpreter == null) {
@@ -377,59 +433,105 @@ class _AiAssistantScreenState
       if (!mounted) return;
 
       if (!modelReady || interpreter == null) {
-        setState(() {
-          messages.add({
-            'message':
-            'Chatbot model could not load.\n\n'
-                'Error: $modelError',
-            'isUser': false,
-          });
-        });
-
-        return;
+        throw Exception(
+          modelError.isEmpty
+              ? 'Chatbot model could not load.'
+              : modelError,
+        );
       }
 
-      // Local TFLite prediction
+      // Local offline prediction.
       final botReply = predictResponse(text);
 
-      if (!mounted) return;
+      // Create a new conversation when required.
+      String? conversationId = currentConversationId;
 
-      setState(() {
-        messages.add({
-          'message': botReply,
-          'isUser': false,
+      if (conversationId == null) {
+        final title = text.length > 35
+            ? '${text.substring(0, 35)}...'
+            : text;
+
+        conversationId = await firebaseService.createNewChat(
+          title: title,
+        );
+
+        if (!mounted) return;
+
+        setState(() {
+          currentConversationId = conversationId;
         });
-      });
 
-      scrollToBottom();
+        // Listen to the newly created conversation.
+        messageSubscription?.cancel();
 
-      // Save chat to Firestore
-      try {
-        await firebaseService.saveChatMessage(
-          userMessage: text,
-          botResponse: botReply,
-        );
+        messageSubscription = firebaseService
+            .getConversationMessages(conversationId)
+            .listen(
+              (snapshot) {
+            if (!mounted ||
+                currentConversationId != conversationId) {
+              return;
+            }
 
-        debugPrint(
-          'Chat saved successfully in Firestore.',
-        );
-      } catch (firebaseError) {
-        debugPrint(
-          'Firestore saving error: $firebaseError',
+            final List<Map<String, dynamic>> loaded = [];
+
+            for (final document in snapshot.docs) {
+              final data = document.data();
+
+              final userMessage =
+                  data['userMessage']?.toString() ?? '';
+
+              final botResponse =
+                  data['botResponse']?.toString() ?? '';
+
+              if (userMessage.isNotEmpty) {
+                loaded.add({
+                  'message': userMessage,
+                  'isUser': true,
+                });
+              }
+
+              if (botResponse.isNotEmpty) {
+                loaded.add({
+                  'message': botResponse,
+                  'isUser': false,
+                });
+              }
+            }
+
+            if (!mounted) return;
+
+            setState(() {
+              messages = loaded.isEmpty
+                  ? welcomeMessages()
+                  : loaded;
+            });
+
+            scrollToBottom();
+          },
+          onError: (error) {
+            debugPrint('Message stream error: $error');
+          },
         );
       }
-    } catch (error) {
-      debugPrint(
-        'Local chatbot inference error: $error',
+
+      // Save chat in Firebase.
+      await firebaseService.saveChatMessage(
+        conversationId: conversationId,
+        userMessage: text,
+        botResponse: botReply,
       );
+
+      debugPrint('Chat saved successfully.');
+    } catch (error, stackTrace) {
+      debugPrint('Chat error: $error');
+      debugPrint('$stackTrace');
 
       if (!mounted) return;
 
       setState(() {
         messages.add({
-          'message':
-          'Something went wrong while generating '
-              'the response. Please try again.',
+          'message': 'Something went wrong: $error',
           'isUser': false,
         });
       });
@@ -444,114 +546,434 @@ class _AiAssistantScreenState
     }
   }
 
-  // ==========================================
-  // SCROLL TO LATEST MESSAGE
-  // ==========================================
+  // =====================================================
+  // SCROLL
+  // =====================================================
 
   void scrollToBottom() {
     Future.delayed(
-      const Duration(milliseconds: 150),
+      const Duration(milliseconds: 200),
           () {
-        if (mounted &&
-            scrollController.hasClients) {
-          scrollController.animateTo(
-            scrollController.position.maxScrollExtent,
-            duration:
-            const Duration(milliseconds: 300),
-            curve: Curves.easeOut,
-          );
+        if (!mounted || !scrollController.hasClients) {
+          return;
         }
+
+        scrollController.animateTo(
+          scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
       },
     );
   }
 
+  // =====================================================
+  // SIDEBAR
+  // =====================================================
+
+  Widget buildSidebar() {
+    return Drawer(
+      backgroundColor: const Color(0xFFEAF4F4),
+      width: MediaQuery.of(context).size.width * 0.80,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(17),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFF13B8B0),
+                          Color(0xFF087E8B),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.smart_toy_rounded,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Diagnova AI',
+                      style: TextStyle(
+                        color: medicalNavy,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: closeDrawerIfOpen,
+                    icon: const Icon(
+                      Icons.close,
+                      color: medicalNavy,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: startNewChat,
+                  icon: const Icon(Icons.add),
+                  label: const Text('New Chat'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: medicalTeal,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 14,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            const Padding(
+              padding: EdgeInsets.fromLTRB(18, 25, 18, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'YOUR CONVERSATIONS',
+                  style: TextStyle(
+                    color: Color(0xFF66818C),
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+            ),
+
+            Expanded(
+              child: StreamBuilder<
+                  QuerySnapshot<Map<String, dynamic>>>(
+                stream: firebaseService.getConversations(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return const Center(
+                      child: Text(
+                        'Unable to load conversations.',
+                        style: TextStyle(color: medicalNavy),
+                      ),
+                    );
+                  }
+
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: medicalTeal,
+                      ),
+                    );
+                  }
+
+                  final conversations =
+                      snapshot.data?.docs ?? [];
+
+                  if (conversations.isEmpty) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Text(
+                          'No previous chats yet.\n'
+                              'Start a new conversation!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Color(0xFF78909C),
+                            height: 1.6,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return ListView.builder(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                    ),
+                    itemCount: conversations.length,
+                    itemBuilder: (context, index) {
+                      final document = conversations[index];
+                      final data = document.data();
+
+                      final id = document.id;
+
+                      final title =
+                          data['title']?.toString() ??
+                              'New Conversation';
+
+                      final selected =
+                          currentConversationId == id;
+
+                      return Container(
+                        margin: const EdgeInsets.only(
+                          bottom: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? const Color(0xFFD5ECE9)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: ListTile(
+                          dense: true,
+                          leading: const Icon(
+                            Icons.chat_bubble_outline,
+                            color: medicalTeal,
+                            size: 19,
+                          ),
+                          title: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: medicalNavy,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          onTap: () {
+                            openConversation(id);
+                          },
+                          trailing: IconButton(
+                            tooltip: 'Delete conversation',
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              size: 19,
+                              color: Color(0xFF9A6262),
+                            ),
+                            onPressed: () async {
+                              final confirmed =
+                              await showDialog<bool>(
+                                context: context,
+                                builder: (dialogContext) {
+                                  return AlertDialog(
+                                    title: const Text(
+                                      'Delete conversation?',
+                                    ),
+                                    content: const Text(
+                                      'This chat and its messages '
+                                          'will be permanently deleted.',
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(
+                                            dialogContext,
+                                            false,
+                                          );
+                                        },
+                                        child: const Text('Cancel'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(
+                                            dialogContext,
+                                            true,
+                                          );
+                                        },
+                                        child: const Text(
+                                          'Delete',
+                                          style: TextStyle(
+                                            color: Colors.red,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+
+                              if (confirmed == true) {
+                                await deleteConversation(id);
+                              }
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+
+            const Divider(color: Color(0xFFD5E8E7)),
+
+            const Padding(
+              padding: EdgeInsets.all(15),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.verified_user_outlined,
+                    color: medicalTeal,
+                    size: 19,
+                  ),
+                  SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      'Your private health conversations',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: medicalNavy,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // =====================================================
+  // CHAT BUBBLE
+  // =====================================================
+
+  Widget buildMessageBubble(
+      Map<String, dynamic> message,
+      ) {
+    final isUser = message['isUser'] == true;
+
+    return Align(
+      alignment: isUser
+          ? Alignment.centerRight
+          : Alignment.centerLeft,
+      child: Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.80,
+        ),
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        decoration: BoxDecoration(
+          color: isUser
+              ? medicalTeal
+              : const Color(0xFFFCFEFE),
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(19),
+            topRight: const Radius.circular(19),
+            bottomLeft: Radius.circular(isUser ? 19 : 5),
+            bottomRight: Radius.circular(isUser ? 5 : 19),
+          ),
+          border: isUser
+              ? null
+              : Border.all(color: const Color(0xFFE1EFEE)),
+          boxShadow: [
+            BoxShadow(
+              color: medicalNavy.withOpacity(0.06),
+              blurRadius: 9,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Text(
+          message['message'].toString(),
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.55,
+            color: isUser ? Colors.white : medicalNavy,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // =====================================================
+  // DISPOSE
+  // =====================================================
+
   @override
   void dispose() {
-    chatHistorySubscription?.cancel();
-
+    messageSubscription?.cancel();
     interpreter?.close();
-
     messageController.dispose();
     scrollController.dispose();
-
     super.dispose();
   }
 
-  // ==========================================
+  // =====================================================
   // MAIN UI
-  // ==========================================
+  // =====================================================
 
   @override
   Widget build(BuildContext context) {
-    const teal = Color(0xFF087E8B);
-    const navy = Color(0xFF102A43);
-    const background = Color(0xFFF1F7F8);
-
     return Scaffold(
-      backgroundColor: background,
-
-      // ======================================
-      // APP BAR
-      // ======================================
+      key: _scaffoldKey,
+      backgroundColor: medicalBackground,
+      drawer: buildSidebar(),
 
       appBar: AppBar(
         backgroundColor: const Color(0xFFE6F3F2),
-        foregroundColor: navy,
+        foregroundColor: medicalNavy,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-
+        leading: Builder(
+          builder: (context) {
+            return IconButton(
+              tooltip: 'Chat history',
+              onPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+              icon: const Icon(Icons.menu_rounded),
+            );
+          },
+        ),
         title: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 39,
+              height: 39,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [
                     Color(0xFF13B8B0),
                     Color(0xFF087E8B),
                   ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
                 ),
-                borderRadius:
-                BorderRadius.circular(15),
-                boxShadow: [
-                  BoxShadow(
-                    color: teal.withOpacity(0.18),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(13),
               ),
               child: const Icon(
                 Icons.smart_toy_rounded,
                 color: Colors.white,
-                size: 26,
               ),
             ),
-
-            const SizedBox(width: 12),
-
+            const SizedBox(width: 10),
             const Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Diagnova AI',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: navy,
+                    color: medicalNavy,
                   ),
                 ),
-
-                SizedBox(height: 3),
-
                 Text(
                   'Your Smart Health Assistant',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     color: Color(0xFF66818C),
                   ),
                 ),
@@ -559,15 +981,22 @@ class _AiAssistantScreenState
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'New Chat',
+            onPressed: isLoading ? null : startNewChat,
+            icon: const Icon(
+              Icons.add_circle_outline_rounded,
+              color: medicalTeal,
+              size: 25,
+            ),
+          ),
+          const SizedBox(width: 5),
+        ],
       ),
-
-      // ======================================
-      // GRADIENT BODY BACKGROUND
-      // ======================================
 
       body: Container(
         width: double.infinity,
-
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             colors: [
@@ -579,17 +1008,12 @@ class _AiAssistantScreenState
             end: Alignment.bottomRight,
           ),
         ),
-
         child: Column(
           children: [
-            // ==================================
-            // ASSISTANT INFORMATION
-            // ==================================
-
+            // Assistant information
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(15),
-
+              padding: const EdgeInsets.all(13),
               decoration: const BoxDecoration(
                 color: Color(0xFFEAF6F5),
                 border: Border(
@@ -598,168 +1022,83 @@ class _AiAssistantScreenState
                   ),
                 ),
               ),
-
               child: Row(
                 children: [
                   Container(
-                    width: 38,
-                    height: 38,
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
                       color: const Color(0xFFD5EFEB),
-                      borderRadius:
-                      BorderRadius.circular(13),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.verified_user_outlined,
-                      color: teal,
-                      size: 21,
+                      color: medicalTeal,
                     ),
                   ),
-
-                  const SizedBox(width: 11),
-
+                  const SizedBox(width: 10),
                   const Expanded(
                     child: Text(
-                      'Ask general health questions '
-                          'and learn about wellness.',
+                      'Ask general health questions and learn '
+                          'about wellness.',
                       style: TextStyle(
-                        fontSize: 13,
-                        color: navy,
+                        fontSize: 12,
+                        color: medicalNavy,
                         height: 1.4,
                       ),
                     ),
                   ),
+                  if (modelReady)
+                    const Icon(
+                      Icons.circle,
+                      size: 9,
+                      color: Color(0xFF36A879),
+                    ),
                 ],
               ),
             ),
 
-            // ==================================
-            // CHAT MESSAGES
-            // ==================================
-
+            // Messages
             Expanded(
-              child: ListView.builder(
+              child: isLoadingMessages
+                  ? const Center(
+                child: CircularProgressIndicator(
+                  color: medicalTeal,
+                ),
+              )
+                  : ListView.builder(
                 controller: scrollController,
                 padding: const EdgeInsets.all(16),
                 itemCount: messages.length,
-
                 itemBuilder: (context, index) {
-                  final message = messages[index];
-
-                  final isUser =
-                  message['isUser'] as bool;
-
-                  return Align(
-                    alignment: isUser
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-
-                    child: Container(
-                      constraints: BoxConstraints(
-                        maxWidth:
-                        MediaQuery.of(context)
-                            .size
-                            .width *
-                            0.78,
-                      ),
-
-                      margin: const EdgeInsets.only(
-                        bottom: 14,
-                      ),
-
-                      padding:
-                      const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-
-                      decoration: BoxDecoration(
-                        color: isUser
-                            ? teal
-                            : const Color(0xFFFCFEFE),
-
-                        borderRadius:
-                        BorderRadius.only(
-                          topLeft:
-                          const Radius.circular(19),
-                          topRight:
-                          const Radius.circular(19),
-                          bottomLeft:
-                          Radius.circular(
-                            isUser ? 19 : 5,
-                          ),
-                          bottomRight:
-                          Radius.circular(
-                            isUser ? 5 : 19,
-                          ),
-                        ),
-
-                        border: isUser
-                            ? null
-                            : Border.all(
-                          color:
-                          const Color(0xFFE1EFEE),
-                        ),
-
-                        boxShadow: [
-                          BoxShadow(
-                            color: navy.withOpacity(
-                              0.07,
-                            ),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-
-                      child: Text(
-                        message['message'].toString(),
-
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.55,
-                          color: isUser
-                              ? Colors.white
-                              : navy,
-                        ),
-                      ),
-                    ),
+                  return buildMessageBubble(
+                    messages[index],
                   );
                 },
               ),
             ),
 
-            // ==================================
-            // LOADING INDICATOR
-            // ==================================
-
             if (isLoading)
-              Container(
-                width: double.infinity,
-                padding:
-                const EdgeInsets.symmetric(
+              const Padding(
+                padding: EdgeInsets.symmetric(
                   horizontal: 18,
-                  vertical: 10,
+                  vertical: 9,
                 ),
-
                 child: Row(
                   children: [
-                    const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child:
-                      CircularProgressIndicator(
+                    SizedBox(
+                      width: 17,
+                      height: 17,
+                      child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: teal,
+                        color: medicalTeal,
                       ),
                     ),
-
-                    const SizedBox(width: 10),
-
-                    const Text(
+                    SizedBox(width: 10),
+                    Text(
                       'Diagnova AI is thinking...',
                       style: TextStyle(
-                        color: navy,
+                        color: medicalNavy,
                         fontSize: 12,
                       ),
                     ),
@@ -767,20 +1106,13 @@ class _AiAssistantScreenState
                 ),
               ),
 
-            // ==================================
-            // MODEL LOADING ERROR
-            // ==================================
-
             if (!modelReady && !isLoading)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-
+              Padding(
+                padding: const EdgeInsets.all(9),
                 child: Text(
                   modelError.isEmpty
                       ? 'Loading offline chatbot...'
-                      : 'MODEL ERROR:\n$modelError',
-
+                      : 'MODEL ERROR: $modelError',
                   style: const TextStyle(
                     color: Colors.red,
                     fontSize: 11,
@@ -788,20 +1120,13 @@ class _AiAssistantScreenState
                 ),
               ),
 
-            // ==================================
-            // SUGGESTED QUESTIONS
-            // ==================================
-
+            // Suggestions
             Container(
               width: double.infinity,
-
-              padding: const EdgeInsets.only(
-                left: 14,
-                right: 14,
-                top: 10,
-                bottom: 10,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 10,
               ),
-
               decoration: const BoxDecoration(
                 color: Color(0xFFEAF4F4),
                 border: Border(
@@ -810,207 +1135,144 @@ class _AiAssistantScreenState
                   ),
                 ),
               ),
-
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
-
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Suggested Questions',
-
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: navy,
+                      color: medicalNavy,
                     ),
                   ),
-
-                  const SizedBox(height: 9),
-
+                  const SizedBox(height: 8),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
-
                     child: Row(
-                      children: suggestions.map(
-                            (suggestion) {
-                          return Padding(
-                            padding:
-                            const EdgeInsets.only(
-                              right: 8,
+                      children: suggestions.map((suggestion) {
+                        return Padding(
+                          padding: const EdgeInsets.only(
+                            right: 8,
+                          ),
+                          child: ActionChip(
+                            label: Text(suggestion),
+                            backgroundColor:
+                            const Color(0xFFFDFEFE),
+                            side: const BorderSide(
+                              color: Color(0xFFCEE4E2),
                             ),
-
-                            child: ActionChip(
-                              label: Text(suggestion),
-
-                              backgroundColor:
-                              const Color(0xFFFDFEFE),
-
-                              side: const BorderSide(
-                                color: Color(0xFFCEE4E2),
-                              ),
-
-                              shape:
-                              RoundedRectangleBorder(
-                                borderRadius:
-                                BorderRadius.circular(
-                                  20,
-                                ),
-                              ),
-
-                              labelStyle:
-                              const TextStyle(
-                                color: teal,
-                                fontSize: 12,
-                                fontWeight:
-                                FontWeight.w600,
-                              ),
-
-                              onPressed: isLoading
-                                  ? null
-                                  : () {
-                                sendMessage(
-                                  suggestion,
-                                );
-                              },
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                              BorderRadius.circular(20),
                             ),
-                          );
-                        },
-                      ).toList(),
+                            labelStyle: const TextStyle(
+                              color: medicalTeal,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            onPressed: isLoading
+                                ? null
+                                : () => sendMessage(suggestion),
+                          ),
+                        );
+                      }).toList(),
                     ),
                   ),
                 ],
               ),
             ),
 
-            // ==================================
-            // MESSAGE INPUT
-            // ==================================
-
+            // Message input
             Container(
-              padding:
-              const EdgeInsets.fromLTRB(
-                14,
-                12,
-                14,
-                12,
+              padding: const EdgeInsets.fromLTRB(
+                13,
+                11,
+                13,
+                9,
               ),
-
               decoration: const BoxDecoration(
                 color: Color(0xFFFDFEFE),
-
                 border: Border(
                   top: BorderSide(
                     color: Color(0xFFD5E8E7),
                   ),
                 ),
               ),
-
               child: Row(
                 children: [
                   Expanded(
                     child: TextField(
                       controller: messageController,
-
                       textCapitalization:
                       TextCapitalization.sentences,
-
                       minLines: 1,
                       maxLines: 4,
-
                       decoration: InputDecoration(
-                        hintText:
-                        'Ask a health question...',
-
+                        hintText: 'Ask a health question...',
                         hintStyle: const TextStyle(
                           color: Color(0xFF91A4AE),
                           fontSize: 13,
                         ),
-
                         filled: true,
-                        fillColor: background,
-
+                        fillColor: medicalBackground,
                         contentPadding:
                         const EdgeInsets.symmetric(
                           horizontal: 17,
                           vertical: 14,
                         ),
-
                         border: OutlineInputBorder(
                           borderRadius:
                           BorderRadius.circular(25),
                           borderSide: BorderSide.none,
                         ),
-
-                        enabledBorder:
-                        OutlineInputBorder(
+                        enabledBorder: OutlineInputBorder(
                           borderRadius:
                           BorderRadius.circular(25),
                           borderSide: BorderSide.none,
                         ),
-
-                        focusedBorder:
-                        OutlineInputBorder(
+                        focusedBorder: OutlineInputBorder(
                           borderRadius:
                           BorderRadius.circular(25),
-                          borderSide:
-                          const BorderSide(
-                            color: teal,
+                          borderSide: const BorderSide(
+                            color: medicalTeal,
                             width: 1.3,
                           ),
                         ),
                       ),
-
-                      onSubmitted: (_) {
-                        sendMessage();
-                      },
+                      onSubmitted: (_) => sendMessage(),
                     ),
                   ),
-
-                  const SizedBox(width: 10),
-
+                  const SizedBox(width: 9),
                   Container(
                     width: 49,
                     height: 49,
-
                     decoration: BoxDecoration(
-                      gradient:
-                      const LinearGradient(
+                      gradient: const LinearGradient(
                         colors: [
                           Color(0xFF13B8B0),
                           Color(0xFF087E8B),
                         ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
                       ),
-
-                      borderRadius:
-                      BorderRadius.circular(16),
-
+                      borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: teal.withOpacity(0.2),
+                          color: medicalTeal.withOpacity(0.2),
                           blurRadius: 9,
                           offset: const Offset(0, 4),
                         ),
                       ],
                     ),
-
                     child: isLoading
-                        ? const Center(
-                      child: SizedBox(
-                        width: 22,
-                        height: 22,
-                        child:
-                        CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
+                        ? const Padding(
+                      padding: EdgeInsets.all(13),
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
                       ),
                     )
                         : IconButton(
                       onPressed: sendMessage,
-
                       icon: const Icon(
                         Icons.send_rounded,
                         color: Colors.white,
@@ -1022,27 +1284,20 @@ class _AiAssistantScreenState
               ),
             ),
 
-            // ==================================
-            // MEDICAL DISCLAIMER
-            // ==================================
-
+            // Medical disclaimer
             Container(
               width: double.infinity,
               color: const Color(0xFFFDFEFE),
-
               padding: const EdgeInsets.only(
                 bottom: 10,
                 left: 12,
                 right: 12,
                 top: 2,
               ),
-
               child: const Text(
-                'AI responses are educational and '
-                    'are not a medical diagnosis.',
-
+                'AI responses are educational and are not '
+                    'a medical diagnosis.',
                 textAlign: TextAlign.center,
-
                 style: TextStyle(
                   fontSize: 10,
                   color: Color(0xFF8296A1),

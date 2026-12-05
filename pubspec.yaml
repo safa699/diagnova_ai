@@ -38,6 +38,8 @@ dependencies:
   supabase_flutter: ^2.18.3
   open_filex: ^5.0.0
   path: ^1.9.1
+  firebase_messaging: ^17.1.0
+  flutter_local_notifications: ^23.0.4
 
 # Android File Picker compatibility fix
 dependency_overrides:
