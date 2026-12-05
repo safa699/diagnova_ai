@@ -1,6 +1,9 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import 'package:diagnova_ai/constants/app_colors.dart';
 
 class SplashScreen extends StatefulWidget {
   final Widget nextScreen;
@@ -26,19 +29,19 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
 
-    // Animation controller
+    // Animation Controller
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
 
-    // Fade animation
+    // Fade Animation
     _fadeAnimation = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeIn,
     );
 
-    // Logo scale animation
+    // Logo Scale Animation
     _scaleAnimation = Tween<double>(
       begin: 0.7,
       end: 1.0,
@@ -51,7 +54,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    // Move to next screen after 3 seconds
+    // Navigate after 3 seconds
     _timer = Timer(const Duration(seconds: 3), () {
       if (!mounted) return;
 
@@ -73,11 +76,8 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF102A43);
-    const teal = Color(0xFF16A6A0);
-    const white = Colors.white;
-
     return Scaffold(
+      backgroundColor: AppColors.navy,
       body: Container(
         width: double.infinity,
         decoration: const BoxDecoration(
@@ -85,9 +85,9 @@ class _SplashScreenState extends State<SplashScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              navy,
+              AppColors.navy,
               Color(0xFF183B56),
-              Color(0xFF102A43),
+              AppColors.navy,
             ],
           ),
         ),
@@ -99,22 +99,22 @@ class _SplashScreenState extends State<SplashScreen>
               children: [
                 const Spacer(),
 
-                // Animated medical logo
+                // Animated Medical Logo
                 ScaleTransition(
                   scale: _scaleAnimation,
                   child: Container(
                     width: 125,
                     height: 125,
                     decoration: BoxDecoration(
-                      color: white.withOpacity(0.10),
+                      color: Colors.white.withValues(alpha: 0.10),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: teal.withOpacity(0.7),
+                        color: AppColors.teal.withValues(alpha: 0.7),
                         width: 2,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: teal.withOpacity(0.20),
+                          color: AppColors.teal.withValues(alpha: 0.20),
                           blurRadius: 30,
                           spreadRadius: 5,
                         ),
@@ -123,18 +123,18 @@ class _SplashScreenState extends State<SplashScreen>
                     child: const Icon(
                       Icons.health_and_safety_rounded,
                       size: 75,
-                      color: teal,
+                      color: AppColors.tealLight,
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 35),
 
-                // App name
+                // App Name
                 const Text(
                   'DIAGNOVA',
                   style: TextStyle(
-                    color: white,
+                    color: Colors.white,
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 4,
@@ -146,7 +146,7 @@ class _SplashScreenState extends State<SplashScreen>
                 const Text(
                   'AI',
                   style: TextStyle(
-                    color: teal,
+                    color: AppColors.tealLight,
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 8,
@@ -167,13 +167,15 @@ class _SplashScreenState extends State<SplashScreen>
 
                 const Spacer(),
 
-                // Loading indicator
+                // Loading Indicator
                 const SizedBox(
                   width: 28,
                   height: 28,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(teal),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.tealLight,
+                    ),
                   ),
                 ),
 

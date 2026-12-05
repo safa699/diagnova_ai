@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:diagnova_ai/constants/app_colors.dart';
+import 'package:diagnova_ai/widgets/custom_button.dart';
+
 import 'package:diagnova_ai/screens/auth/login_screen.dart';
 import 'package:diagnova_ai/screens/home/home_screen.dart';
-
-const Color signupTeal = Color(0xFF087E8B);
-const Color signupNavy = Color(0xFF102A43);
-const Color signupBackground = Color(0xFFF6F9FC);
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -38,6 +37,7 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
+  // Custom Underline Input
   Widget buildInput({
     required String hint,
     required TextEditingController controller,
@@ -59,16 +59,20 @@ class _SignupScreenState extends State<SignupScreen> {
           : TextInputType.text,
       style: const TextStyle(
         fontSize: 17,
-        color: signupNavy,
+        color: AppColors.navy,
       ),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(
-          color: Color(0xFF82939B),
+          color: AppColors.textMuted,
           fontSize: 18,
         ),
         prefixIcon: icon != null
-            ? Icon(icon, color: signupTeal, size: 21)
+            ? Icon(
+          icon,
+          color: AppColors.teal,
+          size: 21,
+        )
             : null,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
@@ -76,13 +80,13 @@ class _SignupScreenState extends State<SignupScreen> {
         ),
         enabledBorder: const UnderlineInputBorder(
           borderSide: BorderSide(
-            color: signupTeal,
+            color: AppColors.teal,
             width: 1.5,
           ),
         ),
         focusedBorder: const UnderlineInputBorder(
           borderSide: BorderSide(
-            color: signupNavy,
+            color: AppColors.navy,
             width: 2,
           ),
         ),
@@ -91,8 +95,7 @@ class _SignupScreenState extends State<SignupScreen> {
           onPressed: () {
             setState(() {
               if (isConfirmPassword) {
-                hideConfirmPassword =
-                !hideConfirmPassword;
+                hideConfirmPassword = !hideConfirmPassword;
               } else {
                 hidePassword = !hidePassword;
               }
@@ -102,7 +105,7 @@ class _SignupScreenState extends State<SignupScreen> {
             hide
                 ? Icons.visibility_off_outlined
                 : Icons.visibility_outlined,
-            color: signupTeal,
+            color: AppColors.teal,
           ),
         )
             : null,
@@ -110,15 +113,18 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
+  // SnackBar Message
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: signupNavy,
+        backgroundColor: AppColors.navy,
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
+  // Firebase Signup
   Future<void> createAccount() async {
     final name = nameController.text.trim();
     final email = emailController.text.trim();
@@ -161,8 +167,7 @@ class _SignupScreenState extends State<SignupScreen> {
     try {
       // 1. Create account in Firebase Authentication
       final UserCredential userCredential =
-      await FirebaseAuth.instance
-          .createUserWithEmailAndPassword(
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
@@ -170,7 +175,9 @@ class _SignupScreenState extends State<SignupScreen> {
       final User? user = userCredential.user;
 
       if (user == null) {
-        showMessage('Account could not be created');
+        if (mounted) {
+          showMessage('Account could not be created');
+        }
         return;
       }
 
@@ -252,7 +259,7 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: signupBackground,
+      backgroundColor: AppColors.background,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -261,9 +268,9 @@ class _SignupScreenState extends State<SignupScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF087E8B),
-              Color(0xFFB8DDE0),
-              Color(0xFFF6F9FC),
+              AppColors.teal,
+              AppColors.gradientStart,
+              AppColors.background,
             ],
           ),
         ),
@@ -283,10 +290,10 @@ class _SignupScreenState extends State<SignupScreen> {
                     height: 85,
                     width: 85,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.22),
+                      color: Colors.white.withValues(alpha: 0.22),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.5),
+                        color: Colors.white.withValues(alpha: 0.5),
                         width: 2,
                       ),
                     ),
@@ -304,7 +311,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     style: TextStyle(
                       fontSize: 34,
                       fontWeight: FontWeight.bold,
-                      color: signupNavy,
+                      color: AppColors.navy,
                     ),
                   ),
 
@@ -331,7 +338,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       borderRadius: BorderRadius.circular(35),
                       boxShadow: [
                         BoxShadow(
-                          color: signupNavy.withOpacity(0.15),
+                          color: AppColors.navy.withValues(alpha: 0.15),
                           blurRadius: 18,
                           offset: const Offset(0, 10),
                         ),
@@ -345,7 +352,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           style: TextStyle(
                             fontSize: 30,
                             fontWeight: FontWeight.bold,
-                            color: signupNavy,
+                            color: AppColors.navy,
                           ),
                         ),
 
@@ -355,7 +362,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           'Join Diagnova AI and take care of your health.',
                           style: TextStyle(
                             fontSize: 15,
-                            color: Color(0xFF71838D),
+                            color: AppColors.bodyText,
                           ),
                         ),
 
@@ -403,42 +410,12 @@ class _SignupScreenState extends State<SignupScreen> {
 
                         const SizedBox(height: 32),
 
-                        // Create Account Button
-                        SizedBox(
-                          width: double.infinity,
+                        // Reusable Create Account Button
+                        CustomButton(
+                          text: 'Create Account',
+                          onPressed: isLoading ? null : createAccount,
+                          isLoading: isLoading,
                           height: 56,
-                          child: ElevatedButton(
-                            onPressed:
-                            isLoading ? null : createAccount,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: signupTeal,
-                              foregroundColor: Colors.white,
-                              disabledBackgroundColor:
-                              signupTeal.withOpacity(0.6),
-                              elevation: 3,
-                              shape: RoundedRectangleBorder(
-                                borderRadius:
-                                BorderRadius.circular(9),
-                              ),
-                            ),
-                            child: isLoading
-                                ? const SizedBox(
-                              height: 25,
-                              width: 25,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2.5,
-                              ),
-                            )
-                                : const Text(
-                              'Create Account',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
                         ),
 
                         const SizedBox(height: 28),
@@ -451,7 +428,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                 'Already have an account? ',
                                 style: TextStyle(
                                   fontSize: 15,
-                                  color: signupNavy,
+                                  color: AppColors.navy,
                                 ),
                               ),
                               GestureDetector(
@@ -467,7 +444,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                 child: const Text(
                                   'Login',
                                   style: TextStyle(
-                                    color: signupTeal,
+                                    color: AppColors.teal,
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -485,7 +462,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   const Text(
                     'Your Health, Our Priority',
                     style: TextStyle(
-                      color: signupNavy,
+                      color: AppColors.navy,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),

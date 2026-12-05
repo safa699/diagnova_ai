@@ -67,4 +67,58 @@ class AppColors {
   static const Color detailMuted = Color(0xFF829B99);
   static const Color bodyText = Color(0xFF526E85);
   static const Color ratingStar = Color(0xFFFFB547);
+  // Home Dashboard
+  static const Color dashboardBackground = Color(0xFFEAF2F8);
+  static const Color navBarSurface = Color(0xFFFDFEFF);
+  static const Color navBorder = Color(0xFFD0E2EC);
+  static const Color navSelectedBackground = Color(0xFFC5E8E5);
+  static const Color navSelectedText = Color(0xFF056B75);
+  static const Color navUnselectedText = Color(0xFF536B82);
+  static const Color sheetHandle = Color(0xFFCCDCE7);
+
+  // Dashboard Background Gradient
+  static const Color dashboardGradient1 = Color(0xFFDCEFF4);
+  static const Color dashboardGradient2 = Color(0xFFE8F1FA);
+  static const Color dashboardGradient3 = Color(0xFFDDE9F5);
+  static const Color dashboardGradient4 = Color(0xFFF0F6FA);
+
+  // Dashboard Logo
+  static const Color logoGradientStart = Color(0xFF0A9D9A);
+  static const Color logoGradientEnd = Color(0xFF086C83);
+
+  // Dashboard Hero
+  static const Color heroGradientStart = Color(0xFF075B73);
+  static const Color heroGradientEnd = Color(0xFF36BDB5);
+  static const Color heroSubtitle = Color(0xFFE5FFFF);
+  static const Color heroRobotBorder = Color(0xFFC5E8ED);
+  static const Color heroRobotHighlight = Color(0xFF7CF5E9);
+  static const Color heroRobotDecoration = Color(0xFFFFE7A2);
+
+  // Dashboard Service Cards
+  static const Color serviceTeal = Color(0xFF087E78);
+  static const Color serviceTealBackground = Color(0xFFD0EEE8);
+  static const Color serviceBlue = Color(0xFF3F61CB);
+  static const Color serviceBlueBackground = Color(0xFFDCE5FF);
+  static const Color servicePurple = Color(0xFF7748B9);
+  static const Color servicePurpleBackground = Color(0xFFE9DDF9);
+  static const Color serviceAquaBackground = Color(0xFFD3EBF0);
+  static const Color serviceGreen = Color(0xFF008D7E);
+
+  // Medicine Reminder Card
+  static const Color medicineGradientStart = Color(0xFFCDEBE5);
+  static const Color medicineGradientEnd = Color(0xFFE5F6F2);
+  static const Color medicineBorder = Color(0xFFB9DED7);
+
+  // Health Overview
+  static const Color overviewBorder = Color(0xFF9CCFD4);
+  static const Color overviewTitle = Color(0xFFF3F3FF);
+  static const Color overviewSuccess = Color(0xFF258E7D);
+  static const Color overviewWarning = Color(0xFFB58B32);
+
+  // Daily Health Tip
+  static const Color tipGradientMiddle = Color(0xFFDCEFF4);
+  static const Color tipBorder = Color(0xFFC9E2E9);
+  static const Color tipSunStart = Color(0xFFFFE39A);
+  static const Color tipSunEnd = Color(0xFFFFF0C8);
+  static const Color tipSunIcon = Color(0xFFD89513);
 }
