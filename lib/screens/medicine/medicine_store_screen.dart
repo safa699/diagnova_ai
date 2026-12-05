@@ -59,7 +59,7 @@ class _MedicineStoreScreenState extends State<MedicineStoreScreen> {
       manufacturer: 'Generic',
       description:
       'A vitamin supplement containing vitamin C. Check the product label and ask a healthcare professional if you are unsure whether it is suitable.',
-      image: 'assets/images/medicines/vitamin_c.png',
+      image: 'assets/images/medicines/vitaminc.png',
       icon: Icons.local_pharmacy_rounded,
       color: Color(0xFFE6A23C),
     ),
