@@ -3,13 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-const Color bookingTeal = Color(0xFF087E8B);
-const Color bookingNavy = Color(0xFF102A43);
-const Color bookingMint = Color(0xFF65BFA9);
-const Color bookingAqua = Color(0xFFDDF4F5);
-const Color bookingGreen = Color(0xFFE8F7F2);
-const Color bookingBlue = Color(0xFFE7F0FA);
-const Color bookingBackground = Color(0xFFF4FAF9);
+import 'package:diagnova_ai/constants/app_colors.dart';
+import 'package:diagnova_ai/widgets/custom_button.dart';
+import 'package:diagnova_ai/widgets/custom_text_field.dart';
 
 class AppointmentBookingScreen extends StatefulWidget {
   final Map<String, dynamic> doctor;
@@ -65,10 +61,10 @@ class _AppointmentBookingScreenState
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: bookingTeal,
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: bookingNavy,
+              primary: AppColors.teal,
+              onPrimary: AppColors.white,
+              surface: AppColors.white,
+              onSurface: AppColors.navy,
             ),
           ),
           child: child!,
@@ -92,7 +88,7 @@ class _AppointmentBookingScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter patient name'),
-          backgroundColor: bookingTeal,
+          backgroundColor: AppColors.teal,
         ),
       );
       return;
@@ -160,7 +156,7 @@ class _AppointmentBookingScreenState
         'createdAt': FieldValue.serverTimestamp(),
       });
 
-      // Save notification in Firestore
+      // Save notification
       batch.set(notificationRef, {
         'userId': user.uid,
         'title': 'Appointment Request Submitted',
@@ -179,21 +175,21 @@ class _AppointmentBookingScreenState
 
       if (!mounted) return;
 
-      // =================================================
-      // SUCCESS POPUP
-      // =================================================
-
+      // Success popup
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) {
           return AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(22),
             ),
             contentPadding: const EdgeInsets.fromLTRB(
-              22, 24, 22, 12,
+              22,
+              24,
+              22,
+              12,
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -204,15 +200,15 @@ class _AppointmentBookingScreenState
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        bookingAqua,
-                        bookingGreen,
+                        AppColors.aqua,
+                        AppColors.green,
                       ],
                     ),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.check_circle_rounded,
-                    color: bookingTeal,
+                    color: AppColors.teal,
                     size: 46,
                   ),
                 ),
@@ -221,7 +217,7 @@ class _AppointmentBookingScreenState
                   'Appointment Booked!',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: bookingNavy,
+                    color: AppColors.navy,
                     fontSize: 19,
                     fontWeight: FontWeight.bold,
                   ),
@@ -232,7 +228,7 @@ class _AppointmentBookingScreenState
                       'has been submitted successfully.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Color(0xFF526E85),
+                    color: AppColors.bodyText,
                     fontSize: 13,
                     height: 1.5,
                   ),
@@ -242,7 +238,7 @@ class _AppointmentBookingScreenState
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: bookingGreen,
+                    color: AppColors.green,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: const Row(
@@ -250,17 +246,19 @@ class _AppointmentBookingScreenState
                     children: [
                       Icon(
                         Icons.access_time_rounded,
-                        color: bookingTeal,
+                        color: AppColors.teal,
                         size: 17,
                       ),
                       SizedBox(width: 7),
-                      Text(
-                        'Status: Pending Confirmation',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: bookingTeal,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                      Flexible(
+                        child: Text(
+                          'Status: Pending Confirmation',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.teal,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -269,34 +267,19 @@ class _AppointmentBookingScreenState
               ],
             ),
             actionsPadding: const EdgeInsets.fromLTRB(
-              20, 8, 20, 18,
+              20,
+              8,
+              20,
+              18,
             ),
             actions: [
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(dialogContext);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: bookingTeal,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 13,
-                    ),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                  ),
-                  child: const Text(
-                    'View Confirmation',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+              CustomButton(
+                text: 'View Confirmation',
+                icon: Icons.check_circle_outline_rounded,
+                height: 46,
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                },
               ),
             ],
           );
@@ -305,7 +288,7 @@ class _AppointmentBookingScreenState
 
       if (!mounted) return;
 
-      // Open appointment confirmation screen
+      // Open confirmation screen
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -327,7 +310,7 @@ class _AppointmentBookingScreenState
           content: Text(
             'Booking failed: ${e.message ?? e.code}',
           ),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
     } catch (e) {
@@ -338,7 +321,7 @@ class _AppointmentBookingScreenState
           content: Text(
             'Something went wrong. Please try again.',
           ),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
     } finally {
@@ -363,18 +346,24 @@ class _AppointmentBookingScreenState
         widget.doctor['image']?.toString() ?? '';
 
     return Scaffold(
-      backgroundColor: bookingBackground,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           Positioned(
             top: 250,
             right: -100,
-            child: backgroundCircle(220, bookingAqua),
+            child: backgroundCircle(
+              220,
+              AppColors.aqua,
+            ),
           ),
           Positioned(
             bottom: 50,
             left: -100,
-            child: backgroundCircle(220, bookingBlue),
+            child: backgroundCircle(
+              220,
+              AppColors.blueSoft,
+            ),
           ),
           SafeArea(
             child: Column(
@@ -383,7 +372,10 @@ class _AppointmentBookingScreenState
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(
-                      18, 22, 18, 30,
+                      18,
+                      22,
+                      18,
+                      30,
                     ),
                     child: Column(
                       crossAxisAlignment:
@@ -460,7 +452,7 @@ class _AppointmentBookingScreenState
       width: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: color.withOpacity(0.55),
+        color: color.withValues(alpha: 0.55),
       ),
     );
   }
@@ -472,13 +464,18 @@ class _AppointmentBookingScreenState
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 15, 20, 22),
+      padding: const EdgeInsets.fromLTRB(
+        20,
+        15,
+        20,
+        22,
+      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xFF102A43),
-            Color(0xFF087E8B),
-            Color(0xFF65BFA9),
+            AppColors.navy,
+            AppColors.teal,
+            AppColors.mint,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -498,12 +495,12 @@ class _AppointmentBookingScreenState
                 height: 43,
                 width: 43,
                 decoration: BoxDecoration(
-                  color: bookingAqua,
+                  color: AppColors.aqua,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.calendar_month_rounded,
-                  color: bookingTeal,
+                  color: AppColors.teal,
                   size: 24,
                 ),
               ),
@@ -512,7 +509,7 @@ class _AppointmentBookingScreenState
                 child: Text(
                   'Diagnova AI',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.white,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
@@ -523,12 +520,12 @@ class _AppointmentBookingScreenState
                 height: 43,
                 width: 43,
                 decoration: BoxDecoration(
-                  color: bookingMint,
+                  color: AppColors.mint,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.health_and_safety_rounded,
-                  color: bookingNavy,
+                  color: AppColors.navy,
                   size: 23,
                 ),
               ),
@@ -538,7 +535,7 @@ class _AppointmentBookingScreenState
           const Text(
             'Book Appointment',
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.white,
               fontSize: 27,
               fontWeight: FontWeight.bold,
             ),
@@ -547,7 +544,7 @@ class _AppointmentBookingScreenState
           Text(
             'Schedule your visit with a healthcare professional',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.92),
+              color: AppColors.white.withValues(alpha: 0.92),
               fontSize: 12,
               height: 1.5,
             ),
@@ -561,20 +558,20 @@ class _AppointmentBookingScreenState
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFFDDF4F5),
-                  Color(0xFFCDEFE5),
+                  AppColors.aqua,
+                  AppColors.greenSoft,
                 ],
               ),
               borderRadius: BorderRadius.circular(15),
               border: Border.all(
-                color: Colors.white.withOpacity(0.35),
+                color: AppColors.white.withValues(alpha: 0.35),
               ),
             ),
             child: const Row(
               children: [
                 Icon(
                   Icons.favorite_rounded,
-                  color: bookingTeal,
+                  color: AppColors.teal,
                   size: 21,
                 ),
                 SizedBox(width: 10),
@@ -582,7 +579,7 @@ class _AppointmentBookingScreenState
                   child: Text(
                     'Your health deserves the best care',
                     style: TextStyle(
-                      color: bookingNavy,
+                      color: AppColors.navy,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -602,15 +599,20 @@ class _AppointmentBookingScreenState
         Container(
           height: 34,
           width: 34,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [bookingAqua, bookingGreen],
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppColors.aqua,
+                AppColors.green,
+              ],
             ),
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.all(
+              Radius.circular(11),
+            ),
           ),
           child: Icon(
             icon,
-            color: bookingTeal,
+            color: AppColors.teal,
             size: 19,
           ),
         ),
@@ -620,7 +622,7 @@ class _AppointmentBookingScreenState
           style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.bold,
-            color: bookingNavy,
+            color: AppColors.navy,
           ),
         ),
       ],
@@ -639,14 +641,14 @@ class _AppointmentBookingScreenState
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(21),
         border: Border.all(
-          color: const Color(0xFFDDEFEA),
+          color: AppColors.border,
         ),
         boxShadow: [
           BoxShadow(
-            color: bookingTeal.withOpacity(0.07),
+            color: AppColors.teal.withValues(alpha: 0.07),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -660,7 +662,10 @@ class _AppointmentBookingScreenState
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [bookingTeal, bookingMint],
+                colors: [
+                  AppColors.teal,
+                  AppColors.mint,
+                ],
               ),
               borderRadius: BorderRadius.circular(19),
             ),
@@ -687,7 +692,7 @@ class _AppointmentBookingScreenState
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: bookingNavy,
+                    color: AppColors.navy,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
@@ -696,7 +701,7 @@ class _AppointmentBookingScreenState
                 Text(
                   specialty,
                   style: const TextStyle(
-                    color: bookingTeal,
+                    color: AppColors.teal,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -708,13 +713,13 @@ class _AppointmentBookingScreenState
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: bookingGreen,
+                    color: AppColors.green,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
                     'Selected Doctor',
                     style: TextStyle(
-                      color: bookingTeal,
+                      color: AppColors.teal,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                     ),
@@ -730,11 +735,11 @@ class _AppointmentBookingScreenState
 
   Widget doctorPlaceholder() {
     return Container(
-      color: bookingAqua,
+      color: AppColors.aqua,
       child: const Icon(
         Icons.person_rounded,
         size: 43,
-        color: bookingTeal,
+        color: AppColors.teal,
       ),
     );
   }
@@ -744,36 +749,11 @@ class _AppointmentBookingScreenState
   // =====================================================
 
   Widget _buildPatientField() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFDDEFEA),
-        ),
-      ),
-      child: TextField(
-        controller: patientController,
-        textCapitalization: TextCapitalization.words,
-        decoration: InputDecoration(
-          hintText: 'Enter patient full name',
-          hintStyle: const TextStyle(
-            color: Color(0xFF9AAEAD),
-            fontSize: 13,
-          ),
-          prefixIcon: const Icon(
-            Icons.person_outline_rounded,
-            color: bookingTeal,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 17,
-          ),
-        ),
-      ),
+    return CustomTextField(
+      controller: patientController,
+      label: 'Patient Name',
+      hint: 'Enter patient full name',
+      prefixIcon: Icons.person_outline_rounded,
     );
   }
 
@@ -789,11 +769,14 @@ class _AppointmentBookingScreenState
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [bookingAqua, bookingGreen],
+            colors: [
+              AppColors.aqua,
+              AppColors.green,
+            ],
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: const Color(0xFFCDE9E3),
+            color: AppColors.borderSoft,
           ),
         ),
         child: Row(
@@ -802,12 +785,12 @@ class _AppointmentBookingScreenState
               height: 43,
               width: 43,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.white,
                 borderRadius: BorderRadius.circular(13),
               ),
               child: const Icon(
                 Icons.calendar_month_rounded,
-                color: bookingTeal,
+                color: AppColors.teal,
                 size: 23,
               ),
             ),
@@ -819,7 +802,7 @@ class _AppointmentBookingScreenState
                   const Text(
                     'Selected Date',
                     style: TextStyle(
-                      color: Color(0xFF78918F),
+                      color: AppColors.labelMuted,
                       fontSize: 11,
                     ),
                   ),
@@ -827,7 +810,7 @@ class _AppointmentBookingScreenState
                   Text(
                     '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
                     style: const TextStyle(
-                      color: bookingNavy,
+                      color: AppColors.navy,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -837,7 +820,7 @@ class _AppointmentBookingScreenState
             ),
             const Icon(
               Icons.edit_calendar_rounded,
-              color: bookingTeal,
+              color: AppColors.teal,
               size: 22,
             ),
           ],
@@ -860,19 +843,21 @@ class _AppointmentBookingScreenState
         return ChoiceChip(
           label: Text(time),
           selected: isSelected,
-          selectedColor: bookingTeal,
-          backgroundColor: Colors.white,
+          selectedColor: AppColors.teal,
+          backgroundColor: AppColors.white,
           showCheckmark: false,
           side: BorderSide(
             color: isSelected
-                ? bookingTeal
-                : const Color(0xFFDDEFEA),
+                ? AppColors.teal
+                : AppColors.border,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
           labelStyle: TextStyle(
-            color: isSelected ? Colors.white : bookingNavy,
+            color: isSelected
+                ? AppColors.white
+                : AppColors.navy,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -890,7 +875,10 @@ class _AppointmentBookingScreenState
   // APPOINTMENT TYPE
   // =====================================================
 
-  Widget appointmentTypeCard(String type, IconData icon) {
+  Widget appointmentTypeCard(
+      String type,
+      IconData icon,
+      ) {
     final bool selected = appointmentType == type;
 
     return InkWell(
@@ -909,22 +897,25 @@ class _AppointmentBookingScreenState
         decoration: BoxDecoration(
           gradient: selected
               ? const LinearGradient(
-            colors: [bookingAqua, bookingGreen],
+            colors: [
+              AppColors.aqua,
+              AppColors.green,
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           )
               : null,
-          color: selected ? null : Colors.white,
+          color: selected ? null : AppColors.white,
           borderRadius: BorderRadius.circular(17),
           border: Border.all(
             color: selected
-                ? bookingTeal
-                : const Color(0xFFDDEFEA),
+                ? AppColors.teal
+                : AppColors.border,
             width: selected ? 1.5 : 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: bookingTeal.withOpacity(0.04),
+              color: AppColors.teal.withValues(alpha: 0.04),
               blurRadius: 9,
               offset: const Offset(0, 3),
             ),
@@ -934,14 +925,14 @@ class _AppointmentBookingScreenState
           children: [
             Icon(
               icon,
-              color: bookingTeal,
+              color: AppColors.teal,
               size: 29,
             ),
             const SizedBox(height: 9),
             Text(
               type,
               style: const TextStyle(
-                color: bookingNavy,
+                color: AppColors.navy,
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),
@@ -951,7 +942,7 @@ class _AppointmentBookingScreenState
               selected
                   ? Icons.check_circle_rounded
                   : Icons.circle_outlined,
-              color: bookingTeal,
+              color: AppColors.teal,
               size: 17,
             ),
           ],
@@ -970,13 +961,13 @@ class _AppointmentBookingScreenState
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            Color(0xFFE8F7F2),
-            Color(0xFFE7F0FA),
+            AppColors.green,
+            AppColors.blueSoft,
           ],
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFFD5EAE7),
+          color: AppColors.borderMuted,
         ),
       ),
       child: Column(
@@ -986,14 +977,14 @@ class _AppointmentBookingScreenState
             children: [
               Icon(
                 Icons.receipt_long_rounded,
-                color: bookingTeal,
+                color: AppColors.teal,
                 size: 21,
               ),
               SizedBox(width: 9),
               Text(
                 'Booking Summary',
                 style: TextStyle(
-                  color: bookingNavy,
+                  color: AppColors.navy,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1022,7 +1013,7 @@ class _AppointmentBookingScreenState
             child: Text(
               title,
               style: const TextStyle(
-                color: Color(0xFF78918F),
+                color: AppColors.labelMuted,
                 fontSize: 12,
               ),
             ),
@@ -1030,7 +1021,7 @@ class _AppointmentBookingScreenState
           Text(
             value,
             style: const TextStyle(
-              color: bookingNavy,
+              color: AppColors.navy,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -1045,45 +1036,12 @@ class _AppointmentBookingScreenState
   // =====================================================
 
   Widget _buildConfirmButton() {
-    return SizedBox(
-      width: double.infinity,
+    return CustomButton(
+      text: 'Confirm Appointment',
+      icon: Icons.calendar_month_rounded,
       height: 55,
-      child: ElevatedButton(
-        onPressed: isBooking ? null : confirmBooking,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: bookingTeal,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor:
-          bookingTeal.withOpacity(0.6),
-          elevation: 3,
-          shadowColor: bookingTeal.withOpacity(0.25),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-        child: isBooking
-            ? const CircularProgressIndicator(
-          color: Colors.white,
-          strokeWidth: 2.5,
-        )
-            : const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.calendar_month_rounded,
-              size: 20,
-            ),
-            SizedBox(width: 10),
-            Text(
-              'Confirm Appointment',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-      ),
+      isLoading: isBooking,
+      onPressed: isBooking ? null : confirmBooking,
     );
   }
 }
@@ -1111,7 +1069,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bookingBackground,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           Positioned(
@@ -1122,7 +1080,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
               width: 240,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: bookingAqua.withOpacity(0.6),
+                color: AppColors.aqua.withValues(alpha: 0.6),
               ),
             ),
           ),
@@ -1133,7 +1091,10 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(
-                      20, 20, 20, 25,
+                      20,
+                      20,
+                      20,
+                      25,
                     ),
                     child: Column(
                       children: [
@@ -1144,16 +1105,16 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                           decoration: const BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                bookingAqua,
-                                bookingGreen,
-                                bookingBlue,
+                                AppColors.aqua,
+                                AppColors.green,
+                                AppColors.blueSoft,
                               ],
                             ),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.check_circle_rounded,
-                            color: bookingTeal,
+                            color: AppColors.teal,
                             size: 65,
                           ),
                         ),
@@ -1164,7 +1125,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 23,
                             fontWeight: FontWeight.bold,
-                            color: bookingNavy,
+                            color: AppColors.navy,
                           ),
                         ),
                         const SizedBox(height: 9),
@@ -1172,7 +1133,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                           'Your appointment request has been submitted successfully.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Color(0xFF78918F),
+                            color: AppColors.labelMuted,
                             fontSize: 13,
                             height: 1.5,
                           ),
@@ -1183,14 +1144,14 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: bookingAqua,
+                            color: AppColors.aqua,
                             borderRadius: BorderRadius.circular(15),
                           ),
                           child: const Row(
                             children: [
                               Icon(
                                 Icons.info_outline_rounded,
-                                color: bookingTeal,
+                                color: AppColors.teal,
                                 size: 21,
                               ),
                               SizedBox(width: 10),
@@ -1198,7 +1159,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                                 child: Text(
                                   'Your appointment is currently Pending confirmation.',
                                   style: TextStyle(
-                                    color: bookingNavy,
+                                    color: AppColors.navy,
                                     fontSize: 11,
                                     height: 1.5,
                                   ),
@@ -1208,31 +1169,16 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 22),
-                        SizedBox(
-                          width: double.infinity,
+                        CustomButton(
+                          text: 'Back to Home',
+                          icon: Icons.home_rounded,
                           height: 54,
-                          child: ElevatedButton(
-                            onPressed: () {
-                              Navigator.popUntil(
-                                context,
-                                    (route) => route.isFirst,
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: bookingTeal,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                            ),
-                            child: const Text(
-                              'Back to Home',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
+                          onPressed: () {
+                            Navigator.popUntil(
+                              context,
+                                  (route) => route.isFirst,
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -1249,13 +1195,18 @@ class AppointmentConfirmationScreen extends StatelessWidget {
   Widget _buildConfirmationHeader() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 15, 20, 23),
+      padding: const EdgeInsets.fromLTRB(
+        20,
+        15,
+        20,
+        23,
+      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xFF102A43),
-            Color(0xFF087E8B),
-            Color(0xFF65BFA9),
+            AppColors.navy,
+            AppColors.teal,
+            AppColors.mint,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1274,19 +1225,19 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                 height: 42,
                 width: 42,
                 decoration: BoxDecoration(
-                  color: bookingAqua,
+                  color: AppColors.aqua,
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: const Icon(
                   Icons.calendar_month_rounded,
-                  color: bookingTeal,
+                  color: AppColors.teal,
                 ),
               ),
               const SizedBox(width: 12),
               const Text(
                 'Diagnova AI',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.white,
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1297,7 +1248,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
           const Text(
             'Appointment Confirmation',
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.white,
               fontSize: 23,
               fontWeight: FontWeight.bold,
             ),
@@ -1306,7 +1257,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
           Text(
             'Your booking details are ready',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.9),
+              color: AppColors.white.withValues(alpha: 0.9),
               fontSize: 12,
             ),
           ),
@@ -1320,14 +1271,14 @@ class AppointmentConfirmationScreen extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(19),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFDDEFEA),
+          color: AppColors.border,
         ),
         boxShadow: [
           BoxShadow(
-            color: bookingTeal.withOpacity(0.06),
+            color: AppColors.teal.withValues(alpha: 0.06),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -1339,7 +1290,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
           const Text(
             'Appointment Details',
             style: TextStyle(
-              color: bookingNavy,
+              color: AppColors.navy,
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
@@ -1368,7 +1319,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
             child: Text(
               title,
               style: const TextStyle(
-                color: Color(0xFF829B99),
+                color: AppColors.detailMuted,
                 fontSize: 12,
               ),
             ),
@@ -1378,7 +1329,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: const TextStyle(
-                color: bookingNavy,
+                color: AppColors.navy,
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),
