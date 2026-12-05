@@ -1,3 +1,4 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -5,10 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-const Color medicineTeal = Color(0xFF087E8B);
-const Color medicineNavy = Color(0xFF102A43);
-const Color medicineMint = Color(0xFF65BFA9);
-const Color medicineBackground = Color(0xFFF6F9FC);
+import 'package:diagnova_ai/constants/app_colors.dart';
 
 class MedicineReminderScreen extends StatefulWidget {
   const MedicineReminderScreen({super.key});
@@ -29,7 +27,6 @@ class _MedicineReminderScreenState
   bool _notificationsReady = false;
   Future<void>? _notificationInitialization;
 
-  // Stores reminder scheduling errors to show them to the user.
   String? _lastReminderError;
 
   CollectionReference<Map<String, dynamic>> get _medicineCollection =>
@@ -44,8 +41,7 @@ class _MedicineReminderScreenState
     });
   }
 
-  // Initialize notification plugin.
-  // If initialization fails, reset the cached Future so it can retry.
+  // Initialize local notifications.
   Future<void> _initializeNotifications() async {
     if (_notificationInitialization != null) {
       return _notificationInitialization!;
@@ -92,7 +88,7 @@ class _MedicineReminderScreenState
     final notificationPermission =
     await androidPlugin.requestNotificationsPermission();
 
-    if (notificationPermission != true) {
+    if (notificationPermission == false) {
       throw Exception(
         'Notification permission was not granted. '
             'Please enable notifications for Diagnova AI.',
@@ -103,7 +99,7 @@ class _MedicineReminderScreenState
     final exactAlarmPermission =
     await androidPlugin.requestExactAlarmsPermission();
 
-    if (exactAlarmPermission != true) {
+    if (exactAlarmPermission == false) {
       throw Exception(
         'Exact alarm permission is required. '
             'Please allow Alarms & reminders for Diagnova AI.',
@@ -158,13 +154,15 @@ class _MedicineReminderScreenState
       );
     }
 
-    // Cancel an older reminder with the same ID before scheduling.
+    final notificationId = _notificationIdFor(id);
+
+    // Cancel an older reminder with the same ID.
     await _notifications.cancel(
-      id: _notificationIdFor(id),
+      id: notificationId,
     );
 
     await _notifications.zonedSchedule(
-      id: _notificationIdFor(id),
+      id: notificationId,
       title: 'Time to Take Your Medicine!',
       body: '$medicineName - $dosage. Please take your medicine.',
       scheduledDate: scheduledDate,
@@ -187,7 +185,7 @@ class _MedicineReminderScreenState
     final pending = await _notifications.pendingNotificationRequests();
 
     final isScheduled = pending.any(
-          (request) => request.id == _notificationIdFor(id),
+          (request) => request.id == notificationId,
     );
 
     debugPrint('Medicine: $medicineName');
@@ -341,7 +339,7 @@ class _MedicineReminderScreenState
                 '$reminderError',
           ),
           backgroundColor:
-          reminderError == null ? medicineTeal : Colors.deepOrange,
+          reminderError == null ? AppColors.teal : AppColors.warning,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 6),
         ),
@@ -364,7 +362,8 @@ class _MedicineReminderScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Medicine marked as taken!'),
-          backgroundColor: medicineTeal,
+          backgroundColor: AppColors.teal,
+          behavior: SnackBarBehavior.floating,
         ),
       );
     } catch (e) {
@@ -375,7 +374,8 @@ class _MedicineReminderScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Could not update medicine: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
         ),
       );
     }
@@ -395,7 +395,7 @@ class _MedicineReminderScreenState
           title: const Text(
             'Delete Medicine?',
             style: TextStyle(
-              color: medicineNavy,
+              color: AppColors.navy,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -412,8 +412,8 @@ class _MedicineReminderScreenState
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.danger,
+                foregroundColor: AppColors.white,
               ),
               onPressed: () {
                 Navigator.pop(dialogContext, true);
@@ -441,7 +441,8 @@ class _MedicineReminderScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Medicine deleted successfully.'),
-          backgroundColor: medicineTeal,
+          backgroundColor: AppColors.teal,
+          behavior: SnackBarBehavior.floating,
         ),
       );
     } catch (e) {
@@ -450,7 +451,8 @@ class _MedicineReminderScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Could not delete medicine: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
         ),
       );
     }
@@ -462,38 +464,38 @@ class _MedicineReminderScreenState
 
     if (user == null) {
       return const Scaffold(
-        backgroundColor: medicineBackground,
+        backgroundColor: AppColors.background,
         body: Center(
           child: Text(
             'Please login to manage your medicines.',
-            style: TextStyle(color: medicineNavy),
+            style: TextStyle(color: AppColors.navy),
           ),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: medicineBackground,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: medicineBackground,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: false,
         title: const Text(
           'Medicine Reminder',
           style: TextStyle(
-            color: medicineNavy,
+            color: AppColors.navy,
             fontWeight: FontWeight.bold,
             fontSize: 21,
           ),
         ),
         iconTheme: const IconThemeData(
-          color: medicineNavy,
+          color: AppColors.navy,
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openMedicineForm(),
-        backgroundColor: medicineTeal,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.teal,
+        foregroundColor: AppColors.white,
         icon: const Icon(Icons.add),
         label: const Text(
           'Add Medicine',
@@ -512,7 +514,7 @@ class _MedicineReminderScreenState
                 child: Text(
                   'Unable to load medicines:\n${snapshot.error}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.red),
+                  style: const TextStyle(color: AppColors.danger),
                 ),
               ),
             );
@@ -521,7 +523,7 @@ class _MedicineReminderScreenState
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
               child: CircularProgressIndicator(
-                color: medicineTeal,
+                color: AppColors.teal,
               ),
             );
           }
@@ -556,13 +558,13 @@ class _MedicineReminderScreenState
                     style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.bold,
-                      color: medicineNavy,
+                      color: AppColors.navy,
                     ),
                   ),
                   Text(
                     '${medicines.length} medicines',
                     style: const TextStyle(
-                      color: medicineTeal,
+                      color: AppColors.teal,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -589,8 +591,8 @@ class _MedicineReminderScreenState
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            medicineTeal,
-            Color(0xFF159D9A),
+            AppColors.teal,
+            AppColors.tealLight,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -606,7 +608,7 @@ class _MedicineReminderScreenState
                 const Text(
                   'Take care of yourself!',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.white,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
@@ -617,7 +619,7 @@ class _MedicineReminderScreenState
                       ? 'Add your medicines to start your schedule.'
                       : 'You have $count medicines in your schedule.',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.white,
                     fontSize: 13,
                     height: 1.5,
                   ),
@@ -629,13 +631,13 @@ class _MedicineReminderScreenState
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
+                    color: AppColors.white.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(30),
                   ),
                   child: const Text(
                     'Daily Health Routine',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.white,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -649,12 +651,12 @@ class _MedicineReminderScreenState
             height: 76,
             width: 76,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.17),
+              color: AppColors.white.withValues(alpha: 0.17),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.medication_rounded,
-              color: Colors.white,
+              color: AppColors.white,
               size: 43,
             ),
           ),
@@ -677,20 +679,23 @@ class _MedicineReminderScreenState
 
     final takenToday = data['lastAction'] == 'Taken' &&
         lastActionAt is Timestamp &&
-        DateTime.now().difference(lastActionAt.toDate()).inHours < 24;
+        DateUtils.isSameDay(
+          lastActionAt.toDate(),
+          DateTime.now(),
+        );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(19),
         border: Border.all(
-          color: const Color(0xFFE6EFF1),
+          color: AppColors.border,
         ),
         boxShadow: [
           BoxShadow(
-            color: medicineNavy.withValues(alpha: 0.035),
+            color: AppColors.navy.withValues(alpha: 0.035),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
@@ -704,12 +709,12 @@ class _MedicineReminderScreenState
                 height: 49,
                 width: 49,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDDF4F5),
+                  color: AppColors.aqua,
                   borderRadius: BorderRadius.circular(15),
                 ),
                 child: const Icon(
                   Icons.medication_outlined,
-                  color: medicineTeal,
+                  color: AppColors.teal,
                   size: 27,
                 ),
               ),
@@ -721,7 +726,7 @@ class _MedicineReminderScreenState
                     Text(
                       name,
                       style: const TextStyle(
-                        color: medicineNavy,
+                        color: AppColors.navy,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -730,7 +735,7 @@ class _MedicineReminderScreenState
                     Text(
                       dosage,
                       style: const TextStyle(
-                        color: Colors.blueGrey,
+                        color: AppColors.textSecondary,
                         fontSize: 13,
                       ),
                     ),
@@ -740,7 +745,7 @@ class _MedicineReminderScreenState
               PopupMenuButton<String>(
                 icon: const Icon(
                   Icons.more_vert,
-                  color: Colors.blueGrey,
+                  color: AppColors.textSecondary,
                 ),
                 onSelected: (value) {
                   if (value == 'edit') {
@@ -765,28 +770,28 @@ class _MedicineReminderScreenState
           const SizedBox(height: 15),
           const Divider(
             height: 1,
-            color: Color(0xFFEAF0F2),
+            color: AppColors.dividerSoft,
           ),
           const SizedBox(height: 13),
           Row(
             children: [
               const Icon(
                 Icons.access_time,
-                color: medicineTeal,
+                color: AppColors.teal,
                 size: 18,
               ),
               const SizedBox(width: 7),
               Text(
                 _formatTime(time),
                 style: const TextStyle(
-                  color: medicineNavy,
+                  color: AppColors.navy,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const Spacer(),
-              Icon(
+              const Icon(
                 Icons.restaurant_outlined,
-                color: Colors.blueGrey.shade400,
+                color: AppColors.textSecondary,
                 size: 17,
               ),
               const SizedBox(width: 5),
@@ -795,7 +800,7 @@ class _MedicineReminderScreenState
                   food,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Colors.blueGrey,
+                    color: AppColors.textSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -816,13 +821,12 @@ class _MedicineReminderScreenState
                 takenToday ? 'Taken Today' : 'Mark as Taken',
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: takenToday
-                    ? const Color(0xFFE8F7F2)
-                    : medicineTeal,
+                backgroundColor:
+                takenToday ? AppColors.green : AppColors.teal,
                 foregroundColor:
-                takenToday ? medicineTeal : Colors.white,
-                disabledBackgroundColor: const Color(0xFFE8F7F2),
-                disabledForegroundColor: medicineTeal,
+                takenToday ? AppColors.teal : AppColors.white,
+                disabledBackgroundColor: AppColors.green,
+                disabledForegroundColor: AppColors.teal,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -842,20 +846,21 @@ class _MedicineReminderScreenState
         horizontal: 20,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(18),
             decoration: const BoxDecoration(
-              color: Color(0xFFDDF4F5),
+              color: AppColors.aqua,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.medication_outlined,
-              color: medicineTeal,
+              color: AppColors.teal,
               size: 38,
             ),
           ),
@@ -863,7 +868,7 @@ class _MedicineReminderScreenState
           const Text(
             'No Medicines Added',
             style: TextStyle(
-              color: medicineNavy,
+              color: AppColors.navy,
               fontSize: 17,
               fontWeight: FontWeight.bold,
             ),
@@ -873,7 +878,7 @@ class _MedicineReminderScreenState
             'Add your medicine details to create your daily reminder schedule.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.blueGrey,
+              color: AppColors.textSecondary,
               height: 1.5,
             ),
           ),
@@ -886,22 +891,25 @@ class _MedicineReminderScreenState
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F7F2),
+        color: AppColors.green,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.border,
+        ),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             Icons.notifications_active_outlined,
-            color: medicineTeal,
+            color: AppColors.teal,
           ),
           SizedBox(width: 11),
           Expanded(
             child: Text(
               'Daily reminders are scheduled on this device when notification and exact alarm permissions are available. Keep notifications enabled so you do not miss a dose.',
               style: TextStyle(
-                color: medicineNavy,
+                color: AppColors.navy,
                 fontSize: 12,
                 height: 1.5,
               ),
@@ -930,7 +938,7 @@ class _MedicineReminderScreenState
   }
 }
 
-// Separate form widget.
+// Separate medicine form widget.
 class _MedicineFormSheet extends StatefulWidget {
   final String initialName;
   final String initialDosage;
@@ -1001,11 +1009,11 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
       hintText: hint,
       prefixIcon: Icon(
         icon,
-        color: medicineTeal,
+        color: AppColors.teal,
         size: 21,
       ),
       filled: true,
-      fillColor: const Color(0xFFFAFCFD),
+      fillColor: AppColors.background,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: 14,
         vertical: 15,
@@ -1013,19 +1021,19 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(
-          color: Color(0xFFDCE9EB),
+          color: AppColors.border,
         ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(
-          color: Color(0xFFDCE9EB),
+          color: AppColors.border,
         ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(
-          color: medicineTeal,
+          color: AppColors.teal,
           width: 1.5,
         ),
       ),
@@ -1038,7 +1046,7 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
       child: Text(
         label,
         style: const TextStyle(
-          color: medicineNavy,
+          color: AppColors.navy,
           fontWeight: FontWeight.w600,
           fontSize: 14,
         ),
@@ -1077,7 +1085,8 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Could not save medicine: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
         ),
       );
     }
@@ -1097,7 +1106,7 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
           24,
         ),
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.white,
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(28),
           ),
@@ -1114,7 +1123,7 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
                     height: 5,
                     width: 42,
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
+                      color: AppColors.border,
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
@@ -1125,17 +1134,19 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
                   style: const TextStyle(
                     fontSize: 23,
                     fontWeight: FontWeight.bold,
-                    color: medicineNavy,
+                    color: AppColors.navy,
                   ),
                 ),
                 const SizedBox(height: 6),
                 const Text(
                   'Set your medicine details and daily reminder.',
                   style: TextStyle(
-                    color: Colors.blueGrey,
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 22),
+
+                // Medicine name.
                 _fieldLabel('Medicine Name'),
                 TextFormField(
                   controller: _nameController,
@@ -1153,6 +1164,8 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
                   },
                 ),
                 const SizedBox(height: 17),
+
+                // Dosage.
                 _fieldLabel('Dosage / Amount'),
                 TextFormField(
                   controller: _dosageController,
@@ -1169,6 +1182,8 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
                   },
                 ),
                 const SizedBox(height: 17),
+
+                // Reminder time.
                 _fieldLabel('Reminder Time'),
                 InkWell(
                   borderRadius: BorderRadius.circular(14),
@@ -1193,7 +1208,7 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
                     ),
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: medicineMint.withValues(alpha: 0.7),
+                        color: AppColors.mint.withValues(alpha: 0.7),
                       ),
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -1201,7 +1216,7 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
                       children: [
                         const Icon(
                           Icons.access_time_rounded,
-                          color: medicineTeal,
+                          color: AppColors.teal,
                         ),
                         const SizedBox(width: 12),
                         Text(
@@ -1209,19 +1224,21 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: medicineNavy,
+                            color: AppColors.navy,
                           ),
                         ),
                         const Spacer(),
                         const Icon(
                           Icons.keyboard_arrow_down,
-                          color: medicineTeal,
+                          color: AppColors.teal,
                         ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 17),
+
+                // Food timing.
                 _fieldLabel('Before / After Food'),
                 DropdownButtonFormField<String>(
                   value: _foodTiming,
@@ -1258,16 +1275,18 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
                   },
                 ),
                 const SizedBox(height: 25),
+
+                // Submit button.
                 SizedBox(
                   width: double.infinity,
                   height: 54,
                   child: ElevatedButton(
                     onPressed: _saving ? null : _submit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: medicineTeal,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.teal,
+                      foregroundColor: AppColors.white,
                       disabledBackgroundColor:
-                      medicineTeal.withValues(alpha: 0.65),
+                      AppColors.teal.withValues(alpha: 0.65),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
@@ -1278,7 +1297,7 @@ class _MedicineFormSheetState extends State<_MedicineFormSheet> {
                       height: 23,
                       width: 23,
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: AppColors.white,
                         strokeWidth: 2.5,
                       ),
                     )
