@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:diagnova_ai/constants/app_colors.dart';
+
 import 'package:diagnova_ai/screens/medical/symptom_screen.dart';
 import 'package:diagnova_ai/screens/appointments/doctor_finder_screen.dart';
 import 'package:diagnova_ai/screens/appointments/my_appointments_screen.dart';
@@ -11,11 +13,6 @@ import 'package:diagnova_ai/screens/profile/profile_screen.dart';
 import 'package:diagnova_ai/screens/notifications/notifications_screen.dart';
 import 'package:diagnova_ai/screens/ai/ai_assistant_screen.dart';
 import 'package:diagnova_ai/screens/medicine/medicine_reminder_screen.dart';
-
-
-const Color diagnovaTeal = Color(0xFF087E8B);
-const Color diagnovaNavy = Color(0xFF102A43);
-const Color diagnovaBackground = Color(0xFFEAF2F8);
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -37,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: diagnovaBackground,
+      backgroundColor: AppColors.dashboardBackground,
       body: SafeArea(
         child: screens[selectedIndex],
       ),
@@ -50,14 +47,12 @@ class _HomeScreenState extends State<HomeScreen> {
             vertical: 8,
           ),
           decoration: BoxDecoration(
-            color: const Color(0xFFFDFEFF),
+            color: AppColors.navBarSurface,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: const Color(0xFFD0E2EC),
-            ),
+            border: Border.all(color: AppColors.navBorder),
             boxShadow: [
               BoxShadow(
-                color: diagnovaNavy.withValues(alpha: 0.13),
+                color: AppColors.navy.withValues(alpha: 0.13),
                 blurRadius: 18,
                 offset: const Offset(0, 5),
               ),
@@ -98,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // =====================================================
-// CUSTOM BOTTOM NAVIGATION ITEM
+// BOTTOM NAVIGATION ITEM
 // =====================================================
 
 class _NavItem extends StatelessWidget {
@@ -116,6 +111,10 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = selected
+        ? AppColors.navSelectedText
+        : AppColors.navUnselectedText;
+
     return Expanded(
       child: InkWell(
         onTap: onTap,
@@ -128,20 +127,14 @@ class _NavItem extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: selected
-                ? const Color(0xFFC5E8E5)
+                ? AppColors.navSelectedBackground
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(22),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 26,
-                color: selected
-                    ? const Color(0xFF056B75)
-                    : const Color(0xFF536B82),
-              ),
+              Icon(icon, size: 26, color: color),
               const SizedBox(height: 5),
               Text(
                 label,
@@ -150,12 +143,9 @@ class _NavItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: selected
-                      ? FontWeight.bold
-                      : FontWeight.w600,
-                  color: selected
-                      ? const Color(0xFF056B75)
-                      : const Color(0xFF536B82),
+                  fontWeight:
+                  selected ? FontWeight.bold : FontWeight.w600,
+                  color: color,
                 ),
               ),
               if (selected)
@@ -164,7 +154,7 @@ class _NavItem extends StatelessWidget {
                   height: 3,
                   width: 24,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF056B75),
+                    color: AppColors.navSelectedText,
                     borderRadius: BorderRadius.circular(5),
                   ),
                 ),
@@ -191,10 +181,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // ===================================================
-  // ALL SERVICES BOTTOM SHEET
-  // ===================================================
-
   void showAllServices(BuildContext context) {
     final dashboardContext = context;
 
@@ -219,7 +205,7 @@ class DashboardScreen extends StatelessWidget {
                     height: 5,
                     width: 45,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCCDCE7),
+                      color: AppColors.sheetHandle,
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
@@ -229,7 +215,7 @@ class DashboardScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 23,
                       fontWeight: FontWeight.bold,
-                      color: diagnovaNavy,
+                      color: AppColors.navy,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -237,20 +223,17 @@ class DashboardScreen extends StatelessWidget {
                     icon: Icons.medical_services_rounded,
                     title: 'Symptom Checker',
                     subtitle: 'Check your symptoms',
-                    color: diagnovaTeal,
+                    color: AppColors.teal,
                     onTap: () {
                       Navigator.pop(sheetContext);
-                      openPage(
-                        dashboardContext,
-                        const SymptomScreen(),
-                      );
+                      openPage(dashboardContext, const SymptomScreen());
                     },
                   ),
                   _AllServiceTile(
                     icon: Icons.calendar_month_rounded,
                     title: 'Appointments',
                     subtitle: 'Find and book a doctor',
-                    color: const Color(0xFF4669D8),
+                    color: AppColors.serviceBlue,
                     onTap: () {
                       Navigator.pop(sheetContext);
                       openPage(
@@ -263,7 +246,7 @@ class DashboardScreen extends StatelessWidget {
                     icon: Icons.medication_rounded,
                     title: 'Medicine Reminder',
                     subtitle: 'Manage medicines and daily reminders',
-                    color: const Color(0xFF087E8B),
+                    color: AppColors.teal,
                     onTap: () {
                       Navigator.pop(sheetContext);
                       openPage(
@@ -276,7 +259,7 @@ class DashboardScreen extends StatelessWidget {
                     icon: Icons.event_available_rounded,
                     title: 'My Appointments',
                     subtitle: 'View your Firebase bookings',
-                    color: const Color(0xFF008D7E),
+                    color: AppColors.serviceGreen,
                     onTap: () {
                       Navigator.pop(sheetContext);
                       openPage(
@@ -289,7 +272,7 @@ class DashboardScreen extends StatelessWidget {
                     icon: Icons.folder_rounded,
                     title: 'Medical Records',
                     subtitle: 'Manage your reports',
-                    color: const Color(0xFF8051C5),
+                    color: AppColors.servicePurple,
                     onTap: () {
                       Navigator.pop(sheetContext);
                       openPage(
@@ -302,7 +285,7 @@ class DashboardScreen extends StatelessWidget {
                     icon: Icons.smart_toy_rounded,
                     title: 'AI Assistant',
                     subtitle: 'Health guidance',
-                    color: const Color(0xFF087E8B),
+                    color: AppColors.teal,
                     onTap: () {
                       Navigator.pop(sheetContext);
                       openPage(
@@ -328,10 +311,10 @@ class DashboardScreen extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFFDCEFF4),
-            Color(0xFFE8F1FA),
-            Color(0xFFDDE9F5),
-            Color(0xFFF0F6FA),
+            AppColors.dashboardGradient1,
+            AppColors.dashboardGradient2,
+            AppColors.dashboardGradient3,
+            AppColors.dashboardGradient4,
           ],
         ),
       ),
@@ -350,14 +333,14 @@ class DashboardScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [
-                        Color(0xFF0A9D9A),
-                        Color(0xFF086C83),
+                        AppColors.logoGradientStart,
+                        AppColors.logoGradientEnd,
                       ],
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: diagnovaTeal.withValues(alpha: 0.25),
+                        color: AppColors.teal.withValues(alpha: 0.25),
                         blurRadius: 13,
                         offset: const Offset(0, 5),
                       ),
@@ -379,7 +362,7 @@ class DashboardScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.bold,
-                          color: diagnovaNavy,
+                          color: AppColors.navy,
                           letterSpacing: 0.6,
                         ),
                       ),
@@ -388,7 +371,7 @@ class DashboardScreen extends StatelessWidget {
                         'Your Smart Health Companion',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF526E85),
+                          color: AppColors.bodyText,
                         ),
                       ),
                     ],
@@ -400,21 +383,18 @@ class DashboardScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(15),
                     boxShadow: [
                       BoxShadow(
-                        color: diagnovaNavy.withValues(alpha: 0.08),
+                        color: AppColors.navy.withValues(alpha: 0.08),
                         blurRadius: 10,
                       ),
                     ],
                   ),
                   child: IconButton(
                     onPressed: () {
-                      openPage(
-                        context,
-                        const NotificationsScreen(),
-                      );
+                      openPage(context, const NotificationsScreen());
                     },
                     icon: const Icon(
                       Icons.notifications_none_rounded,
-                      color: diagnovaNavy,
+                      color: AppColors.navy,
                       size: 27,
                     ),
                   ),
@@ -424,17 +404,17 @@ class DashboardScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // HERO BOARD - YOUR HEALTH, OUR PRIORITY
+            // HERO CARD
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [
-                    Color(0xFF075B73),
-                    Color(0xFF087E8B),
+                    AppColors.heroGradientStart,
+                    AppColors.teal,
                     Color(0xFF159EAA),
-                    Color(0xFF36BDB5),
+                    AppColors.heroGradientEnd,
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -442,8 +422,9 @@ class DashboardScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(27),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF075B73)
-                        .withValues(alpha: 0.28),
+                    color: AppColors.heroGradientStart.withValues(
+                      alpha: 0.28,
+                    ),
                     blurRadius: 22,
                     offset: const Offset(0, 9),
                   ),
@@ -487,9 +468,7 @@ class DashboardScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(
-                                  alpha: 0.18,
-                                ),
+                                color: Colors.white.withValues(alpha: 0.18),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -513,7 +492,7 @@ class DashboardScreen extends StatelessWidget {
                               'Your personal health companion '
                                   'is always here to help.',
                               style: TextStyle(
-                                color: Color(0xFFE5FFFF),
+                                color: AppColors.heroSubtitle,
                                 fontSize: 12,
                                 height: 1.5,
                               ),
@@ -523,14 +502,11 @@ class DashboardScreen extends StatelessWidget {
                               width: double.infinity,
                               child: ElevatedButton(
                                 onPressed: () {
-                                  openPage(
-                                    context,
-                                    const SymptomScreen(),
-                                  );
+                                  openPage(context, const SymptomScreen());
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.white,
-                                  foregroundColor: diagnovaNavy,
+                                  foregroundColor: AppColors.navy,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 13,
                                   ),
@@ -539,8 +515,7 @@ class DashboardScreen extends StatelessWidget {
                                   ),
                                 ),
                                 child: const Row(
-                                  mainAxisAlignment:
-                                  MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Flexible(
                                       child: Text(
@@ -583,7 +558,7 @@ class DashboardScreen extends StatelessWidget {
                   height: 24,
                   width: 4,
                   decoration: BoxDecoration(
-                    color: diagnovaTeal,
+                    color: AppColors.teal,
                     borderRadius: BorderRadius.circular(5),
                   ),
                 ),
@@ -594,7 +569,7 @@ class DashboardScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.bold,
-                      color: diagnovaNavy,
+                      color: AppColors.navy,
                     ),
                   ),
                 ),
@@ -605,7 +580,7 @@ class DashboardScreen extends StatelessWidget {
                       Text(
                         'See All',
                         style: TextStyle(
-                          color: diagnovaTeal,
+                          color: AppColors.teal,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -614,7 +589,7 @@ class DashboardScreen extends StatelessWidget {
                       Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 12,
-                        color: diagnovaTeal,
+                        color: AppColors.teal,
                       ),
                     ],
                   ),
@@ -637,19 +612,16 @@ class DashboardScreen extends StatelessWidget {
                   title: 'Symptom Checker',
                   subtitle: 'Check your symptoms',
                   icon: Icons.medical_services_rounded,
-                  color: const Color(0xFF087E78),
-                  background: const Color(0xFFD0EEE8),
-                  onTap: () => openPage(
-                    context,
-                    const SymptomScreen(),
-                  ),
+                  color: AppColors.serviceTeal,
+                  background: AppColors.serviceTealBackground,
+                  onTap: () => openPage(context, const SymptomScreen()),
                 ),
                 ServiceCard(
                   title: 'Appointments',
                   subtitle: 'Book a doctor',
                   icon: Icons.calendar_month_rounded,
-                  color: const Color(0xFF3F61CB),
-                  background: const Color(0xFFDCE5FF),
+                  color: AppColors.serviceBlue,
+                  background: AppColors.serviceBlueBackground,
                   onTap: () => openPage(
                     context,
                     const DoctorFinderScreen(),
@@ -659,8 +631,8 @@ class DashboardScreen extends StatelessWidget {
                   title: 'Medical Records',
                   subtitle: 'Manage your reports',
                   icon: Icons.folder_rounded,
-                  color: const Color(0xFF7748B9),
-                  background: const Color(0xFFE9DDF9),
+                  color: AppColors.servicePurple,
+                  background: AppColors.servicePurpleBackground,
                   onTap: () => openPage(
                     context,
                     const MedicalRecordsScreen(),
@@ -670,192 +642,146 @@ class DashboardScreen extends StatelessWidget {
                   title: 'AI Assistant',
                   subtitle: 'Health guidance',
                   icon: Icons.smart_toy_rounded,
-                  color: const Color(0xFF087E8B),
-                  background: const Color(0xFFD3EBF0),
-                  onTap: () {
-                    openPage(
-                      context,
-                      const AiAssistantScreen(),
-                    );
-                  },
+                  color: AppColors.teal,
+                  background: AppColors.serviceAquaBackground,
+                  onTap: () => openPage(
+                    context,
+                    const AiAssistantScreen(),
+                  ),
                 ),
               ],
             ),
-            // MEDICINE REMINDER - FULL WIDTH CARD
-            const SizedBox(height: 13),
 
             const SizedBox(height: 13),
-            InkWell(
-              onTap: () {
-                openPage(
-                  context,
-                  const MedicineReminderScreen(),
-                );
-              },
 
-
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFCDEBE5),
-                      Color(0xFFE5F6F2),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: const Color(0xFFB9DED7),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: diagnovaNavy.withValues(alpha: 0.06),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      height: 54,
-                      width: 54,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(17),
-                      ),
-                      child: const Icon(
-                        Icons.medication_rounded,
-                        color: Color(0xFF008D7E),
-                        size: 29,
-                      ),
-                    ),
-                    const SizedBox(width: 13),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Medicine Reminder',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: diagnovaNavy,
-                            ),
-                          ),
-                          SizedBox(height: 5),
-                          Text(
-                            'Manage medicines and daily reminders',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Color(0xFF526E85),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 15,
-                      color: Color(0xFF008D7E),
-                    ),
-                  ],
-                ),
+            // MEDICINE REMINDER
+            _DashboardWideTile(
+              icon: Icons.medication_rounded,
+              title: 'Medicine Reminder',
+              subtitle: 'Manage medicines and daily reminders',
+              onTap: () => openPage(
+                context,
+                const MedicineReminderScreen(),
               ),
             ),
 
             const SizedBox(height: 13),
 
-            const SizedBox(height: 13),
-
             // MY APPOINTMENTS
-            InkWell(
-              onTap: () {
-                openPage(
-                  context,
-                  const MyAppointmentsScreen(),
-                );
-              },
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFCDEBE5),
-                      Color(0xFFE5F6F2),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: const Color(0xFFB9DED7),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      height: 47,
-                      width: 47,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: const Icon(
-                        Icons.event_available_rounded,
-                        color: Color(0xFF008D7E),
-                        size: 27,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'My Appointments',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: diagnovaNavy,
-                            ),
-                          ),
-                          SizedBox(height: 5),
-                          Text(
-                            'View your saved bookings',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Color(0xFF526E85),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 15,
-                      color: Color(0xFF008D7E),
-                    ),
-                  ],
-                ),
+            _DashboardWideTile(
+              icon: Icons.event_available_rounded,
+              title: 'My Appointments',
+              subtitle: 'View your saved bookings',
+              onTap: () => openPage(
+                context,
+                const MyAppointmentsScreen(),
               ),
             ),
 
             const SizedBox(height: 19),
 
-            // HEALTH OVERVIEW - LIVE FIRESTORE COUNTS
             const _HealthOverviewCard(),
 
             const SizedBox(height: 16),
 
-            // DAILY HEALTH TIP - AUTOMATIC DAILY TIP
             const _DailyHealthTipCard(),
 
             const SizedBox(height: 15),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// =====================================================
+// DASHBOARD WIDE TILE
+// =====================================================
+
+class _DashboardWideTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _DashboardWideTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [
+              AppColors.medicineGradientStart,
+              AppColors.medicineGradientEnd,
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.medicineBorder),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.navy.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              height: 50,
+              width: 50,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(
+                icon,
+                color: AppColors.serviceGreen,
+                size: 28,
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.bodyText,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 15,
+              color: AppColors.serviceGreen,
+            ),
           ],
         ),
       ),
@@ -947,22 +873,22 @@ class _HealthOverviewCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            Color(0xFF075B73),
-            Color(0xFF087E8B),
+            AppColors.heroGradientStart,
+            AppColors.teal,
             Color(0xFF159EAA),
-            Color(0xFF36BDB5),
+            AppColors.heroGradientEnd,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFF9CCFD4),
+          color: AppColors.overviewBorder,
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: diagnovaNavy.withValues(alpha: 0.09),
+            color: AppColors.navy.withValues(alpha: 0.09),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -977,12 +903,12 @@ class _HealthOverviewCard extends StatelessWidget {
                 height: 42,
                 width: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDDF4F5),
+                  color: AppColors.aqua,
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: const Icon(
                   Icons.health_and_safety_rounded,
-                  color: diagnovaTeal,
+                  color: AppColors.teal,
                   size: 24,
                 ),
               ),
@@ -994,7 +920,7 @@ class _HealthOverviewCard extends StatelessWidget {
                     Text(
                       'Health Overview',
                       style: TextStyle(
-                        color: Color(0xF9F3F3FF),
+                        color: AppColors.overviewTitle,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1003,7 +929,7 @@ class _HealthOverviewCard extends StatelessWidget {
                     Text(
                       'A summary of your health activity',
                       style: TextStyle(
-                        color: Color(0xF9F3F3FF),
+                        color: AppColors.overviewTitle,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1017,19 +943,19 @@ class _HealthOverviewCard extends StatelessWidget {
                   width: 17,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: diagnovaTeal,
+                    color: Colors.white,
                   ),
                 )
               else if (hasError)
                 const Icon(
                   Icons.cloud_off_rounded,
-                  color: Color(0xFFB58B32),
+                  color: AppColors.overviewWarning,
                   size: 19,
                 )
               else
                 const Icon(
                   Icons.check_circle_rounded,
-                  color: Color(0xFF258E7D),
+                  color: AppColors.overviewSuccess,
                   size: 19,
                 ),
             ],
@@ -1044,8 +970,8 @@ class _HealthOverviewCard extends StatelessWidget {
                   icon: Icons.calendar_month_rounded,
                   label: 'Appointments',
                   count: appointments,
-                  background: const Color(0xFFDCE5FF),
-                  iconColor: const Color(0xFF3F61CB),
+                  background: AppColors.serviceBlueBackground,
+                  iconColor: AppColors.serviceBlue,
                 ),
               ),
               const SizedBox(width: 9),
@@ -1054,8 +980,8 @@ class _HealthOverviewCard extends StatelessWidget {
                   icon: Icons.folder_rounded,
                   label: 'Medical Records',
                   count: records,
-                  background: const Color(0xFFE9DDF9),
-                  iconColor: const Color(0xFF7748B9),
+                  background: AppColors.servicePurpleBackground,
+                  iconColor: AppColors.servicePurple,
                 ),
               ),
               const SizedBox(width: 9),
@@ -1064,8 +990,8 @@ class _HealthOverviewCard extends StatelessWidget {
                   icon: Icons.medical_services_rounded,
                   label: 'Symptom Checks',
                   count: symptomChecks,
-                  background: const Color(0xFFDCE5FF),
-                  iconColor: const Color(0xFF3F61CB),
+                  background: AppColors.serviceBlueBackground,
+                  iconColor: AppColors.serviceBlue,
                 ),
               ),
             ],
@@ -1076,7 +1002,7 @@ class _HealthOverviewCard extends StatelessWidget {
             const Text(
               'Some counts could not be loaded. Check your connection.',
               style: TextStyle(
-                color: Color(0xFFB58B32),
+                color: AppColors.overviewWarning,
                 fontSize: 10,
               ),
             ),
@@ -1121,16 +1047,12 @@ class _OverviewCountItem extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            icon,
-            color: iconColor,
-            size: 21,
-          ),
+          Icon(icon, color: iconColor, size: 21),
           const SizedBox(height: 7),
           Text(
             '$count',
             style: const TextStyle(
-              color: diagnovaNavy,
+              color: AppColors.navy,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -1142,7 +1064,7 @@ class _OverviewCountItem extends StatelessWidget {
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Color(0xFF526E85),
+              color: AppColors.bodyText,
               fontSize: 9,
               fontWeight: FontWeight.w600,
             ),
@@ -1163,63 +1085,51 @@ class _DailyHealthTipCard extends StatelessWidget {
   static const List<Map<String, String>> dailyTips = [
     {
       'title': 'Stay Hydrated',
-      'tip':
-      'Drink enough water throughout the day to keep your body hydrated.',
+      'tip': 'Drink enough water throughout the day to keep your body hydrated.',
     },
     {
       'title': 'Eat Healthy',
-      'tip':
-      'Include fresh fruits and vegetables in your daily meals.',
+      'tip': 'Include fresh fruits and vegetables in your daily meals.',
     },
     {
       'title': 'Stay Active',
-      'tip':
-      'Take a short walk and include regular physical activity in your routine.',
+      'tip': 'Take a short walk and include regular physical activity in your routine.',
     },
     {
       'title': 'Get Enough Sleep',
-      'tip':
-      'Maintain a regular sleep schedule and give your body enough rest.',
+      'tip': 'Maintain a regular sleep schedule and give your body enough rest.',
     },
     {
       'title': 'Wash Your Hands',
-      'tip':
-      'Wash your hands regularly to help prevent the spread of germs.',
+      'tip': 'Wash your hands regularly to help prevent the spread of germs.',
     },
     {
       'title': 'Take Screen Breaks',
-      'tip':
-      'Give your eyes regular breaks when using phones or computers.',
+      'tip': 'Give your eyes regular breaks when using phones or computers.',
     },
     {
       'title': 'Eat Balanced Meals',
-      'tip':
-      'Choose a variety of nutritious foods for a balanced diet.',
+      'tip': 'Choose a variety of nutritious foods for a balanced diet.',
     },
     {
       'title': 'Manage Stress',
-      'tip':
-      'Take time to relax, breathe deeply, and enjoy activities you like.',
+      'tip': 'Take time to relax, breathe deeply, and enjoy activities you like.',
     },
     {
       'title': 'Maintain Good Hygiene',
-      'tip':
-      'Follow daily personal hygiene habits to support your wellbeing.',
+      'tip': 'Follow daily personal hygiene habits to support your wellbeing.',
     },
     {
       'title': 'Limit Sugary Drinks',
-      'tip':
-      'Choose water more often instead of sugary beverages.',
+      'tip': 'Choose water more often instead of sugary beverages.',
     },
   ];
 
   @override
   Widget build(BuildContext context) {
-    // Calculate the current day of the year.
-    // The tip changes automatically when the date changes.
     final now = DateTime.now();
 
-    final int dayNumber = DateTime(
+    final dayNumber = DateTime(
       now.year,
       now.month,
       now.day,
@@ -1227,8 +1137,7 @@ class _DailyHealthTipCard extends StatelessWidget {
       DateTime(now.year, 1, 1),
     ).inDays;
 
-    final Map<String, String> todayTip =
-    dailyTips[dayNumber % dailyTips.length];
+    final todayTip = dailyTips[dayNumber % dailyTips.length];
 
     return Container(
       width: double.infinity,
@@ -1236,20 +1145,18 @@ class _DailyHealthTipCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-              Color(0xFFCDEBE5),
-              Color(0xFFDCEFF4),
-              Color(0xFFE5F6F2),
+            AppColors.medicineGradientStart,
+            AppColors.tipGradientMiddle,
+            AppColors.medicineGradientEnd,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: const Color(0xFFC9E2E9),
-        ),
+        border: Border.all(color: AppColors.tipBorder),
         boxShadow: [
           BoxShadow(
-            color: diagnovaNavy.withValues(alpha: 0.07),
+            color: AppColors.navy.withValues(alpha: 0.07),
             blurRadius: 14,
             offset: const Offset(0, 5),
           ),
@@ -1264,21 +1171,19 @@ class _DailyHealthTipCard extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFFFFE39A),
-                  Color(0xFFFFF0C8),
+                  AppColors.tipSunStart,
+                  AppColors.tipSunEnd,
                 ],
               ),
               borderRadius: BorderRadius.circular(17),
             ),
             child: const Icon(
               Icons.wb_sunny_rounded,
-              color: Color(0xFFD89513),
+              color: AppColors.tipSunIcon,
               size: 30,
             ),
           ),
-
           const SizedBox(width: 13),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1291,7 +1196,7 @@ class _DailyHealthTipCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: diagnovaNavy,
+                          color: AppColors.navy,
                         ),
                       ),
                     ),
@@ -1301,13 +1206,13 @@ class _DailyHealthTipCard extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFD0EEE8),
+                        color: AppColors.serviceTealBackground,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(
                         'TODAY',
                         style: TextStyle(
-                          color: Color(0xFF087E78),
+                          color: AppColors.serviceTeal,
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1315,26 +1220,22 @@ class _DailyHealthTipCard extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 7),
-
                 Text(
                   todayTip['title']!,
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF087E8B),
+                    color: AppColors.teal,
                   ),
                 ),
-
                 const SizedBox(height: 4),
-
                 Text(
                   todayTip['tip']!,
                   style: const TextStyle(
                     fontSize: 11,
                     height: 1.5,
-                    color: Color(0xFF526E85),
+                    color: AppColors.bodyText,
                   ),
                 ),
               ],
@@ -1373,7 +1274,7 @@ class _CircleDecoration extends StatelessWidget {
 }
 
 // =====================================================
-// ROBOT
+// DOCTOR ROBOT
 // =====================================================
 
 class DoctorRobot extends StatelessWidget {
@@ -1403,12 +1304,12 @@ class DoctorRobot extends StatelessWidget {
                 gradient: const LinearGradient(
                   colors: [
                     Colors.white,
-                    Color(0xFFDDF3F7),
+                    AppColors.aqua,
                   ],
                 ),
                 borderRadius: BorderRadius.circular(25),
                 border: Border.all(
-                  color: const Color(0xFFC5E8ED),
+                  color: AppColors.heroRobotBorder,
                   width: 2,
                 ),
                 boxShadow: [
@@ -1422,7 +1323,7 @@ class DoctorRobot extends StatelessWidget {
               child: const Center(
                 child: Icon(
                   Icons.medical_services_rounded,
-                  color: diagnovaTeal,
+                  color: AppColors.teal,
                   size: 32,
                 ),
               ),
@@ -1437,12 +1338,12 @@ class DoctorRobot extends StatelessWidget {
                 gradient: const LinearGradient(
                   colors: [
                     Color(0xFF173D59),
-                    Color(0xFF102A43),
+                    AppColors.navy,
                   ],
                 ),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: const Color(0xFF83DCD9),
+                  color: Color(0xFF83DCD9),
                   width: 2,
                 ),
                 boxShadow: [
@@ -1458,13 +1359,13 @@ class DoctorRobot extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.circle,
-                    color: Color(0xFF7CF5E9),
+                    color: AppColors.heroRobotHighlight,
                     size: 14,
                   ),
                   SizedBox(width: 13),
                   Icon(
                     Icons.circle,
-                    color: Color(0xFF7CF5E9),
+                    color: AppColors.heroRobotHighlight,
                     size: 14,
                   ),
                 ],
@@ -1476,7 +1377,7 @@ class DoctorRobot extends StatelessWidget {
             child: Container(
               height: 15,
               width: 3,
-              color: const Color(0xFFB9FFF5),
+              color: Color(0xFFB9FFF5),
             ),
           ),
           Positioned(
@@ -1512,7 +1413,7 @@ class DoctorRobot extends StatelessWidget {
             right: 0,
             child: Icon(
               Icons.auto_awesome_rounded,
-              color: Color(0xFFFFE7A2),
+              color: AppColors.heroRobotDecoration,
               size: 19,
             ),
           ),
@@ -1521,7 +1422,7 @@ class DoctorRobot extends StatelessWidget {
             bottom: 48,
             child: Icon(
               Icons.star_rounded,
-              color: Color(0xFFFFE7A2),
+              color: AppColors.heroRobotDecoration,
               size: 20,
             ),
           ),
@@ -1592,11 +1493,7 @@ class ServiceCard extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(
-                  icon,
-                  color: color,
-                  size: 26,
-                ),
+                child: Icon(icon, color: color, size: 26),
               ),
               const SizedBox(width: 9),
               Expanded(
@@ -1611,7 +1508,7 @@ class ServiceCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: diagnovaNavy,
+                        color: AppColors.navy,
                         height: 1.25,
                       ),
                     ),
@@ -1622,7 +1519,7 @@ class ServiceCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 10,
-                        color: Color(0xFF526E85),
+                        color: AppColors.bodyText,
                       ),
                     ),
                   ],
@@ -1673,7 +1570,7 @@ class _AllServiceTile extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(17),
         ),
-        tileColor: const Color(0xFFEAF2F8),
+        tileColor: AppColors.dashboardBackground,
         leading: Container(
           height: 46,
           width: 46,
@@ -1681,24 +1578,21 @@ class _AllServiceTile extends StatelessWidget {
             color: color.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(
-            icon,
-            color: color,
-          ),
+          child: Icon(icon, color: color),
         ),
         title: Text(
           title,
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: diagnovaNavy,
+            color: AppColors.navy,
           ),
         ),
         subtitle: Text(
           subtitle,
           style: const TextStyle(
             fontSize: 11,
-            color: Color(0xFF526E85),
+            color: AppColors.bodyText,
           ),
         ),
         trailing: Icon(
