@@ -13,6 +13,7 @@ import 'package:diagnova_ai/screens/profile/profile_screen.dart';
 import 'package:diagnova_ai/screens/notifications/notifications_screen.dart';
 import 'package:diagnova_ai/screens/ai/ai_assistant_screen.dart';
 import 'package:diagnova_ai/screens/medicine/medicine_reminder_screen.dart';
+import 'package:diagnova_ai/screens/medicine/medicine_store_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -219,6 +220,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 18),
+
                   _AllServiceTile(
                     icon: Icons.medical_services_rounded,
                     title: 'Symptom Checker',
@@ -229,6 +231,7 @@ class DashboardScreen extends StatelessWidget {
                       openPage(dashboardContext, const SymptomScreen());
                     },
                   ),
+
                   _AllServiceTile(
                     icon: Icons.calendar_month_rounded,
                     title: 'Appointments',
@@ -242,6 +245,7 @@ class DashboardScreen extends StatelessWidget {
                       );
                     },
                   ),
+
                   _AllServiceTile(
                     icon: Icons.medication_rounded,
                     title: 'Medicine Reminder',
@@ -255,6 +259,22 @@ class DashboardScreen extends StatelessWidget {
                       );
                     },
                   ),
+
+                  // NEW: MEDICINE STORE
+                  _AllServiceTile(
+                    icon: Icons.local_pharmacy_rounded,
+                    title: 'Medicine Store',
+                    subtitle: 'Browse medicines and product details',
+                    color: AppColors.serviceGreen,
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      openPage(
+                        dashboardContext,
+                        const MedicineStoreScreen(),
+                      );
+                    },
+                  ),
+
                   _AllServiceTile(
                     icon: Icons.event_available_rounded,
                     title: 'My Appointments',
@@ -268,6 +288,7 @@ class DashboardScreen extends StatelessWidget {
                       );
                     },
                   ),
+
                   _AllServiceTile(
                     icon: Icons.folder_rounded,
                     title: 'Medical Records',
@@ -281,6 +302,7 @@ class DashboardScreen extends StatelessWidget {
                       );
                     },
                   ),
+
                   _AllServiceTile(
                     icon: Icons.smart_toy_rounded,
                     title: 'AI Assistant',
@@ -649,6 +671,19 @@ class DashboardScreen extends StatelessWidget {
                     const AiAssistantScreen(),
                   ),
                 ),
+
+                // NEW: MEDICINE STORE CARD
+                ServiceCard(
+                  title: 'Medicine Store',
+                  subtitle: 'Browse and buy medicines',
+                  icon: Icons.local_pharmacy_rounded,
+                  color: AppColors.serviceGreen,
+                  background: AppColors.green,
+                  onTap: () => openPage(
+                    context,
+                    const MedicineStoreScreen(),
+                  ),
+                ),
               ],
             ),
 
@@ -662,6 +697,19 @@ class DashboardScreen extends StatelessWidget {
               onTap: () => openPage(
                 context,
                 const MedicineReminderScreen(),
+              ),
+            ),
+
+            const SizedBox(height: 13),
+
+            // NEW: MEDICINE STORE WIDE TILE
+            _DashboardWideTile(
+              icon: Icons.local_pharmacy_rounded,
+              title: 'Medicine Store',
+              subtitle: 'Explore medicines and shop online',
+              onTap: () => openPage(
+                context,
+                const MedicineStoreScreen(),
               ),
             ),
 
@@ -1343,7 +1391,7 @@ class DoctorRobot extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: Color(0xFF83DCD9),
+                  color: const Color(0xFF83DCD9),
                   width: 2,
                 ),
                 boxShadow: [
@@ -1377,7 +1425,7 @@ class DoctorRobot extends StatelessWidget {
             child: Container(
               height: 15,
               width: 3,
-              color: Color(0xFFB9FFF5),
+              color: const Color(0xFFB9FFF5),
             ),
           ),
           Positioned(

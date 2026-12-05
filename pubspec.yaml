@@ -41,6 +41,7 @@ dependencies:
   path: ^1.9.1
   firebase_messaging: ^17.1.0
   flutter_local_notifications: ^23.0.4
+  google_mlkit_text_recognition: ^1.0.3
 
 # Android File Picker compatibility fix
 dependency_overrides:
@@ -60,6 +61,7 @@ flutter:
   assets:
     - assets/
     - assets/ml/
+    - assets/images/medicines/
     - assets/chatbot_model.tflite
     - assets/chatbot_vocab.json
     - assets/chatbot_labels.json
