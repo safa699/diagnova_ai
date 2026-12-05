@@ -7,23 +7,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:diagnova_ai/constants/app_colors.dart';
 import 'package:diagnova_ai/screens/auth/login_screen.dart';
 
-// --------------------------------------------------
-// DIAGNOVA AI THEME
-// --------------------------------------------------
-
-const Color profileNavy = Color(0xFF102A43);
-const Color profileTeal = Color(0xFF087E8B);
-const Color profileMint = Color(0xFF65BFA9);
-const Color profileAqua = Color(0xFFDDF4F5);
-const Color profileGreen = Color(0xFFE8F7F2);
-const Color profileBackground = Color(0xFFF4FAF9);
-const Color profileBorder = Color(0xFFDDEFEA);
-
-// --------------------------------------------------
+// ==================================================
 // PROFILE SCREEN
-// --------------------------------------------------
+// ==================================================
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -46,7 +35,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool isUploadingImage = false;
   bool isLoggingOut = false;
 
-  // Local image path
   String photoPath = '';
 
   @override
@@ -63,9 +51,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
-  // --------------------------------------------------
-  // LOCAL IMAGE FILE
-  // --------------------------------------------------
+  // ==================================================
+  // LOCAL PROFILE IMAGE
+  // ==================================================
 
   Future<File?> getLocalProfileImage() async {
     final user = auth.currentUser;
@@ -85,9 +73,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return null;
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // LOAD PROFILE
-  // --------------------------------------------------
+  // ==================================================
 
   Future<void> loadProfile() async {
     try {
@@ -111,7 +99,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       phoneController.text =
           data['phone'] ?? '';
 
-      // Load image from local phone storage.
       final localImage = await getLocalProfileImage();
 
       photoPath = localImage?.path ?? '';
@@ -124,9 +111,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // PROFILE IMAGE OPTIONS
-  // --------------------------------------------------
+  // ==================================================
 
   Future<void> showImageOptions() async {
     if (isUploadingImage) return;
@@ -150,7 +137,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   height: 5,
                   width: 45,
                   decoration: BoxDecoration(
-                    color: profileBorder,
+                    color: AppColors.border,
                     borderRadius: BorderRadius.circular(20),
                   ),
                 ),
@@ -162,7 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.bold,
-                    color: profileNavy,
+                    color: AppColors.navy,
                   ),
                 ),
 
@@ -170,10 +157,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 ListTile(
                   leading: const CircleAvatar(
-                    backgroundColor: profileAqua,
+                    backgroundColor: AppColors.aqua,
                     child: Icon(
                       Icons.photo_library_outlined,
-                      color: profileTeal,
+                      color: AppColors.teal,
                     ),
                   ),
                   title: const Text('Choose from Gallery'),
@@ -185,10 +172,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 ListTile(
                   leading: const CircleAvatar(
-                    backgroundColor: profileGreen,
+                    backgroundColor: AppColors.green,
                     child: Icon(
                       Icons.camera_alt_outlined,
-                      color: profileTeal,
+                      color: AppColors.teal,
                     ),
                   ),
                   title: const Text('Take a Photo'),
@@ -221,9 +208,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // PICK IMAGE
-  // --------------------------------------------------
+  // ==================================================
 
   Future<void> pickImage(ImageSource source) async {
     try {
@@ -241,9 +228,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // SAVE PROFILE IMAGE LOCALLY
-  // --------------------------------------------------
+  // ==================================================
 
   Future<void> saveProfileImage(File imageFile) async {
     final user = auth.currentUser;
@@ -252,6 +239,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       showMessage('Please login first.');
       return;
     }
+
+    if (!mounted) return;
 
     setState(() => isUploadingImage = true);
 
@@ -270,7 +259,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         '${profileDirectory.path}/${user.uid}_profile.jpg',
       );
 
-      // Copy selected image to app's private folder.
       await imageFile.copy(savedImage.path);
 
       if (!mounted) return;
@@ -289,9 +277,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // --------------------------------------------------
-  // REMOVE LOCAL PROFILE IMAGE
-  // --------------------------------------------------
+  // ==================================================
+  // REMOVE PROFILE IMAGE
+  // ==================================================
 
   Future<void> removeProfileImage() async {
     final user = auth.currentUser;
@@ -317,14 +305,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // EDIT PROFILE
-  // --------------------------------------------------
+  // ==================================================
 
   void editProfile() {
-    final editName = TextEditingController(text: nameController.text);
-    final editPhone = TextEditingController(text: phoneController.text);
-    final editEmail = TextEditingController(text: emailController.text);
+    final editName = TextEditingController(
+      text: nameController.text,
+    );
+
+    final editPhone = TextEditingController(
+      text: phoneController.text,
+    );
+
+    final editEmail = TextEditingController(
+      text: emailController.text,
+    );
 
     showDialog(
       context: context,
@@ -337,7 +333,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           title: const Text(
             'Edit Profile',
             style: TextStyle(
-              color: profileNavy,
+              color: AppColors.navy,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -382,7 +378,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: profileTeal,
+                backgroundColor: AppColors.teal,
                 foregroundColor: Colors.white,
               ),
               onPressed: isSaving
@@ -425,29 +421,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
       keyboardType: keyboardType,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, color: profileTeal),
+        prefixIcon: Icon(
+          icon,
+          color: AppColors.teal,
+        ),
         filled: true,
-        fillColor: profileBackground,
+        fillColor: AppColors.background,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: profileBorder),
+          borderSide: const BorderSide(
+            color: AppColors.border,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: profileBorder),
+          borderSide: const BorderSide(
+            color: AppColors.border,
+          ),
         ),
       ),
     );
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // SAVE PROFILE INFORMATION
-  // --------------------------------------------------
+  // ==================================================
 
   Future<void> saveProfile(String name, String phone) async {
     final user = auth.currentUser;
 
     if (user == null) return;
+
+    if (!mounted) return;
 
     setState(() => isSaving = true);
 
@@ -481,9 +486,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // --------------------------------------------------
-  // NOTIFICATIONS
-  // --------------------------------------------------
+  // ==================================================
+  // NAVIGATION
+  // ==================================================
 
   void openNotificationSettings() {
     Navigator.push(
@@ -494,10 +499,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // --------------------------------------------------
-  // PRIVACY AND SECURITY
-  // --------------------------------------------------
-
   void openPrivacySettings() {
     Navigator.push(
       context,
@@ -506,10 +507,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
-
-  // --------------------------------------------------
-  // HELP AND SUPPORT
-  // --------------------------------------------------
 
   void openHelpSupport() {
     Navigator.push(
@@ -520,9 +517,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // ABOUT
-  // --------------------------------------------------
+  // ==================================================
 
   void showAbout() {
     showAboutDialog(
@@ -531,7 +528,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       applicationVersion: '1.0.0',
       applicationIcon: const Icon(
         Icons.health_and_safety,
-        color: profileTeal,
+        color: AppColors.teal,
         size: 40,
       ),
       children: const [
@@ -544,9 +541,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // LOGOUT
-  // --------------------------------------------------
+  // ==================================================
 
   Future<void> confirmLogout() async {
     final confirm = await showDialog<bool>(
@@ -558,22 +555,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: const Text(
           'Logout',
           style: TextStyle(
-            color: profileNavy,
+            color: AppColors.navy,
             fontWeight: FontWeight.bold,
           ),
         ),
-        content: const Text('Are you sure you want to logout?'),
+        content: const Text(
+          'Are you sure you want to logout?',
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(
+              dialogContext,
+              false,
+            ),
             child: const Text('Cancel'),
           ),
+
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: profileTeal,
+              backgroundColor: AppColors.teal,
               foregroundColor: Colors.white,
             ),
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () => Navigator.pop(
+              dialogContext,
+              true,
+            ),
             child: const Text('Logout'),
           ),
         ],
@@ -586,6 +592,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> logout() async {
+    if (!mounted) return;
+
     setState(() => isLoggingOut = true);
 
     try {
@@ -609,9 +617,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // SNACKBAR
-  // --------------------------------------------------
+  // ==================================================
 
   void showMessage(String message) {
     if (!mounted) return;
@@ -619,15 +627,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: profileNavy,
+        backgroundColor: AppColors.navy,
         behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // PROFILE AVATAR
-  // --------------------------------------------------
+  // ==================================================
 
   Widget buildProfileAvatar() {
     return Stack(
@@ -638,13 +646,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
               width: 2,
             ),
           ),
           child: CircleAvatar(
             radius: 47,
-            backgroundColor: profileAqua,
+            backgroundColor: AppColors.aqua,
             backgroundImage: photoPath.isNotEmpty
                 ? FileImage(File(photoPath))
                 : null,
@@ -652,7 +660,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ? const Icon(
               Icons.person,
               size: 53,
-              color: profileTeal,
+              color: AppColors.teal,
             )
                 : null,
           ),
@@ -664,9 +672,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             height: 34,
             width: 34,
             decoration: BoxDecoration(
-              color: profileMint,
+              color: AppColors.mint,
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
+              border: Border.all(
+                color: Colors.white,
+                width: 2,
+              ),
             ),
             child: isUploadingImage
                 ? const Padding(
@@ -687,9 +698,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // INFO TILE
-  // --------------------------------------------------
+  // ==================================================
 
   Widget infoTile({
     required IconData icon,
@@ -702,7 +713,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: profileBorder),
+        border: Border.all(
+          color: AppColors.border,
+        ),
       ),
       child: Row(
         children: [
@@ -710,12 +723,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
             height: 43,
             width: 43,
             decoration: BoxDecoration(
-              color: profileAqua,
+              color: AppColors.aqua,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(icon, color: profileTeal),
+            child: Icon(
+              icon,
+              color: AppColors.teal,
+            ),
           ),
+
           const SizedBox(width: 13),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -727,11 +745,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     fontSize: 12,
                   ),
                 ),
+
                 const SizedBox(height: 4),
+
                 Text(
                   value.isEmpty ? 'Not added' : value,
                   style: const TextStyle(
-                    color: profileNavy,
+                    color: AppColors.navy,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -744,23 +764,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // SETTINGS TILE
-  // --------------------------------------------------
+  // ==================================================
 
   Widget settingsTile({
     required IconData icon,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
-    Color iconColor = profileTeal,
+    Color iconColor = AppColors.teal,
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 11),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: profileBorder),
+        border: Border.all(
+          color: AppColors.border,
+        ),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
@@ -771,15 +793,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
           height: 44,
           width: 44,
           decoration: BoxDecoration(
-            color: profileAqua,
+            color: AppColors.aqua,
             borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(icon, color: iconColor),
+          child: Icon(
+            icon,
+            color: iconColor,
+          ),
         ),
         title: Text(
           title,
           style: const TextStyle(
-            color: profileNavy,
+            color: AppColors.navy,
             fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
@@ -794,38 +819,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
         trailing: const Icon(
           Icons.arrow_forward_ios,
           size: 15,
-          color: profileTeal,
+          color: AppColors.teal,
         ),
         onTap: onTap,
       ),
     );
   }
 
-  // --------------------------------------------------
+  // ==================================================
   // MAIN UI
-  // --------------------------------------------------
+  // ==================================================
 
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
       return const Scaffold(
-        backgroundColor: profileBackground,
+        backgroundColor: AppColors.background,
         body: Center(
-          child: CircularProgressIndicator(color: profileTeal),
+          child: CircularProgressIndicator(
+            color: AppColors.teal,
+          ),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: profileBackground,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: profileBackground,
+        backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
         title: const Text(
           'My Profile',
           style: TextStyle(
-            color: profileNavy,
+            color: AppColors.navy,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -842,9 +869,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [
-                    profileNavy,
-                    profileTeal,
-                    profileMint,
+                    AppColors.navy,
+                    AppColors.teal,
+                    AppColors.mint,
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -852,7 +879,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: profileTeal.withOpacity(0.18),
+                    color: AppColors.teal.withValues(alpha: 0.18),
                     blurRadius: 16,
                     offset: const Offset(0, 7),
                   ),
@@ -861,7 +888,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 children: [
                   buildProfileAvatar(),
+
                   const SizedBox(height: 15),
+
                   Text(
                     nameController.text.isEmpty
                         ? 'Diagnova User'
@@ -873,16 +902,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+
                   const SizedBox(height: 5),
+
                   Text(
                     emailController.text,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.85),
+                      color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 13,
                     ),
                   ),
+
                   const SizedBox(height: 17),
+
                   OutlinedButton.icon(
                     onPressed: isSaving ? null : editProfile,
                     icon: const Icon(
@@ -892,7 +925,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     label: const Text('Edit Profile'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.white70),
+                      side: const BorderSide(
+                        color: Colors.white70,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(13),
                       ),
@@ -907,7 +942,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const Text(
               'Personal Information',
               style: TextStyle(
-                color: profileNavy,
+                color: AppColors.navy,
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),
@@ -938,7 +973,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const Text(
               'Account Settings',
               style: TextStyle(
-                color: profileNavy,
+                color: AppColors.navy,
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),
@@ -995,7 +1030,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   isLoggingOut ? 'Logging out...' : 'Logout',
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: profileNavy,
+                  backgroundColor: AppColors.navy,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -1054,14 +1089,18 @@ class _NotificationSettingsScreenState
         if (settings is Map) {
           appointmentNotifications =
               settings['appointments'] ?? true;
+
           healthTips = settings['healthTips'] ?? true;
+
           appUpdates = settings['appUpdates'] ?? false;
         }
       }
     } catch (e) {
       showMessage('Could not load preferences: $e');
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (mounted) {
+        setState(() => loading = false);
+      }
     }
   }
 
@@ -1087,7 +1126,9 @@ class _NotificationSettingsScreenState
     } catch (e) {
       showMessage('Could not save settings: $e');
     } finally {
-      if (mounted) setState(() => saving = false);
+      if (mounted) {
+        setState(() => saving = false);
+      }
     }
   }
 
@@ -1097,7 +1138,7 @@ class _NotificationSettingsScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: profileNavy,
+        backgroundColor: AppColors.navy,
       ),
     );
   }
@@ -1115,21 +1156,27 @@ class _NotificationSettingsScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: profileBorder),
+        border: Border.all(
+          color: AppColors.border,
+        ),
       ),
       child: SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        secondary: Icon(icon, color: profileTeal, size: 26),
+        secondary: Icon(
+          icon,
+          color: AppColors.teal,
+          size: 26,
+        ),
         title: Text(
           title,
           style: const TextStyle(
-            color: profileNavy,
+            color: AppColors.navy,
             fontWeight: FontWeight.w600,
           ),
         ),
         subtitle: Text(subtitle),
         value: value,
-        activeColor: profileTeal,
+        activeColor: AppColors.teal,
         onChanged: onChanged,
       ),
     );
@@ -1138,22 +1185,26 @@ class _NotificationSettingsScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: profileBackground,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(
           'Notifications',
           style: TextStyle(
-            color: profileNavy,
+            color: AppColors.navy,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: profileBackground,
-        iconTheme: const IconThemeData(color: profileNavy),
+        backgroundColor: AppColors.background,
+        iconTheme: const IconThemeData(
+          color: AppColors.navy,
+        ),
         elevation: 0,
       ),
       body: loading
           ? const Center(
-        child: CircularProgressIndicator(color: profileTeal),
+        child: CircularProgressIndicator(
+          color: AppColors.teal,
+        ),
       )
           : ListView(
         padding: const EdgeInsets.all(18),
@@ -1163,14 +1214,19 @@ class _NotificationSettingsScreenState
             style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.bold,
-              color: profileNavy,
+              color: AppColors.navy,
             ),
           ),
+
           const SizedBox(height: 7),
+
           const Text(
             'Choose which types of app notifications you want to receive.',
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(
+              color: Colors.grey,
+            ),
           ),
+
           const SizedBox(height: 20),
 
           settingSwitch(
@@ -1179,7 +1235,9 @@ class _NotificationSettingsScreenState
             icon: Icons.calendar_month_outlined,
             value: appointmentNotifications,
             onChanged: (value) {
-              setState(() => appointmentNotifications = value);
+              setState(() {
+                appointmentNotifications = value;
+              });
             },
           ),
 
@@ -1189,7 +1247,9 @@ class _NotificationSettingsScreenState
             icon: Icons.health_and_safety_outlined,
             value: healthTips,
             onChanged: (value) {
-              setState(() => healthTips = value);
+              setState(() {
+                healthTips = value;
+              });
             },
           ),
 
@@ -1199,7 +1259,9 @@ class _NotificationSettingsScreenState
             icon: Icons.system_update_alt,
             value: appUpdates,
             onChanged: (value) {
-              setState(() => appUpdates = value);
+              setState(() {
+                appUpdates = value;
+              });
             },
           ),
 
@@ -1210,7 +1272,7 @@ class _NotificationSettingsScreenState
             child: ElevatedButton(
               onPressed: saving ? null : saveSettings,
               style: ElevatedButton.styleFrom(
-                backgroundColor: profileTeal,
+                backgroundColor: AppColors.teal,
                 foregroundColor: Colors.white,
               ),
               child: saving
@@ -1251,7 +1313,9 @@ class PrivacySecurityScreen extends StatelessWidget {
     if (email == null || email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('No email address found for this account.'),
+          content: Text(
+            'No email address found for this account.',
+          ),
         ),
       );
       return;
@@ -1266,15 +1330,21 @@ class PrivacySecurityScreen extends StatelessWidget {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Password reset email sent to $email'),
-          backgroundColor: profileTeal,
+          content: Text(
+            'Password reset email sent to $email',
+          ),
+          backgroundColor: AppColors.teal,
         ),
       );
     } catch (e) {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to send reset email: $e')),
+        SnackBar(
+          content: Text(
+            'Unable to send reset email: $e',
+          ),
+        ),
       );
     }
   }
@@ -1285,17 +1355,19 @@ class PrivacySecurityScreen extends StatelessWidget {
         FirebaseAuth.instance.currentUser?.email ?? 'Not available';
 
     return Scaffold(
-      backgroundColor: profileBackground,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(
           'Privacy & Security',
           style: TextStyle(
-            color: profileNavy,
+            color: AppColors.navy,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: profileBackground,
-        iconTheme: const IconThemeData(color: profileNavy),
+        backgroundColor: AppColors.background,
+        iconTheme: const IconThemeData(
+          color: AppColors.navy,
+        ),
         elevation: 0,
       ),
       body: ListView(
@@ -1305,7 +1377,11 @@ class PrivacySecurityScreen extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [profileNavy, profileTeal, profileMint],
+                colors: [
+                  AppColors.navy,
+                  AppColors.teal,
+                  AppColors.mint,
+                ],
               ),
               borderRadius: BorderRadius.circular(20),
             ),
@@ -1317,7 +1393,9 @@ class PrivacySecurityScreen extends StatelessWidget {
                   color: Colors.white,
                   size: 35,
                 ),
+
                 SizedBox(height: 12),
+
                 Text(
                   'Your Privacy Matters',
                   style: TextStyle(
@@ -1326,7 +1404,9 @@ class PrivacySecurityScreen extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
                 SizedBox(height: 6),
+
                 Text(
                   'Manage your account security and keep your account information up to date.',
                   style: TextStyle(
@@ -1343,7 +1423,7 @@ class PrivacySecurityScreen extends StatelessWidget {
           const Text(
             'Account Information',
             style: TextStyle(
-              color: profileNavy,
+              color: AppColors.navy,
               fontWeight: FontWeight.bold,
               fontSize: 17,
             ),
@@ -1356,12 +1436,19 @@ class PrivacySecurityScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: profileBorder),
+              border: Border.all(
+                color: AppColors.border,
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.email_outlined, color: profileTeal),
+                const Icon(
+                  Icons.email_outlined,
+                  color: AppColors.teal,
+                ),
+
                 const SizedBox(width: 12),
+
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1373,11 +1460,13 @@ class PrivacySecurityScreen extends StatelessWidget {
                           fontSize: 12,
                         ),
                       ),
+
                       const SizedBox(height: 4),
+
                       Text(
                         email,
                         style: const TextStyle(
-                          color: profileNavy,
+                          color: AppColors.navy,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1394,18 +1483,20 @@ class PrivacySecurityScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: profileBorder),
+              border: Border.all(
+                color: AppColors.border,
+              ),
             ),
             child: ListTile(
               leading: const Icon(
                 Icons.lock_reset_outlined,
-                color: profileTeal,
+                color: AppColors.teal,
                 size: 27,
               ),
               title: const Text(
                 'Reset Password',
                 style: TextStyle(
-                  color: profileNavy,
+                  color: AppColors.navy,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1415,7 +1506,7 @@ class PrivacySecurityScreen extends StatelessWidget {
               trailing: const Icon(
                 Icons.arrow_forward_ios,
                 size: 15,
-                color: profileTeal,
+                color: AppColors.teal,
               ),
               onTap: () => resetPassword(context),
             ),
@@ -1426,19 +1517,24 @@ class PrivacySecurityScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: profileGreen,
+              color: AppColors.green,
               borderRadius: BorderRadius.circular(15),
             ),
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, color: profileTeal),
+                Icon(
+                  Icons.info_outline,
+                  color: AppColors.teal,
+                ),
+
                 SizedBox(width: 10),
+
                 Expanded(
                   child: Text(
                     'Your account information is stored using Firebase services. Do not share your password or verification links with anyone.',
                     style: TextStyle(
-                      color: profileNavy,
+                      color: AppColors.navy,
                       height: 1.5,
                       fontSize: 12,
                     ),
@@ -1461,7 +1557,8 @@ class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
 
   @override
-  State<HelpSupportScreen> createState() => _HelpSupportScreenState();
+  State<HelpSupportScreen> createState() =>
+      _HelpSupportScreenState();
 }
 
 class _HelpSupportScreenState extends State<HelpSupportScreen> {
@@ -1515,11 +1612,15 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
       subjectController.clear();
       messageController.clear();
 
-      showMessage('Your support request has been submitted.');
+      showMessage(
+        'Your support request has been submitted.',
+      );
     } catch (e) {
       showMessage('Could not submit your request: $e');
     } finally {
-      if (mounted) setState(() => isSubmitting = false);
+      if (mounted) {
+        setState(() => isSubmitting = false);
+      }
     }
   }
 
@@ -1529,7 +1630,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: profileNavy,
+        backgroundColor: AppColors.navy,
       ),
     );
   }
@@ -1540,16 +1641,23 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
       ) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: Icon(icon, color: profileTeal),
+      prefixIcon: Icon(
+        icon,
+        color: AppColors.teal,
+      ),
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: profileBorder),
+        borderSide: const BorderSide(
+          color: AppColors.border,
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: profileBorder),
+        borderSide: const BorderSide(
+          color: AppColors.border,
+        ),
       ),
     );
   }
@@ -1557,17 +1665,19 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: profileBackground,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(
           'Help & Support',
           style: TextStyle(
-            color: profileNavy,
+            color: AppColors.navy,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: profileBackground,
-        iconTheme: const IconThemeData(color: profileNavy),
+        backgroundColor: AppColors.background,
+        iconTheme: const IconThemeData(
+          color: AppColors.navy,
+        ),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -1580,7 +1690,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               padding: const EdgeInsets.all(21),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [profileNavy, profileTeal, profileMint],
+                  colors: [
+                    AppColors.navy,
+                    AppColors.teal,
+                    AppColors.mint,
+                  ],
                 ),
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -1592,7 +1706,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     color: Colors.white,
                     size: 38,
                   ),
+
                   SizedBox(height: 12),
+
                   Text(
                     'How can we help you?',
                     style: TextStyle(
@@ -1601,7 +1717,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       fontSize: 20,
                     ),
                   ),
+
                   SizedBox(height: 6),
+
                   Text(
                     'Send us your question or describe the issue you are facing.',
                     style: TextStyle(
@@ -1618,7 +1736,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
             const Text(
               'Submit a Support Request',
               style: TextStyle(
-                color: profileNavy,
+                color: AppColors.navy,
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),
@@ -1651,8 +1769,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               width: double.infinity,
               height: 52,
               child: ElevatedButton.icon(
-                onPressed:
-                isSubmitting ? null : submitSupportRequest,
+                onPressed: isSubmitting
+                    ? null
+                    : submitSupportRequest,
                 icon: isSubmitting
                     ? const SizedBox(
                   height: 18,
@@ -1664,10 +1783,12 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 )
                     : const Icon(Icons.send_rounded),
                 label: Text(
-                  isSubmitting ? 'Submitting...' : 'Submit Request',
+                  isSubmitting
+                      ? 'Submitting...'
+                      : 'Submit Request',
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: profileTeal,
+                  backgroundColor: AppColors.teal,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
