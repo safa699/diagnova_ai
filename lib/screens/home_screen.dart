@@ -912,21 +912,24 @@ class _HealthOverviewCard extends StatelessWidget {
 
       // UPDATED BACKGROUND COLOR
       decoration: BoxDecoration(
-        color: const Color(0xFFE7F5F4),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFD2EBE8),
-          width: 1,
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFF102A43),
+            Color(0xFF087E8B),
+            Color(0xFF13B9B0),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: diagnovaNavy.withValues(alpha: 0.07),
+            color: diagnovaNavy.withValues(alpha: 0.12),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
         ],
       ),
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -953,8 +956,8 @@ class _HealthOverviewCard extends StatelessWidget {
                     Text(
                       'Health Overview',
                       style: TextStyle(
-                        color: diagnovaNavy,
-                        fontSize: 16,
+                        color: Color(0xEDE4E5FF),
+                        fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -962,8 +965,9 @@ class _HealthOverviewCard extends StatelessWidget {
                     Text(
                       'A summary of your health activity',
                       style: TextStyle(
-                        color: Color(0xFF526E85),
+                        color: Color(0xFF334E68),
                         fontSize: 11,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
