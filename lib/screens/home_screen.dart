@@ -681,20 +681,94 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ],
             ),
-            ServiceCard(
-              icon: Icons.medication_rounded,
-              title: 'Medicine Reminder',
-              subtitle: 'Manage medicines and daily reminders',
-              color: const Color(0xFF087E8B),
-              background: const Color(0xFFDDF4F5),
+            // MEDICINE REMINDER - FULL WIDTH CARD
+            const SizedBox(height: 13),
+
+            const SizedBox(height: 13),
+            InkWell(
               onTap: () {
                 openPage(
                   context,
                   const MedicineReminderScreen(),
                 );
               },
+
+
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFFCDEBE5),
+                      Color(0xFFE5F6F2),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color(0xFFB9DED7),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: diagnovaNavy.withValues(alpha: 0.06),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      height: 54,
+                      width: 54,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(17),
+                      ),
+                      child: const Icon(
+                        Icons.medication_rounded,
+                        color: Color(0xFF008D7E),
+                        size: 29,
+                      ),
+                    ),
+                    const SizedBox(width: 13),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Medicine Reminder',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: diagnovaNavy,
+                            ),
+                          ),
+                          SizedBox(height: 5),
+                          Text(
+                            'Manage medicines and daily reminders',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF526E85),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 15,
+                      color: Color(0xFF008D7E),
+                    ),
+                  ],
+                ),
+              ),
             ),
 
+            const SizedBox(height: 13),
 
             const SizedBox(height: 13),
 

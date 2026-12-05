@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +18,8 @@ class MedicineReminderScreen extends StatefulWidget {
       _MedicineReminderScreenState();
 }
 
-class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
+class _MedicineReminderScreenState
+    extends State<MedicineReminderScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -29,53 +29,91 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
   bool _notificationsReady = false;
   Future<void>? _notificationInitialization;
 
+  // Stores reminder scheduling errors to show them to the user.
+  String? _lastReminderError;
+
   CollectionReference<Map<String, dynamic>> get _medicineCollection =>
       _firestore.collection('medicines');
 
   @override
   void initState() {
     super.initState();
-    _initializeNotifications();
+
+    _initializeNotifications().catchError((error) {
+      debugPrint('Initial notification setup failed: $error');
+    });
   }
 
-  // Initialize notifications only once.
-  Future<void> _initializeNotifications() {
+  // Initialize notification plugin.
+  // If initialization fails, reset the cached Future so it can retry.
+  Future<void> _initializeNotifications() async {
     if (_notificationInitialization != null) {
       return _notificationInitialization!;
     }
 
-    _notificationInitialization = _initializeNotificationsInternal();
-    return _notificationInitialization!;
+    final initialization = _initializeNotificationsInternal();
+    _notificationInitialization = initialization;
+
+    try {
+      await initialization;
+    } catch (e) {
+      _notificationInitialization = null;
+      _notificationsReady = false;
+      rethrow;
+    }
   }
 
   Future<void> _initializeNotificationsInternal() async {
-    try {
-      tz_data.initializeTimeZones();
-      tz.setLocalLocation(tz.getLocation('Asia/Karachi'));
+    tz_data.initializeTimeZones();
 
-      const androidSettings =
-      AndroidInitializationSettings('@mipmap/ic_launcher');
+    // Pakistan timezone.
+    tz.setLocalLocation(tz.getLocation('Asia/Karachi'));
 
-      const settings = InitializationSettings(
-        android: androidSettings,
-      );
+    const androidSettings =
+    AndroidInitializationSettings('@mipmap/ic_launcher');
 
-      await _notifications.initialize(
-        settings: settings,
-      );
+    const settings = InitializationSettings(
+      android: androidSettings,
+    );
 
-      final androidPlugin = _notifications
-          .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+    await _notifications.initialize(
+      settings: settings,
+    );
 
-      await androidPlugin?.requestNotificationsPermission();
+    final androidPlugin = _notifications
+        .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
 
-      _notificationsReady = true;
-      debugPrint('Medicine notifications initialized.');
-    } catch (e) {
-      _notificationsReady = false;
-      debugPrint('Notification initialization error: $e');
+    if (androidPlugin == null) {
+      throw Exception('Android notification plugin is unavailable.');
     }
+
+    // Android 13+ notification permission.
+    final notificationPermission =
+    await androidPlugin.requestNotificationsPermission();
+
+    if (notificationPermission != true) {
+      throw Exception(
+        'Notification permission was not granted. '
+            'Please enable notifications for Diagnova AI.',
+      );
+    }
+
+    // Android 12+ exact alarm permission.
+    final exactAlarmPermission =
+    await androidPlugin.requestExactAlarmsPermission();
+
+    if (exactAlarmPermission != true) {
+      throw Exception(
+        'Exact alarm permission is required. '
+            'Please allow Alarms & reminders for Diagnova AI.',
+      );
+    }
+
+    _notificationsReady = true;
+
+    debugPrint('Notification initialization successful.');
+    debugPrint('Pakistan timezone: ${tz.local.name}');
   }
 
   // Generate a stable notification ID from Firestore document ID.
@@ -99,7 +137,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
     await _initializeNotifications();
 
     if (!_notificationsReady) {
-      throw Exception('Notification permission/setup is not ready.');
+      throw Exception('Notification setup is not ready.');
     }
 
     final now = tz.TZDateTime.now(tz.local);
@@ -113,11 +151,17 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
       time.minute,
     );
 
+    // If today's selected time has passed, schedule from tomorrow.
     if (!scheduledDate.isAfter(now)) {
       scheduledDate = scheduledDate.add(
         const Duration(days: 1),
       );
     }
+
+    // Cancel an older reminder with the same ID before scheduling.
+    await _notifications.cancel(
+      id: _notificationIdFor(id),
+    );
 
     await _notifications.zonedSchedule(
       id: _notificationIdFor(id),
@@ -132,24 +176,39 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
           importance: Importance.max,
           priority: Priority.high,
           icon: '@mipmap/ic_launcher',
+          playSound: true,
         ),
       ),
-      androidScheduleMode:
-      AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
 
-    debugPrint('Daily reminder scheduled for $medicineName');
+    // Verify that the reminder is registered.
+    final pending = await _notifications.pendingNotificationRequests();
+
+    final isScheduled = pending.any(
+          (request) => request.id == _notificationIdFor(id),
+    );
+
+    debugPrint('Medicine: $medicineName');
+    debugPrint('Scheduled date: $scheduledDate');
+    debugPrint('Reminder registered: $isScheduled');
+    debugPrint('Total pending reminders: ${pending.length}');
+
+    if (!isScheduled) {
+      throw Exception('Reminder could not be registered on this device.');
+    }
   }
 
+  // Cancel a medicine reminder.
   Future<void> _cancelReminder(String id) async {
     await _initializeNotifications();
-
-    if (!_notificationsReady) return;
 
     await _notifications.cancel(
       id: _notificationIdFor(id),
     );
+
+    debugPrint('Reminder cancelled for medicine ID: $id');
   }
 
   // Add or edit medicine form.
@@ -175,6 +234,8 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
         );
       }
     }
+
+    _lastReminderError = null;
 
     final result = await showModalBottomSheet<bool>(
       context: context,
@@ -224,8 +285,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
               data['createdAt'] = FieldValue.serverTimestamp();
             }
 
-            // Save medicine first. Notification errors must not
-            // undo a successful Firestore save.
+            // Save medicine in Firestore first.
             debugPrint('Saving medicine: $name');
 
             await _medicineCollection
@@ -238,7 +298,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
 
             debugPrint('Medicine saved successfully: $id');
 
-            // Schedule or update the local reminder separately.
+            // Schedule the local notification separately.
             try {
               if (oldId != null) {
                 await _cancelReminder(oldId);
@@ -250,9 +310,13 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
                 dosage: dosage,
                 time: selectedTime,
               );
+
+              _lastReminderError = null;
             } catch (notificationError) {
+              _lastReminderError = notificationError.toString();
+
               debugPrint(
-                'Medicine saved, but reminder could not be scheduled: '
+                'Medicine saved, but reminder scheduling failed: '
                     '$notificationError',
               );
             }
@@ -264,15 +328,22 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
     if (!mounted) return;
 
     if (result == true) {
+      final reminderError = _lastReminderError;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            medicine == null
-                ? 'Medicine added successfully!'
-                : 'Medicine updated successfully!',
+            reminderError == null
+                ? medicine == null
+                ? 'Medicine added and reminder scheduled successfully!'
+                : 'Medicine updated and reminder rescheduled!'
+                : 'Medicine saved, but reminder was not scheduled. '
+                '$reminderError',
           ),
-          backgroundColor: medicineTeal,
+          backgroundColor:
+          reminderError == null ? medicineTeal : Colors.deepOrange,
           behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 6),
         ),
       );
     }
@@ -429,8 +500,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: StreamBuilder<
-          QuerySnapshot<Map<String, dynamic>>>(
+      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: _medicineCollection
             .where('userId', isEqualTo: user.uid)
             .snapshots(),
@@ -448,8 +518,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
             );
           }
 
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
               child: CircularProgressIndicator(
                 color: medicineTeal,
@@ -457,18 +526,14 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
             );
           }
 
-          final List<
-              QueryDocumentSnapshot<Map<String, dynamic>>> medicines =
-          List<
-              QueryDocumentSnapshot<Map<String, dynamic>>>.from(
+          final medicines =
+          List<QueryDocumentSnapshot<Map<String, dynamic>>>.from(
             snapshot.data?.docs ?? [],
           );
 
           medicines.sort((a, b) {
-            final first =
-                a.data()['time']?.toString() ?? '';
-            final second =
-                b.data()['time']?.toString() ?? '';
+            final first = a.data()['time']?.toString() ?? '';
+            final second = b.data()['time']?.toString() ?? '';
 
             return first.compareTo(second);
           });
@@ -483,10 +548,8 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
             children: [
               _buildHeader(medicines.length),
               const SizedBox(height: 25),
-
               Row(
-                mainAxisAlignment:
-                MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     "Today's Schedule",
@@ -505,17 +568,12 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 14),
-
               if (medicines.isEmpty)
                 _buildEmptyState()
               else
-                ...[
-                  for (final medicine in medicines)
-                    _buildMedicineCard(medicine),
-                ],
-
+                for (final medicine in medicines)
+                  _buildMedicineCard(medicine),
               const SizedBox(height: 20),
               _buildInfoCard(),
             ],
@@ -543,8 +601,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
         children: [
           Expanded(
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Take care of yourself!',
@@ -572,9 +629,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(
-                      alpha: 0.18,
-                    ),
+                    color: Colors.white.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(30),
                   ),
                   child: const Text(
@@ -594,9 +649,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
             height: 76,
             width: 76,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(
-                alpha: 0.17,
-              ),
+              color: Colors.white.withValues(alpha: 0.17),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -618,18 +671,13 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
     final name = data['name']?.toString() ?? 'Medicine';
     final dosage = data['dosage']?.toString() ?? '';
     final time = data['time']?.toString() ?? '';
-    final food =
-        data['foodTiming']?.toString() ?? 'Anytime';
+    final food = data['foodTiming']?.toString() ?? 'Anytime';
 
     final lastActionAt = data['lastActionAt'];
 
-    final takenToday =
-        data['lastAction'] == 'Taken' &&
-            lastActionAt is Timestamp &&
-            DateTime.now()
-                .difference(lastActionAt.toDate())
-                .inHours <
-                24;
+    final takenToday = data['lastAction'] == 'Taken' &&
+        lastActionAt is Timestamp &&
+        DateTime.now().difference(lastActionAt.toDate()).inHours < 24;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
@@ -666,11 +714,9 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
                 ),
               ),
               const SizedBox(width: 13),
-
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       name,
@@ -691,7 +737,6 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
                   ],
                 ),
               ),
-
               PopupMenuButton<String>(
                 icon: const Icon(
                   Icons.more_vert,
@@ -699,9 +744,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
                 ),
                 onSelected: (value) {
                   if (value == 'edit') {
-                    _openMedicineForm(
-                      medicine: medicine,
-                    );
+                    _openMedicineForm(medicine: medicine);
                   } else if (value == 'delete') {
                     _deleteMedicine(medicine);
                   }
@@ -719,14 +762,12 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 15),
           const Divider(
             height: 1,
             color: Color(0xFFEAF0F2),
           ),
           const SizedBox(height: 13),
-
           Row(
             children: [
               const Icon(
@@ -761,26 +802,18 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 13),
-
           SizedBox(
             width: double.infinity,
             height: 43,
             child: ElevatedButton.icon(
-              onPressed: takenToday
-                  ? null
-                  : () => _markTaken(medicine),
+              onPressed: takenToday ? null : () => _markTaken(medicine),
               icon: Icon(
-                takenToday
-                    ? Icons.check_circle
-                    : Icons.check,
+                takenToday ? Icons.check_circle : Icons.check,
                 size: 18,
               ),
               label: Text(
-                takenToday
-                    ? 'Taken Today'
-                    : 'Mark as Taken',
+                takenToday ? 'Taken Today' : 'Mark as Taken',
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: takenToday
@@ -788,8 +821,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
                     : medicineTeal,
                 foregroundColor:
                 takenToday ? medicineTeal : Colors.white,
-                disabledBackgroundColor:
-                const Color(0xFFE8F7F2),
+                disabledBackgroundColor: const Color(0xFFE8F7F2),
                 disabledForegroundColor: medicineTeal,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -867,7 +899,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
           SizedBox(width: 11),
           Expanded(
             child: Text(
-              'Daily reminders are scheduled on this device when notification permission is available. Keep notifications enabled so you do not miss a dose.',
+              'Daily reminders are scheduled on this device when notification and exact alarm permissions are available. Keep notifications enabled so you do not miss a dose.',
               style: TextStyle(
                 color: medicineNavy,
                 fontSize: 12,
@@ -898,7 +930,7 @@ class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
   }
 }
 
-// Separate form widget to keep form state stable.
+// Separate form widget.
 class _MedicineFormSheet extends StatefulWidget {
   final String initialName;
   final String initialDosage;
@@ -927,10 +959,8 @@ class _MedicineFormSheet extends StatefulWidget {
       _MedicineFormSheetState();
 }
 
-class _MedicineFormSheetState
-    extends State<_MedicineFormSheet> {
-  final GlobalKey<FormState> _formKey =
-  GlobalKey<FormState>();
+class _MedicineFormSheetState extends State<_MedicineFormSheet> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
   late final TextEditingController _dosageController;
@@ -1076,8 +1106,7 @@ class _MedicineFormSheetState
           child: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Center(
@@ -1090,55 +1119,41 @@ class _MedicineFormSheetState
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 22),
-
                 Text(
-                  widget.isEditing
-                      ? 'Edit Medicine'
-                      : 'Add Medicine',
+                  widget.isEditing ? 'Edit Medicine' : 'Add Medicine',
                   style: const TextStyle(
                     fontSize: 23,
                     fontWeight: FontWeight.bold,
                     color: medicineNavy,
                   ),
                 ),
-
                 const SizedBox(height: 6),
-
                 const Text(
                   'Set your medicine details and daily reminder.',
                   style: TextStyle(
                     color: Colors.blueGrey,
                   ),
                 ),
-
                 const SizedBox(height: 22),
-
                 _fieldLabel('Medicine Name'),
-
                 TextFormField(
                   controller: _nameController,
                   enabled: !_saving,
-                  textCapitalization:
-                  TextCapitalization.words,
+                  textCapitalization: TextCapitalization.words,
                   decoration: _inputDecoration(
                     'e.g. Biotin',
                     Icons.medication_outlined,
                   ),
                   validator: (value) {
-                    if (value == null ||
-                        value.trim().isEmpty) {
+                    if (value == null || value.trim().isEmpty) {
                       return 'Enter medicine name';
                     }
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 17),
-
                 _fieldLabel('Dosage / Amount'),
-
                 TextFormField(
                   controller: _dosageController,
                   enabled: !_saving,
@@ -1147,25 +1162,20 @@ class _MedicineFormSheetState
                     Icons.local_hospital_outlined,
                   ),
                   validator: (value) {
-                    if (value == null ||
-                        value.trim().isEmpty) {
+                    if (value == null || value.trim().isEmpty) {
                       return 'Enter dosage';
                     }
                     return null;
                   },
                 ),
-
                 const SizedBox(height: 17),
-
                 _fieldLabel('Reminder Time'),
-
                 InkWell(
                   borderRadius: BorderRadius.circular(14),
                   onTap: _saving
                       ? null
                       : () async {
-                    final picked =
-                    await showTimePicker(
+                    final picked = await showTimePicker(
                       context: context,
                       initialTime: _selectedTime,
                     );
@@ -1183,9 +1193,7 @@ class _MedicineFormSheetState
                     ),
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: medicineMint.withValues(
-                          alpha: 0.7,
-                        ),
+                        color: medicineMint.withValues(alpha: 0.7),
                       ),
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -1213,11 +1221,8 @@ class _MedicineFormSheetState
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 17),
-
                 _fieldLabel('Before / After Food'),
-
                 DropdownButtonFormField<String>(
                   value: _foodTiming,
                   decoration: _inputDecoration(
@@ -1252,9 +1257,7 @@ class _MedicineFormSheetState
                     }
                   },
                 ),
-
                 const SizedBox(height: 25),
-
                 SizedBox(
                   width: double.infinity,
                   height: 54,
@@ -1264,9 +1267,7 @@ class _MedicineFormSheetState
                       backgroundColor: medicineTeal,
                       foregroundColor: Colors.white,
                       disabledBackgroundColor:
-                      medicineTeal.withValues(
-                        alpha: 0.65,
-                      ),
+                      medicineTeal.withValues(alpha: 0.65),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
