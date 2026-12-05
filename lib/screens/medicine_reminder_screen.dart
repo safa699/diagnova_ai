@@ -19,8 +19,7 @@ class MedicineReminderScreen extends StatefulWidget {
       _MedicineReminderScreenState();
 }
 
-class _MedicineReminderScreenState
-    extends State<MedicineReminderScreen> {
+class _MedicineReminderScreenState extends State<MedicineReminderScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -28,6 +27,7 @@ class _MedicineReminderScreenState
   FlutterLocalNotificationsPlugin();
 
   bool _notificationsReady = false;
+  Future<void>? _notificationInitialization;
 
   CollectionReference<Map<String, dynamic>> get _medicineCollection =>
       _firestore.collection('medicines');
@@ -38,7 +38,17 @@ class _MedicineReminderScreenState
     _initializeNotifications();
   }
 
-  Future<void> _initializeNotifications() async {
+  // Initialize notifications only once.
+  Future<void> _initializeNotifications() {
+    if (_notificationInitialization != null) {
+      return _notificationInitialization!;
+    }
+
+    _notificationInitialization = _initializeNotificationsInternal();
+    return _notificationInitialization!;
+  }
+
+  Future<void> _initializeNotificationsInternal() async {
     try {
       tz_data.initializeTimeZones();
       tz.setLocalLocation(tz.getLocation('Asia/Karachi'));
@@ -50,7 +60,9 @@ class _MedicineReminderScreenState
         android: androidSettings,
       );
 
-      await _notifications.initialize(settings: settings);
+      await _notifications.initialize(
+        settings: settings,
+      );
 
       final androidPlugin = _notifications
           .resolvePlatformSpecificImplementation<
@@ -58,23 +70,33 @@ class _MedicineReminderScreenState
 
       await androidPlugin?.requestNotificationsPermission();
 
-      if (mounted) {
-        setState(() => _notificationsReady = true);
-      }
+      _notificationsReady = true;
+      debugPrint('Medicine notifications initialized.');
     } catch (e) {
+      _notificationsReady = false;
       debugPrint('Notification initialization error: $e');
     }
   }
 
+  // Generate a stable notification ID from Firestore document ID.
+  int _notificationIdFor(String id) {
+    int hash = 0;
+
+    for (final unit in id.codeUnits) {
+      hash = (hash * 31 + unit) & 0x7fffffff;
+    }
+
+    return hash;
+  }
+
+  // Schedule a daily medicine reminder.
   Future<void> _scheduleReminder({
     required String id,
     required String medicineName,
     required String dosage,
     required TimeOfDay time,
   }) async {
-    if (!_notificationsReady) {
-      await _initializeNotifications();
-    }
+    await _initializeNotifications();
 
     if (!_notificationsReady) {
       throw Exception('Notification permission/setup is not ready.');
@@ -91,15 +113,14 @@ class _MedicineReminderScreenState
       time.minute,
     );
 
-    if (scheduledDate.isBefore(now)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
+    if (!scheduledDate.isAfter(now)) {
+      scheduledDate = scheduledDate.add(
+        const Duration(days: 1),
+      );
     }
 
-    final notificationId =
-    int.parse(id.substring(id.length - 9));
-
     await _notifications.zonedSchedule(
-      id: notificationId,
+      id: _notificationIdFor(id),
       title: 'Time to Take Your Medicine!',
       body: '$medicineName - $dosage. Please take your medicine.',
       scheduledDate: scheduledDate,
@@ -107,8 +128,7 @@ class _MedicineReminderScreenState
         android: AndroidNotificationDetails(
           'medicine_reminders',
           'Medicine Reminders',
-          channelDescription:
-          'Daily reminders for your medicines',
+          channelDescription: 'Daily reminders for your medicines',
           importance: Importance.max,
           priority: Priority.high,
           icon: '@mipmap/ic_launcher',
@@ -118,347 +138,147 @@ class _MedicineReminderScreenState
       AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
+
+    debugPrint('Daily reminder scheduled for $medicineName');
   }
 
   Future<void> _cancelReminder(String id) async {
-    final notificationId = int.parse(id.substring(id.length - 9));
-    await _notifications.cancel(id: notificationId);
+    await _initializeNotifications();
+
+    if (!_notificationsReady) return;
+
+    await _notifications.cancel(
+      id: _notificationIdFor(id),
+    );
   }
 
+  // Add or edit medicine form.
   Future<void> _openMedicineForm({
     DocumentSnapshot<Map<String, dynamic>>? medicine,
   }) async {
-    final nameController = TextEditingController(
-      text: medicine?.data()?['name'] ?? '',
-    );
+    final oldData = medicine?.data();
 
-    final dosageController = TextEditingController(
-      text: medicine?.data()?['dosage'] ?? '',
-    );
-
-    TimeOfDay selectedTime = const TimeOfDay(
+    TimeOfDay initialTime = const TimeOfDay(
       hour: 9,
       minute: 0,
     );
 
-    final existingTime = medicine?.data()?['time'] as String?;
+    final existingTime = oldData?['time']?.toString();
 
     if (existingTime != null) {
       final parts = existingTime.split(':');
-      selectedTime = TimeOfDay(
-        hour: int.parse(parts[0]),
-        minute: int.parse(parts[1]),
-      );
+
+      if (parts.length == 2) {
+        initialTime = TimeOfDay(
+          hour: int.tryParse(parts[0]) ?? 9,
+          minute: int.tryParse(parts[1]) ?? 0,
+        );
+      }
     }
 
-    String foodTiming =
-        medicine?.data()?['foodTiming'] ?? 'After Food';
-
-    final formKey = GlobalKey<FormState>();
-
-    await showModalBottomSheet(
+    final result = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
-        bool saving = false;
+        return _MedicineFormSheet(
+          initialName: oldData?['name']?.toString() ?? '',
+          initialDosage: oldData?['dosage']?.toString() ?? '',
+          initialTime: initialTime,
+          initialFoodTiming:
+          oldData?['foodTiming']?.toString() ?? 'After Food',
+          isEditing: medicine != null,
+          onSave: (
+              name,
+              dosage,
+              selectedTime,
+              foodTiming,
+              ) async {
+            final user = _auth.currentUser;
 
-        return StatefulBuilder(
-          builder: (context, setSheetState) {
-            return Container(
-              padding: EdgeInsets.only(
-                left: 22,
-                right: 22,
-                top: 24,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(28),
-                ),
-              ),
-              child: SingleChildScrollView(
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Center(
-                        child: Container(
-                          height: 5,
-                          width: 42,
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade300,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      Text(
-                        medicine == null
-                            ? 'Add Medicine'
-                            : 'Edit Medicine',
-                        style: const TextStyle(
-                          fontSize: 23,
-                          fontWeight: FontWeight.bold,
-                          color: medicineNavy,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Set your medicine details and daily reminder.',
-                        style: TextStyle(color: Colors.blueGrey),
-                      ),
-                      const SizedBox(height: 22),
+            if (user == null) {
+              throw Exception('Please login first.');
+            }
 
-                      _fieldLabel('Medicine Name'),
-                      TextFormField(
-                        controller: nameController,
-                        decoration: _inputDecoration(
-                          'e.g. Biotin',
-                          Icons.medication_outlined,
-                        ),
-                        validator: (value) =>
-                        value == null || value.trim().isEmpty
-                            ? 'Enter medicine name'
-                            : null,
-                      ),
-                      const SizedBox(height: 17),
+            final oldId = medicine?.id;
 
-                      _fieldLabel('Dosage / Amount'),
-                      TextFormField(
-                        controller: dosageController,
-                        decoration: _inputDecoration(
-                          'e.g. 1 tablet, 5 ml',
-                          Icons.local_hospital_outlined,
-                        ),
-                        validator: (value) =>
-                        value == null || value.trim().isEmpty
-                            ? 'Enter dosage'
-                            : null,
-                      ),
-                      const SizedBox(height: 17),
+            final id = oldId ??
+                DateTime.now().microsecondsSinceEpoch.toString();
 
-                      _fieldLabel('Reminder Time'),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () async {
-                          final picked = await showTimePicker(
-                            context: context,
-                            initialTime: selectedTime,
-                          );
+            final timeString =
+                '${selectedTime.hour.toString().padLeft(2, '0')}:'
+                '${selectedTime.minute.toString().padLeft(2, '0')}';
 
-                          if (picked != null) {
-                            setSheetState(() {
-                              selectedTime = picked;
-                            });
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 15,
-                            vertical: 17,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: medicineMint.withValues(alpha: 0.7),
-                            ),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.access_time_rounded,
-                                color: medicineTeal,
-                              ),
-                              const SizedBox(width: 12),
-                              Text(
-                                selectedTime.format(context),
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: medicineNavy,
-                                ),
-                              ),
-                              const Spacer(),
-                              const Icon(
-                                Icons.keyboard_arrow_down,
-                                color: medicineTeal,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 17),
+            final Map<String, dynamic> data = {
+              'userId': user.uid,
+              'name': name,
+              'dosage': dosage,
+              'time': timeString,
+              'foodTiming': foodTiming,
+              'repeat': 'Daily',
+              'updatedAt': FieldValue.serverTimestamp(),
+            };
 
-                      _fieldLabel('Before / After Food'),
-                      DropdownButtonFormField<String>(
-                        value: foodTiming,
-                        decoration: _inputDecoration(
-                          'Select food timing',
-                          Icons.restaurant_outlined,
-                        ),
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'Before Food',
-                            child: Text('Before Food'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'After Food',
-                            child: Text('After Food'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'With Food',
-                            child: Text('With Food'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Anytime',
-                            child: Text('Anytime'),
-                          ),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            setSheetState(() {
-                              foodTiming = value;
-                            });
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 25),
+            if (oldId == null) {
+              data['createdAt'] = FieldValue.serverTimestamp();
+            }
 
-                      SizedBox(
-                        width: double.infinity,
-                        height: 54,
-                        child: ElevatedButton(
-                          onPressed: saving
-                              ? null
-                              : () async {
-                            if (!formKey.currentState!.validate()) {
-                              return;
-                            }
+            // Save medicine first. Notification errors must not
+            // undo a successful Firestore save.
+            debugPrint('Saving medicine: $name');
 
-                            setSheetState(() => saving = true);
+            await _medicineCollection
+                .doc(id)
+                .set(
+              data,
+              SetOptions(merge: true),
+            )
+                .timeout(const Duration(seconds: 30));
 
-                            try {
-                              final user = _auth.currentUser;
+            debugPrint('Medicine saved successfully: $id');
 
-                              if (user == null) {
-                                throw Exception(
-                                  'Please login first.',
-                                );
-                              }
+            // Schedule or update the local reminder separately.
+            try {
+              if (oldId != null) {
+                await _cancelReminder(oldId);
+              }
 
-                              final oldId = medicine?.id;
-
-                              final id = oldId ??
-                                  DateTime.now()
-                                      .microsecondsSinceEpoch
-                                      .toString();
-
-                              final timeString =
-                                  '${selectedTime.hour.toString().padLeft(2, '0')}:'
-                                  '${selectedTime.minute.toString().padLeft(2, '0')}';
-
-                              final data = {
-                                'userId': user.uid,
-                                'name': nameController.text.trim(),
-                                'dosage': dosageController.text.trim(),
-                                'time': timeString,
-                                'foodTiming': foodTiming,
-                                'repeat': 'Daily',
-                                'updatedAt':
-                                FieldValue.serverTimestamp(),
-                              };
-
-                              if (oldId == null) {
-                                data['createdAt'] =
-                                    FieldValue.serverTimestamp();
-                              } else {
-                                await _cancelReminder(oldId);
-                              }
-
-                              await _medicineCollection
-                                  .doc(id)
-                                  .set(data, SetOptions(merge: true));
-
-                              await _scheduleReminder(
-                                id: id,
-                                medicineName:
-                                nameController.text.trim(),
-                                dosage: dosageController.text.trim(),
-                                time: selectedTime,
-                              );
-
-                              if (sheetContext.mounted) {
-                                Navigator.pop(sheetContext);
-                              }
-
-                              if (mounted) {
-                                ScaffoldMessenger.of(context)
-                                    .showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      oldId == null
-                                          ? 'Medicine added and daily reminder scheduled!'
-                                          : 'Medicine updated successfully!',
-                                    ),
-                                    backgroundColor: medicineTeal,
-                                  ),
-                                );
-                              }
-                            } catch (e) {
-                              setSheetState(() => saving = false);
-
-                              if (mounted) {
-                                ScaffoldMessenger.of(context)
-                                    .showSnackBar(
-                                  SnackBar(
-                                    content: Text('Error: $e'),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
-                              }
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: medicineTeal,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                          ),
-                          child: saving
-                              ? const CircularProgressIndicator(
-                            color: Colors.white,
-                          )
-                              : Text(
-                            medicine == null
-                                ? 'Add Medicine'
-                                : 'Save Changes',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
+              await _scheduleReminder(
+                id: id,
+                medicineName: name,
+                dosage: dosage,
+                time: selectedTime,
+              );
+            } catch (notificationError) {
+              debugPrint(
+                'Medicine saved, but reminder could not be scheduled: '
+                    '$notificationError',
+              );
+            }
           },
         );
       },
     );
 
-    nameController.dispose();
-    dosageController.dispose();
+    if (!mounted) return;
+
+    if (result == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            medicine == null
+                ? 'Medicine added successfully!'
+                : 'Medicine updated successfully!',
+          ),
+          backgroundColor: medicineTeal,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
+  // Mark medicine as taken.
   Future<void> _markTaken(
       DocumentSnapshot<Map<String, dynamic>> medicine,
       ) async {
@@ -468,66 +288,100 @@ class _MedicineReminderScreenState
         'lastActionAt': FieldValue.serverTimestamp(),
       });
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Medicine marked as taken!'),
-            backgroundColor: medicineTeal,
-          ),
-        );
-      }
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Medicine marked as taken!'),
+          backgroundColor: medicineTeal,
+        ),
+      );
     } catch (e) {
       debugPrint('Taken update error: $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not update medicine: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
+  // Delete medicine and cancel its reminder.
   Future<void> _deleteMedicine(
       DocumentSnapshot<Map<String, dynamic>> medicine,
       ) async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Medicine?'),
-        content: Text(
-          'Remove ${medicine.data()?['name'] ?? 'this medicine'} '
-              'and cancel its reminder?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+          title: const Text(
+            'Delete Medicine?',
+            style: TextStyle(
+              color: medicineNavy,
+              fontWeight: FontWeight.bold,
             ),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
           ),
-        ],
-      ),
+          content: Text(
+            'Remove ${medicine.data()?['name'] ?? 'this medicine'} '
+                'and cancel its reminder?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirm != true) return;
 
     try {
-      await _cancelReminder(medicine.id);
+      try {
+        await _cancelReminder(medicine.id);
+      } catch (e) {
+        debugPrint('Reminder cancellation error: $e');
+      }
+
       await medicine.reference.delete();
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Medicine deleted successfully.'),
-          ),
-        );
-      }
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Medicine deleted successfully.'),
+          backgroundColor: medicineTeal,
+        ),
+      );
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not delete medicine: $e')),
-        );
-      }
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not delete medicine: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -537,8 +391,12 @@ class _MedicineReminderScreenState
 
     if (user == null) {
       return const Scaffold(
+        backgroundColor: medicineBackground,
         body: Center(
-          child: Text('Please login to manage your medicines.'),
+          child: Text(
+            'Please login to manage your medicines.',
+            style: TextStyle(color: medicineNavy),
+          ),
         ),
       );
     }
@@ -557,7 +415,9 @@ class _MedicineReminderScreenState
             fontSize: 21,
           ),
         ),
-        iconTheme: const IconThemeData(color: medicineNavy),
+        iconTheme: const IconThemeData(
+          color: medicineNavy,
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openMedicineForm(),
@@ -569,38 +429,64 @@ class _MedicineReminderScreenState
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      body: StreamBuilder<
+          QuerySnapshot<Map<String, dynamic>>>(
         stream: _medicineCollection
             .where('userId', isEqualTo: user.uid)
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Unable to load medicines. Please try again.'),
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  'Unable to load medicines:\n${snapshot.error}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.red),
+                ),
+              ),
             );
           }
 
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          if (snapshot.connectionState ==
+              ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: medicineTeal),
+              child: CircularProgressIndicator(
+                color: medicineTeal,
+              ),
             );
           }
 
-          final medicines = snapshot.data?.docs ?? [];
+          final List<
+              QueryDocumentSnapshot<Map<String, dynamic>>> medicines =
+          List<
+              QueryDocumentSnapshot<Map<String, dynamic>>>.from(
+            snapshot.data?.docs ?? [],
+          );
 
           medicines.sort((a, b) {
-            final first = a.data()['time'] ?? '';
-            final second = b.data()['time'] ?? '';
+            final first =
+                a.data()['time']?.toString() ?? '';
+            final second =
+                b.data()['time']?.toString() ?? '';
+
             return first.compareTo(second);
           });
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+            padding: const EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              100,
+            ),
             children: [
               _buildHeader(medicines.length),
               const SizedBox(height: 25),
+
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment:
+                MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     "Today's Schedule",
@@ -619,12 +505,16 @@ class _MedicineReminderScreenState
                   ),
                 ],
               ),
+
               const SizedBox(height: 14),
 
               if (medicines.isEmpty)
                 _buildEmptyState()
               else
-                ...medicines.map(_buildMedicineCard),
+                ...[
+                  for (final medicine in medicines)
+                    _buildMedicineCard(medicine),
+                ],
 
               const SizedBox(height: 20),
               _buildInfoCard(),
@@ -640,7 +530,10 @@ class _MedicineReminderScreenState
       padding: const EdgeInsets.all(21),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [medicineTeal, Color(0xFF159D9A)],
+          colors: [
+            medicineTeal,
+            Color(0xFF159D9A),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -650,7 +543,8 @@ class _MedicineReminderScreenState
         children: [
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Take care of yourself!',
@@ -678,7 +572,9 @@ class _MedicineReminderScreenState
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
+                    color: Colors.white.withValues(
+                      alpha: 0.18,
+                    ),
                     borderRadius: BorderRadius.circular(30),
                   ),
                   child: const Text(
@@ -698,7 +594,9 @@ class _MedicineReminderScreenState
             height: 76,
             width: 76,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.17),
+              color: Colors.white.withValues(
+                alpha: 0.17,
+              ),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -715,17 +613,23 @@ class _MedicineReminderScreenState
   Widget _buildMedicineCard(
       DocumentSnapshot<Map<String, dynamic>> medicine,
       ) {
-    final data = medicine.data()!;
-    final name = data['name'] ?? 'Medicine';
-    final dosage = data['dosage'] ?? '';
-    final time = data['time'] ?? '';
-    final food = data['foodTiming'] ?? 'Anytime';
-    final takenToday = data['lastAction'] == 'Taken' &&
-        data['lastActionAt'] is Timestamp &&
-        DateTime.now().difference(
-          (data['lastActionAt'] as Timestamp).toDate(),
-        ).inHours <
-            24;
+    final data = medicine.data() ?? {};
+
+    final name = data['name']?.toString() ?? 'Medicine';
+    final dosage = data['dosage']?.toString() ?? '';
+    final time = data['time']?.toString() ?? '';
+    final food =
+        data['foodTiming']?.toString() ?? 'Anytime';
+
+    final lastActionAt = data['lastActionAt'];
+
+    final takenToday =
+        data['lastAction'] == 'Taken' &&
+            lastActionAt is Timestamp &&
+            DateTime.now()
+                .difference(lastActionAt.toDate())
+                .inHours <
+                24;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
@@ -733,7 +637,9 @@ class _MedicineReminderScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFE6EFF1)),
+        border: Border.all(
+          color: const Color(0xFFE6EFF1),
+        ),
         boxShadow: [
           BoxShadow(
             color: medicineNavy.withValues(alpha: 0.035),
@@ -760,9 +666,11 @@ class _MedicineReminderScreenState
                 ),
               ),
               const SizedBox(width: 13),
+
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
                   children: [
                     Text(
                       name,
@@ -783,6 +691,7 @@ class _MedicineReminderScreenState
                   ],
                 ),
               ),
+
               PopupMenuButton<String>(
                 icon: const Icon(
                   Icons.more_vert,
@@ -790,7 +699,9 @@ class _MedicineReminderScreenState
                 ),
                 onSelected: (value) {
                   if (value == 'edit') {
-                    _openMedicineForm(medicine: medicine);
+                    _openMedicineForm(
+                      medicine: medicine,
+                    );
                   } else if (value == 'delete') {
                     _deleteMedicine(medicine);
                   }
@@ -808,9 +719,14 @@ class _MedicineReminderScreenState
               ),
             ],
           ),
+
           const SizedBox(height: 15),
-          const Divider(height: 1, color: Color(0xFFEAF0F2)),
+          const Divider(
+            height: 1,
+            color: Color(0xFFEAF0F2),
+          ),
           const SizedBox(height: 13),
+
           Row(
             children: [
               const Icon(
@@ -833,16 +749,21 @@ class _MedicineReminderScreenState
                 size: 17,
               ),
               const SizedBox(width: 5),
-              Text(
-                food,
-                style: const TextStyle(
-                  color: Colors.blueGrey,
-                  fontSize: 12,
+              Flexible(
+                child: Text(
+                  food,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.blueGrey,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ],
           ),
+
           const SizedBox(height: 13),
+
           SizedBox(
             width: double.infinity,
             height: 43,
@@ -857,7 +778,9 @@ class _MedicineReminderScreenState
                 size: 18,
               ),
               label: Text(
-                takenToday ? 'Taken Today' : 'Mark as Taken',
+                takenToday
+                    ? 'Taken Today'
+                    : 'Mark as Taken',
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: takenToday
@@ -865,7 +788,8 @@ class _MedicineReminderScreenState
                     : medicineTeal,
                 foregroundColor:
                 takenToday ? medicineTeal : Colors.white,
-                disabledBackgroundColor: const Color(0xFFE8F7F2),
+                disabledBackgroundColor:
+                const Color(0xFFE8F7F2),
                 disabledForegroundColor: medicineTeal,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -943,8 +867,7 @@ class _MedicineReminderScreenState
           SizedBox(width: 11),
           Expanded(
             child: Text(
-              'Your reminders are scheduled on this device. '
-                  'Keep notifications enabled so you do not miss a dose.',
+              'Daily reminders are scheduled on this device when notification permission is available. Keep notifications enabled so you do not miss a dose.',
               style: TextStyle(
                 color: medicineNavy,
                 fontSize: 12,
@@ -953,6 +876,128 @@ class _MedicineReminderScreenState
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  String _formatTime(String value) {
+    try {
+      final parts = value.split(':');
+
+      if (parts.length != 2) return value;
+
+      final time = TimeOfDay(
+        hour: int.parse(parts[0]),
+        minute: int.parse(parts[1]),
+      );
+
+      return time.format(context);
+    } catch (_) {
+      return value;
+    }
+  }
+}
+
+// Separate form widget to keep form state stable.
+class _MedicineFormSheet extends StatefulWidget {
+  final String initialName;
+  final String initialDosage;
+  final TimeOfDay initialTime;
+  final String initialFoodTiming;
+  final bool isEditing;
+
+  final Future<void> Function(
+      String name,
+      String dosage,
+      TimeOfDay time,
+      String foodTiming,
+      ) onSave;
+
+  const _MedicineFormSheet({
+    required this.initialName,
+    required this.initialDosage,
+    required this.initialTime,
+    required this.initialFoodTiming,
+    required this.isEditing,
+    required this.onSave,
+  });
+
+  @override
+  State<_MedicineFormSheet> createState() =>
+      _MedicineFormSheetState();
+}
+
+class _MedicineFormSheetState
+    extends State<_MedicineFormSheet> {
+  final GlobalKey<FormState> _formKey =
+  GlobalKey<FormState>();
+
+  late final TextEditingController _nameController;
+  late final TextEditingController _dosageController;
+
+  late TimeOfDay _selectedTime;
+  late String _foodTiming;
+
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _nameController = TextEditingController(
+      text: widget.initialName,
+    );
+
+    _dosageController = TextEditingController(
+      text: widget.initialDosage,
+    );
+
+    _selectedTime = widget.initialTime;
+    _foodTiming = widget.initialFoodTiming;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _dosageController.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _inputDecoration(
+      String hint,
+      IconData icon,
+      ) {
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: Icon(
+        icon,
+        color: medicineTeal,
+        size: 21,
+      ),
+      filled: true,
+      fillColor: const Color(0xFFFAFCFD),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 15,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(
+          color: Color(0xFFDCE9EB),
+        ),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(
+          color: Color(0xFFDCE9EB),
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(
+          color: medicineTeal,
+          width: 1.5,
+        ),
       ),
     );
   }
@@ -971,49 +1016,287 @@ class _MedicineReminderScreenState
     );
   }
 
-  InputDecoration _inputDecoration(
-      String hint,
-      IconData icon,
-      ) {
-    return InputDecoration(
-      hintText: hint,
-      prefixIcon: Icon(icon, color: medicineTeal, size: 21),
-      filled: true,
-      fillColor: const Color(0xFFFAFCFD),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 15,
+  Future<void> _submit() async {
+    if (_saving) return;
+
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() => _saving = true);
+
+    try {
+      await widget.onSave(
+        _nameController.text.trim(),
+        _dosageController.text.trim(),
+        _selectedTime,
+        _foodTiming,
+      );
+
+      if (!mounted) return;
+
+      Navigator.of(context).pop(true);
+    } catch (e, stackTrace) {
+      debugPrint('Medicine save error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) return;
+
+      setState(() => _saving = false);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not save medicine: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFDCE9EB)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFDCE9EB)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: medicineTeal,
-          width: 1.5,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          22,
+          24,
+          22,
+          24,
+        ),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(28),
+          ),
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    height: 5,
+                    width: 42,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                Text(
+                  widget.isEditing
+                      ? 'Edit Medicine'
+                      : 'Add Medicine',
+                  style: const TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                    color: medicineNavy,
+                  ),
+                ),
+
+                const SizedBox(height: 6),
+
+                const Text(
+                  'Set your medicine details and daily reminder.',
+                  style: TextStyle(
+                    color: Colors.blueGrey,
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                _fieldLabel('Medicine Name'),
+
+                TextFormField(
+                  controller: _nameController,
+                  enabled: !_saving,
+                  textCapitalization:
+                  TextCapitalization.words,
+                  decoration: _inputDecoration(
+                    'e.g. Biotin',
+                    Icons.medication_outlined,
+                  ),
+                  validator: (value) {
+                    if (value == null ||
+                        value.trim().isEmpty) {
+                      return 'Enter medicine name';
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 17),
+
+                _fieldLabel('Dosage / Amount'),
+
+                TextFormField(
+                  controller: _dosageController,
+                  enabled: !_saving,
+                  decoration: _inputDecoration(
+                    'e.g. 1 tablet, 5 ml',
+                    Icons.local_hospital_outlined,
+                  ),
+                  validator: (value) {
+                    if (value == null ||
+                        value.trim().isEmpty) {
+                      return 'Enter dosage';
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 17),
+
+                _fieldLabel('Reminder Time'),
+
+                InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: _saving
+                      ? null
+                      : () async {
+                    final picked =
+                    await showTimePicker(
+                      context: context,
+                      initialTime: _selectedTime,
+                    );
+
+                    if (picked != null && mounted) {
+                      setState(() {
+                        _selectedTime = picked;
+                      });
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 17,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: medicineMint.withValues(
+                          alpha: 0.7,
+                        ),
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.access_time_rounded,
+                          color: medicineTeal,
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          _selectedTime.format(context),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: medicineNavy,
+                          ),
+                        ),
+                        const Spacer(),
+                        const Icon(
+                          Icons.keyboard_arrow_down,
+                          color: medicineTeal,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 17),
+
+                _fieldLabel('Before / After Food'),
+
+                DropdownButtonFormField<String>(
+                  value: _foodTiming,
+                  decoration: _inputDecoration(
+                    'Select food timing',
+                    Icons.restaurant_outlined,
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'Before Food',
+                      child: Text('Before Food'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'After Food',
+                      child: Text('After Food'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'With Food',
+                      child: Text('With Food'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Anytime',
+                      child: Text('Anytime'),
+                    ),
+                  ],
+                  onChanged: _saving
+                      ? null
+                      : (value) {
+                    if (value != null) {
+                      setState(() {
+                        _foodTiming = value;
+                      });
+                    }
+                  },
+                ),
+
+                const SizedBox(height: 25),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: ElevatedButton(
+                    onPressed: _saving ? null : _submit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: medicineTeal,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor:
+                      medicineTeal.withValues(
+                        alpha: 0.65,
+                      ),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                    ),
+                    child: _saving
+                        ? const SizedBox(
+                      height: 23,
+                      width: 23,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2.5,
+                      ),
+                    )
+                        : Text(
+                      widget.isEditing
+                          ? 'Save Changes'
+                          : 'Add Medicine',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
-  }
-
-  String _formatTime(String value) {
-    try {
-      final parts = value.split(':');
-      final time = TimeOfDay(
-        hour: int.parse(parts[0]),
-        minute: int.parse(parts[1]),
-      );
-
-      final now = DateTime.now();
-      return time.format(context);
-    } catch (_) {
-      return value;
-    }
   }
 }

@@ -10,6 +10,8 @@ import 'package:diagnova_ai/screens/medical_records_screen.dart';
 import 'package:diagnova_ai/screens/profile_screen.dart';
 import 'package:diagnova_ai/screens/notifications_screen.dart';
 import 'package:diagnova_ai/screens/ai_assistant_screen.dart';
+import 'package:diagnova_ai/screens/medicine_reminder_screen.dart';
+
 
 const Color diagnovaTeal = Color(0xFF087E8B);
 const Color diagnovaNavy = Color(0xFF102A43);
@@ -254,6 +256,19 @@ class DashboardScreen extends StatelessWidget {
                       openPage(
                         dashboardContext,
                         const DoctorFinderScreen(),
+                      );
+                    },
+                  ),
+                  _AllServiceTile(
+                    icon: Icons.medication_rounded,
+                    title: 'Medicine Reminder',
+                    subtitle: 'Manage medicines and daily reminders',
+                    color: const Color(0xFF087E8B),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      openPage(
+                        dashboardContext,
+                        const MedicineReminderScreen(),
                       );
                     },
                   ),
@@ -666,6 +681,20 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ],
             ),
+            ServiceCard(
+              icon: Icons.medication_rounded,
+              title: 'Medicine Reminder',
+              subtitle: 'Manage medicines and daily reminders',
+              color: const Color(0xFF087E8B),
+              background: const Color(0xFFDDF4F5),
+              onTap: () {
+                openPage(
+                  context,
+                  const MedicineReminderScreen(),
+                );
+              },
+            ),
+
 
             const SizedBox(height: 13),
 
