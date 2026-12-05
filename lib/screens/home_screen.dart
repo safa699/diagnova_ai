@@ -1133,9 +1133,9 @@ class _DailyHealthTipCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            Color(0xFFDCEFF4),
-            Color(0xFFE8F1FA),
-            Color(0xFFDDF4F5),
+              Color(0xFFCDEBE5),
+              Color(0xFFDCEFF4),
+              Color(0xFFE5F6F2),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
