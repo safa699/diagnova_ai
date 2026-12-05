@@ -3,19 +3,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'package:diagnova_ai/constants/app_colors.dart';
 import 'package:diagnova_ai/screens/medical/assessment_result_screen.dart';
-
-// =====================================================
-// DIAGNOVA AI THEME COLORS - ORIGINAL DESIGN
-// =====================================================
-
-const Color symptomNavy = Color(0xFF102A43);
-const Color symptomTeal = Color(0xFF087E8B);
-const Color symptomMint = Color(0xFF65BFA9);
-const Color symptomAqua = Color(0xFFDDF4F5);
-const Color symptomGreen = Color(0xFFE8F7F2);
-const Color symptomBackground = Color(0xFFF4FAF9);
-const Color symptomBorder = Color(0xFFDDEFEA);
 
 // =====================================================
 // SYMPTOM SCREEN
@@ -37,7 +27,6 @@ class _SymptomScreenState extends State<SymptomScreen> {
 
   final Set<String> selectedSymptoms = {};
 
-  // Symptoms JSON se load hongi.
   List<String> symptoms = [];
 
   bool isLoadingSymptoms = true;
@@ -107,8 +96,6 @@ class _SymptomScreenState extends State<SymptomScreen> {
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
 
-    // Hide duplicate suffix only for display.
-    // Example: fluid_overload.1 -> Fluid Overload
     cleaned = cleaned.replaceAll(RegExp(r'\.1$'), '');
 
     return cleaned
@@ -270,7 +257,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: symptomNavy,
+        backgroundColor: AppColors.navy,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -279,28 +266,28 @@ class _SymptomScreenState extends State<SymptomScreen> {
   }
 
   // =====================================================
-  // ORIGINAL SCREEN UI
+  // MAIN SCREEN UI
   // =====================================================
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: symptomBackground,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: symptomBackground,
+        backgroundColor: AppColors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(
             Icons.arrow_back_rounded,
-            color: symptomNavy,
+            color: AppColors.navy,
           ),
         ),
         title: const Text(
           'Symptom Checker',
           style: TextStyle(
-            color: symptomNavy,
+            color: AppColors.navy,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
@@ -321,9 +308,9 @@ class _SymptomScreenState extends State<SymptomScreen> {
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
-                      symptomNavy,
-                      symptomTeal,
-                      symptomMint,
+                      AppColors.navy,
+                      AppColors.teal,
+                      AppColors.mint,
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -331,7 +318,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
                   borderRadius: BorderRadius.circular(22),
                   boxShadow: [
                     BoxShadow(
-                      color: symptomTeal.withOpacity(0.18),
+                      color: AppColors.teal.withValues(alpha: 0.18),
                       blurRadius: 16,
                       offset: const Offset(0, 7),
                     ),
@@ -369,7 +356,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
                       height: 65,
                       width: 65,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.16),
+                        color: Colors.white.withValues(alpha: 0.16),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -396,7 +383,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
               const Text(
                 'Your Age',
                 style: TextStyle(
-                  color: symptomNavy,
+                  color: AppColors.navy,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
@@ -418,7 +405,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
               const Text(
                 'Gender',
                 style: TextStyle(
-                  color: symptomNavy,
+                  color: AppColors.navy,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
@@ -450,15 +437,12 @@ class _SymptomScreenState extends State<SymptomScreen> {
               const Text(
                 'Choose all symptoms you are experiencing.',
                 style: TextStyle(
-                  color: Colors.blueGrey,
+                  color: AppColors.textSecondary,
                   fontSize: 12,
                 ),
               ),
 
               const SizedBox(height: 15),
-
-              // Dynamic symptom grid.
-              // Original card design preserved.
 
               buildSymptomGrid(),
 
@@ -476,7 +460,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
               const Text(
                 'How long have you had these symptoms?',
                 style: TextStyle(
-                  color: Colors.blueGrey,
+                  color: AppColors.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -531,7 +515,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
               const Text(
                 'How severe are your symptoms?',
                 style: TextStyle(
-                  color: Colors.blueGrey,
+                  color: AppColors.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -557,10 +541,10 @@ class _SymptomScreenState extends State<SymptomScreen> {
                 child: ElevatedButton(
                   onPressed: continueToReview,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: symptomTeal,
+                    backgroundColor: AppColors.teal,
                     foregroundColor: Colors.white,
                     elevation: 3,
-                    shadowColor: symptomTeal.withOpacity(0.25),
+                    shadowColor: AppColors.teal.withValues(alpha: 0.25),
                     padding: const EdgeInsets.symmetric(vertical: 17),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
@@ -589,7 +573,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
                 'For educational purposes only. This app does not replace professional medical advice.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.blueGrey,
+                  color: AppColors.textSecondary,
                   fontSize: 11,
                   height: 1.5,
                 ),
@@ -603,7 +587,6 @@ class _SymptomScreenState extends State<SymptomScreen> {
 
   // =====================================================
   // DYNAMIC SYMPTOM GRID
-  // ORIGINAL CARD STYLE
   // =====================================================
 
   Widget buildSymptomGrid() {
@@ -612,7 +595,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
         padding: EdgeInsets.all(30),
         child: Center(
           child: CircularProgressIndicator(
-            color: symptomTeal,
+            color: AppColors.teal,
           ),
         ),
       );
@@ -625,13 +608,13 @@ class _SymptomScreenState extends State<SymptomScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: symptomBorder),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(
           children: [
             const Icon(
               Icons.error_outline_rounded,
-              color: symptomTeal,
+              color: AppColors.teal,
               size: 35,
             ),
             const SizedBox(height: 10),
@@ -639,7 +622,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
               symptomLoadError!,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: symptomNavy,
+                color: AppColors.navy,
               ),
             ),
             const SizedBox(height: 12),
@@ -653,12 +636,21 @@ class _SymptomScreenState extends State<SymptomScreen> {
                 loadSymptoms();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: symptomTeal,
+                backgroundColor: AppColors.teal,
                 foregroundColor: Colors.white,
               ),
               child: const Text('Try Again'),
             ),
           ],
+        ),
+      );
+    }
+
+    if (symptoms.isEmpty) {
+      return const Center(
+        child: Text(
+          'No symptoms are available.',
+          style: TextStyle(color: AppColors.textSecondary),
         ),
       );
     }
@@ -675,7 +667,6 @@ class _SymptomScreenState extends State<SymptomScreen> {
         childAspectRatio: 1.25,
       ),
       itemBuilder: (context, index) {
-        // Exact feature key from JSON.
         final String feature = symptoms[index];
 
         final bool isSelected =
@@ -691,19 +682,17 @@ class _SymptomScreenState extends State<SymptomScreen> {
               vertical: 8,
             ),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? symptomAqua
-                  : Colors.white,
+              color: isSelected ? AppColors.aqua : Colors.white,
               borderRadius: BorderRadius.circular(17),
               border: Border.all(
                 color: isSelected
-                    ? symptomTeal
-                    : symptomBorder,
+                    ? AppColors.teal
+                    : AppColors.border,
                 width: isSelected ? 1.6 : 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: symptomNavy.withOpacity(0.035),
+                  color: AppColors.navy.withValues(alpha: 0.035),
                   blurRadius: 9,
                   offset: const Offset(0, 3),
                 ),
@@ -718,13 +707,13 @@ class _SymptomScreenState extends State<SymptomScreen> {
                   width: 36,
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? symptomTeal.withOpacity(0.13)
-                        : symptomGreen,
+                        ? AppColors.teal.withValues(alpha: 0.13)
+                        : AppColors.green,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     symptomIcon(feature),
-                    color: symptomTeal,
+                    color: AppColors.teal,
                     size: 21,
                   ),
                 ),
@@ -735,7 +724,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: symptomNavy,
+                    color: AppColors.navy,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -745,7 +734,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
                   child: isSelected
                       ? const Icon(
                     Icons.check_circle_rounded,
-                    color: symptomTeal,
+                    color: AppColors.teal,
                     size: 15,
                   )
                       : null,
@@ -769,12 +758,12 @@ class _SymptomScreenState extends State<SymptomScreen> {
           height: 37,
           width: 37,
           decoration: BoxDecoration(
-            color: symptomAqua,
+            color: AppColors.aqua,
             borderRadius: BorderRadius.circular(11),
           ),
           child: Icon(
             icon,
-            color: symptomTeal,
+            color: AppColors.teal,
             size: 21,
           ),
         ),
@@ -782,7 +771,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
         Text(
           title,
           style: const TextStyle(
-            color: symptomNavy,
+            color: AppColors.navy,
             fontSize: 17,
             fontWeight: FontWeight.bold,
           ),
@@ -797,7 +786,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
   }) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(icon, color: symptomTeal),
+      prefixIcon: Icon(icon, color: AppColors.teal),
       filled: true,
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(
@@ -806,12 +795,12 @@ class _SymptomScreenState extends State<SymptomScreen> {
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: symptomBorder),
+        borderSide: const BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
         borderSide: const BorderSide(
-          color: symptomTeal,
+          color: AppColors.teal,
           width: 1.5,
         ),
       ),
@@ -832,10 +821,10 @@ class _SymptomScreenState extends State<SymptomScreen> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: isSelected ? symptomAqua : Colors.white,
+          color: isSelected ? AppColors.aqua : Colors.white,
           borderRadius: BorderRadius.circular(13),
           border: Border.all(
-            color: isSelected ? symptomTeal : symptomBorder,
+            color: isSelected ? AppColors.teal : AppColors.border,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -843,7 +832,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
           gender,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: isSelected ? symptomTeal : symptomNavy,
+            color: isSelected ? AppColors.teal : AppColors.navy,
             fontWeight: FontWeight.w600,
             fontSize: 12,
           ),
@@ -867,10 +856,10 @@ class _SymptomScreenState extends State<SymptomScreen> {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color: isSelected ? symptomAqua : Colors.white,
+            color: isSelected ? AppColors.aqua : Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? symptomTeal : symptomBorder,
+              color: isSelected ? AppColors.teal : AppColors.border,
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -878,7 +867,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
             severity,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? symptomTeal : symptomNavy,
+              color: isSelected ? AppColors.teal : AppColors.navy,
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
@@ -891,7 +880,6 @@ class _SymptomScreenState extends State<SymptomScreen> {
 
 // =====================================================
 // SYMPTOM REVIEW SCREEN
-// ORIGINAL REVIEW DESIGN
 // =====================================================
 
 class SymptomReviewScreen extends StatelessWidget {
@@ -947,25 +935,29 @@ class SymptomReviewScreen extends StatelessWidget {
     );
   }
 
+  // =====================================================
+  // BUILD
+  // =====================================================
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: symptomBackground,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: symptomBackground,
+        backgroundColor: AppColors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(
             Icons.arrow_back_rounded,
-            color: symptomNavy,
+            color: AppColors.navy,
           ),
         ),
         title: const Text(
           'Review Information',
           style: TextStyle(
-            color: symptomNavy,
+            color: AppColors.navy,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
@@ -986,9 +978,9 @@ class SymptomReviewScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
-                      symptomNavy,
-                      symptomTeal,
-                      symptomMint,
+                      AppColors.navy,
+                      AppColors.teal,
+                      AppColors.mint,
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -1058,23 +1050,25 @@ class SymptomReviewScreen extends StatelessWidget {
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: symptomAqua,
+                          color: AppColors.aqua,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: symptomBorder),
+                          border: Border.all(
+                            color: AppColors.border,
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
                               Icons.check_circle_rounded,
-                              color: symptomTeal,
+                              color: AppColors.teal,
                               size: 14,
                             ),
                             const SizedBox(width: 6),
                             Text(
                               symptomDisplayName(feature),
                               style: const TextStyle(
-                                color: symptomNavy,
+                                color: AppColors.navy,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1105,23 +1099,23 @@ class SymptomReviewScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: symptomGreen,
+                  color: AppColors.green,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: symptomBorder),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
-                      color: symptomTeal,
+                      color: AppColors.teal,
                     ),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'The assessment result is for educational purposes and is not a medical diagnosis. Consult a healthcare professional for medical advice.',
                         style: TextStyle(
-                          color: symptomNavy,
+                          color: AppColors.navy,
                           fontSize: 12,
                           height: 1.5,
                         ),
@@ -1140,10 +1134,10 @@ class SymptomReviewScreen extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () => startAssessment(context),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: symptomTeal,
+                    backgroundColor: AppColors.teal,
                     foregroundColor: Colors.white,
                     elevation: 3,
-                    shadowColor: symptomTeal.withOpacity(0.25),
+                    shadowColor: AppColors.teal.withValues(alpha: 0.25),
                     padding: const EdgeInsets.symmetric(vertical: 17),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
@@ -1175,10 +1169,10 @@ class SymptomReviewScreen extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: symptomTeal,
+                    foregroundColor: AppColors.teal,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     side: const BorderSide(
-                      color: symptomTeal,
+                      color: AppColors.teal,
                       width: 1.3,
                     ),
                     shape: RoundedRectangleBorder(
@@ -1215,10 +1209,10 @@ class SymptomReviewScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: symptomBorder),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: symptomNavy.withOpacity(0.035),
+            color: AppColors.navy.withValues(alpha: 0.035),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -1233,12 +1227,12 @@ class SymptomReviewScreen extends StatelessWidget {
                 height: 36,
                 width: 36,
                 decoration: BoxDecoration(
-                  color: symptomAqua,
+                  color: AppColors.aqua,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   icon,
-                  color: symptomTeal,
+                  color: AppColors.teal,
                   size: 21,
                 ),
               ),
@@ -1246,7 +1240,7 @@ class SymptomReviewScreen extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  color: symptomNavy,
+                  color: AppColors.navy,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1273,7 +1267,7 @@ class SymptomReviewScreen extends StatelessWidget {
             child: Text(
               label,
               style: const TextStyle(
-                color: Colors.blueGrey,
+                color: AppColors.textSecondary,
                 fontSize: 13,
               ),
             ),
@@ -1283,7 +1277,7 @@ class SymptomReviewScreen extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: const TextStyle(
-                color: symptomNavy,
+                color: AppColors.navy,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
