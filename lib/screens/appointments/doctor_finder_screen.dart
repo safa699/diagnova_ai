@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'package:diagnova_ai/screens/appointment_booking_screen.dart';
+import 'package:diagnova_ai/screens/appointments/appointment_booking_screen.dart';
 
 // Diagnova AI - Matching Appointment Theme
 const Color doctorNavy = Color(0xFF102A43);

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'package:diagnova_ai/screens/login_screen.dart';
-import 'package:diagnova_ai/screens/home_screen.dart';
+import 'package:diagnova_ai/screens/auth/login_screen.dart';
+import 'package:diagnova_ai/screens/home/home_screen.dart';
 
 const Color signupTeal = Color(0xFF087E8B);
 const Color signupNavy = Color(0xFF102A43);

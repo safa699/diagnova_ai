@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import 'package:diagnova_ai/screens/home_screen.dart';
-import 'package:diagnova_ai/screens/signup_screen.dart';
+import 'package:diagnova_ai/screens/home/home_screen.dart';
+import 'package:diagnova_ai/screens/auth/signup_screen.dart';
 
 const Color authTeal = Color(0xFF087E8B);
 const Color authNavy = Color(0xFF102A43);

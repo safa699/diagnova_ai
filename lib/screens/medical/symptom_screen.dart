@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:diagnova_ai/screens/assessment_result_screen.dart';
+import 'package:diagnova_ai/screens/medical/assessment_result_screen.dart';
 
 // =====================================================
 // DIAGNOVA AI THEME COLORS - ORIGINAL DESIGN

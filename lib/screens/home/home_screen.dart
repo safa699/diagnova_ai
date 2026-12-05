@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'package:diagnova_ai/screens/symptom_screen.dart';
-import 'package:diagnova_ai/screens/doctor_finder_screen.dart';
-import 'package:diagnova_ai/screens/my_appointments_screen.dart';
-import 'package:diagnova_ai/screens/medical_records_screen.dart';
-import 'package:diagnova_ai/screens/profile_screen.dart';
-import 'package:diagnova_ai/screens/notifications_screen.dart';
-import 'package:diagnova_ai/screens/ai_assistant_screen.dart';
-import 'package:diagnova_ai/screens/medicine_reminder_screen.dart';
+import 'package:diagnova_ai/screens/medical/symptom_screen.dart';
+import 'package:diagnova_ai/screens/appointments/doctor_finder_screen.dart';
+import 'package:diagnova_ai/screens/appointments/my_appointments_screen.dart';
+import 'package:diagnova_ai/screens/medical/medical_records_screen.dart';
+import 'package:diagnova_ai/screens/profile/profile_screen.dart';
+import 'package:diagnova_ai/screens/notifications/notifications_screen.dart';
+import 'package:diagnova_ai/screens/ai/ai_assistant_screen.dart';
+import 'package:diagnova_ai/screens/medicine/medicine_reminder_screen.dart';
 
 
 const Color diagnovaTeal = Color(0xFF087E8B);
