@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'package:diagnova_ai/screens/login_screen.dart';
 
@@ -46,12 +46,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool isUploadingImage = false;
   bool isLoggingOut = false;
 
-  String photoUrl = '';
-
-  DocumentReference<Map<String, dynamic>> get userDocument {
-    final user = auth.currentUser!;
-    return firestore.collection('users').doc(user.uid);
-  }
+  // Local image path
+  String photoPath = '';
 
   @override
   void initState() {
@@ -65,6 +61,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
     emailController.dispose();
     phoneController.dispose();
     super.dispose();
+  }
+
+  // --------------------------------------------------
+  // LOCAL IMAGE FILE
+  // --------------------------------------------------
+
+  Future<File?> getLocalProfileImage() async {
+    final user = auth.currentUser;
+
+    if (user == null) return null;
+
+    final appDirectory = await getApplicationDocumentsDirectory();
+
+    final imageFile = File(
+      '${appDirectory.path}/profile_images/${user.uid}_profile.jpg',
+    );
+
+    if (await imageFile.exists()) {
+      return imageFile;
+    }
+
+    return null;
   }
 
   // --------------------------------------------------
@@ -93,7 +111,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       phoneController.text =
           data['phone'] ?? '';
 
-      photoUrl = data['photoUrl'] ?? '';
+      // Load image from local phone storage.
+      final localImage = await getLocalProfileImage();
+
+      photoPath = localImage?.path ?? '';
     } catch (e) {
       showMessage('Unable to load profile: $e');
     } finally {
@@ -104,10 +125,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // --------------------------------------------------
-  // PROFILE IMAGE PICKER
+  // PROFILE IMAGE OPTIONS
   // --------------------------------------------------
 
   Future<void> showImageOptions() async {
+    if (isUploadingImage) return;
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -116,7 +139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           top: Radius.circular(24),
         ),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(22),
@@ -131,7 +154,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                 ),
+
                 const SizedBox(height: 20),
+
                 const Text(
                   'Profile Picture',
                   style: TextStyle(
@@ -140,7 +165,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     color: profileNavy,
                   ),
                 ),
+
                 const SizedBox(height: 20),
+
                 ListTile(
                   leading: const CircleAvatar(
                     backgroundColor: profileAqua,
@@ -151,10 +178,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   title: const Text('Choose from Gallery'),
                   onTap: () {
-                    Navigator.pop(context);
+                    Navigator.pop(sheetContext);
                     pickImage(ImageSource.gallery);
                   },
                 ),
+
                 ListTile(
                   leading: const CircleAvatar(
                     backgroundColor: profileGreen,
@@ -165,11 +193,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   title: const Text('Take a Photo'),
                   onTap: () {
-                    Navigator.pop(context);
+                    Navigator.pop(sheetContext);
                     pickImage(ImageSource.camera);
                   },
                 ),
-                if (photoUrl.isNotEmpty)
+
+                if (photoPath.isNotEmpty)
                   ListTile(
                     leading: const CircleAvatar(
                       backgroundColor: Color(0xFFFFEEEE),
@@ -180,7 +209,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     title: const Text('Remove Picture'),
                     onTap: () {
-                      Navigator.pop(context);
+                      Navigator.pop(sheetContext);
                       removeProfileImage();
                     },
                   ),
@@ -192,6 +221,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // --------------------------------------------------
+  // PICK IMAGE
+  // --------------------------------------------------
+
   Future<void> pickImage(ImageSource source) async {
     try {
       final XFile? pickedFile = await picker.pickImage(
@@ -202,48 +235,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (pickedFile == null) return;
 
-      await uploadProfileImage(File(pickedFile.path));
+      await saveProfileImage(File(pickedFile.path));
     } catch (e) {
       showMessage('Image selection failed: $e');
     }
   }
 
   // --------------------------------------------------
-  // UPLOAD IMAGE TO FIREBASE STORAGE
+  // SAVE PROFILE IMAGE LOCALLY
   // --------------------------------------------------
 
-  Future<void> uploadProfileImage(File imageFile) async {
+  Future<void> saveProfileImage(File imageFile) async {
     final user = auth.currentUser;
-    if (user == null) return;
+
+    if (user == null) {
+      showMessage('Please login first.');
+      return;
+    }
 
     setState(() => isUploadingImage = true);
 
     try {
-      final reference = FirebaseStorage.instance
-          .ref()
-          .child('profile_images/${user.uid}/profile.jpg');
+      final appDirectory = await getApplicationDocumentsDirectory();
 
-      await reference.putFile(imageFile);
+      final profileDirectory = Directory(
+        '${appDirectory.path}/profile_images',
+      );
 
-      final downloadUrl = await reference.getDownloadURL();
+      if (!await profileDirectory.exists()) {
+        await profileDirectory.create(recursive: true);
+      }
 
-      await firestore
-          .collection('users')
-          .doc(user.uid)
-          .set({
-        'photoUrl': downloadUrl,
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      final savedImage = File(
+        '${profileDirectory.path}/${user.uid}_profile.jpg',
+      );
+
+      // Copy selected image to app's private folder.
+      await imageFile.copy(savedImage.path);
 
       if (!mounted) return;
 
       setState(() {
-        photoUrl = downloadUrl;
+        photoPath = savedImage.path;
       });
 
-      showMessage('Profile picture updated successfully!');
+      showMessage('Profile picture saved successfully!');
     } catch (e) {
-      showMessage('Image upload failed: $e');
+      showMessage('Could not save profile picture: $e');
     } finally {
       if (mounted) {
         setState(() => isUploadingImage = false);
@@ -252,48 +290,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // --------------------------------------------------
-  // REMOVE PROFILE IMAGE
+  // REMOVE LOCAL PROFILE IMAGE
   // --------------------------------------------------
 
   Future<void> removeProfileImage() async {
     final user = auth.currentUser;
+
     if (user == null) return;
 
     try {
-      await FirebaseStorage.instance
-          .ref()
-          .child('profile_images/${user.uid}/profile.jpg')
-          .delete();
+      final imageFile = await getLocalProfileImage();
 
-      await firestore
-          .collection('users')
-          .doc(user.uid)
-          .set({
-        'photoUrl': FieldValue.delete(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      if (imageFile != null && await imageFile.exists()) {
+        await imageFile.delete();
+      }
 
       if (!mounted) return;
 
-      setState(() => photoUrl = '');
+      setState(() {
+        photoPath = '';
+      });
+
       showMessage('Profile picture removed.');
     } catch (e) {
-      // Also allow removal if the Storage file is already missing.
-      try {
-        await firestore
-            .collection('users')
-            .doc(user.uid)
-            .set({
-          'photoUrl': FieldValue.delete(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-
-        if (!mounted) return;
-        setState(() => photoUrl = '');
-        showMessage('Profile picture removed.');
-      } catch (error) {
-        showMessage('Could not remove picture: $error');
-      }
+      showMessage('Could not remove picture: $e');
     }
   }
 
@@ -304,6 +324,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void editProfile() {
     final editName = TextEditingController(text: nameController.text);
     final editPhone = TextEditingController(text: phoneController.text);
+    final editEmail = TextEditingController(text: emailController.text);
 
     showDialog(
       context: context,
@@ -329,16 +350,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   label: 'Full Name',
                   icon: Icons.person_outline,
                 ),
+
                 const SizedBox(height: 14),
+
                 buildTextField(
-                  controller: TextEditingController(
-                    text: emailController.text,
-                  ),
+                  controller: editEmail,
                   label: 'Email Address',
                   icon: Icons.email_outlined,
                   readOnly: true,
                 ),
+
                 const SizedBox(height: 14),
+
                 buildTextField(
                   controller: editPhone,
                   label: 'Phone Number',
@@ -356,6 +379,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: TextStyle(color: Colors.grey),
               ),
             ),
+
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: profileTeal,
@@ -373,6 +397,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 }
 
                 Navigator.pop(dialogContext);
+
                 await saveProfile(name, phone);
               },
               child: const Text('Save Changes'),
@@ -383,6 +408,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ).then((_) {
       editName.dispose();
       editPhone.dispose();
+      editEmail.dispose();
     });
   }
 
@@ -414,8 +440,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // --------------------------------------------------
+  // SAVE PROFILE INFORMATION
+  // --------------------------------------------------
+
   Future<void> saveProfile(String name, String phone) async {
     final user = auth.currentUser;
+
     if (user == null) return;
 
     setState(() => isSaving = true);
@@ -578,6 +609,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  // --------------------------------------------------
+  // SNACKBAR
+  // --------------------------------------------------
+
   void showMessage(String message) {
     if (!mounted) return;
 
@@ -610,10 +645,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: CircleAvatar(
             radius: 47,
             backgroundColor: profileAqua,
-            backgroundImage: photoUrl.isNotEmpty
-                ? NetworkImage(photoUrl)
+            backgroundImage: photoPath.isNotEmpty
+                ? FileImage(File(photoPath))
                 : null,
-            child: photoUrl.isEmpty
+            child: photoPath.isEmpty
                 ? const Icon(
               Icons.person,
               size: 53,
@@ -622,6 +657,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 : null,
           ),
         ),
+
         GestureDetector(
           onTap: isUploadingImage ? null : showImageOptions,
           child: Container(
@@ -750,7 +786,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         subtitle: Text(
           subtitle,
-          style: const TextStyle(fontSize: 11, color: Colors.grey),
+          style: const TextStyle(
+            fontSize: 11,
+            color: Colors.grey,
+          ),
         ),
         trailing: const Icon(
           Icons.arrow_forward_ios,
@@ -846,7 +885,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 17),
                   OutlinedButton.icon(
                     onPressed: isSaving ? null : editProfile,
-                    icon: const Icon(Icons.edit_outlined, size: 17),
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      size: 17,
+                    ),
                     label: const Text('Edit Profile'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white,
@@ -878,11 +920,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               title: 'Full Name',
               value: nameController.text,
             ),
+
             infoTile(
               icon: Icons.email_outlined,
               title: 'Email Address',
               value: emailController.text,
             ),
+
             infoTile(
               icon: Icons.phone_outlined,
               title: 'Phone Number',
@@ -1048,6 +1092,8 @@ class _NotificationSettingsScreenState
   }
 
   void showMessage(String message) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -1176,6 +1222,7 @@ class _NotificationSettingsScreenState
           ),
 
           const SizedBox(height: 12),
+
           const Text(
             'These settings save your preferences. Actual push notifications require Firebase Cloud Messaging to be configured.',
             textAlign: TextAlign.center,
@@ -1234,7 +1281,8 @@ class PrivacySecurityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final email = FirebaseAuth.instance.currentUser?.email ?? 'Not available';
+    final email =
+        FirebaseAuth.instance.currentUser?.email ?? 'Not available';
 
     return Scaffold(
       backgroundColor: profileBackground,
@@ -1289,6 +1337,7 @@ class PrivacySecurityScreen extends StatelessWidget {
               ],
             ),
           ),
+
           const SizedBox(height: 22),
 
           const Text(
@@ -1299,6 +1348,7 @@ class PrivacySecurityScreen extends StatelessWidget {
               fontSize: 17,
             ),
           ),
+
           const SizedBox(height: 12),
 
           Container(
@@ -1318,7 +1368,10 @@ class PrivacySecurityScreen extends StatelessWidget {
                     children: [
                       const Text(
                         'Registered Email',
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -1471,6 +1524,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   }
 
   void showMessage(String message) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
