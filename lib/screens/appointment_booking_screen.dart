@@ -83,6 +83,10 @@ class _AppointmentBookingScreenState
     }
   }
 
+  // =====================================================
+  // CONFIRM APPOINTMENT + FIRESTORE NOTIFICATION
+  // =====================================================
+
   Future<void> confirmBooking() async {
     if (patientController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -139,6 +143,7 @@ class _AppointmentBookingScreenState
 
       final batch = firestore.batch();
 
+      // Save appointment
       batch.set(appointmentRef, {
         'patientId': user.uid,
         'patientName': patientName,
@@ -155,6 +160,7 @@ class _AppointmentBookingScreenState
         'createdAt': FieldValue.serverTimestamp(),
       });
 
+      // Save notification in Firestore
       batch.set(notificationRef, {
         'userId': user.uid,
         'title': 'Appointment Request Submitted',
@@ -168,10 +174,138 @@ class _AppointmentBookingScreenState
         'appointmentId': appointmentRef.id,
       });
 
+      // Commit both documents together
       await batch.commit();
 
       if (!mounted) return;
 
+      // =================================================
+      // SUCCESS POPUP
+      // =================================================
+
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+            contentPadding: const EdgeInsets.fromLTRB(
+              22, 24, 22, 12,
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 70,
+                  width: 70,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        bookingAqua,
+                        bookingGreen,
+                      ],
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_circle_rounded,
+                    color: bookingTeal,
+                    size: 46,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Appointment Booked!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: bookingNavy,
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Your appointment with $doctorName '
+                      'has been submitted successfully.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFF526E85),
+                    fontSize: 13,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: bookingGreen,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.access_time_rounded,
+                        color: bookingTeal,
+                        size: 17,
+                      ),
+                      SizedBox(width: 7),
+                      Text(
+                        'Status: Pending Confirmation',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: bookingTeal,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            actionsPadding: const EdgeInsets.fromLTRB(
+              20, 8, 20, 18,
+            ),
+            actions: [
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: bookingTeal,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 13,
+                    ),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                  child: const Text(
+                    'View Confirmation',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+
+      if (!mounted) return;
+
+      // Open appointment confirmation screen
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -331,6 +465,10 @@ class _AppointmentBookingScreenState
     );
   }
 
+  // =====================================================
+  // HEADER
+  // =====================================================
+
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
@@ -489,6 +627,10 @@ class _AppointmentBookingScreenState
     );
   }
 
+  // =====================================================
+  // DOCTOR CARD
+  // =====================================================
+
   Widget _buildDoctorCard(
       String doctorName,
       String specialty,
@@ -597,6 +739,10 @@ class _AppointmentBookingScreenState
     );
   }
 
+  // =====================================================
+  // PATIENT FIELD
+  // =====================================================
+
   Widget _buildPatientField() {
     return Container(
       decoration: BoxDecoration(
@@ -630,6 +776,10 @@ class _AppointmentBookingScreenState
       ),
     );
   }
+
+  // =====================================================
+  // DATE PICKER
+  // =====================================================
 
   Widget _buildDatePicker() {
     return InkWell(
@@ -696,6 +846,10 @@ class _AppointmentBookingScreenState
     );
   }
 
+  // =====================================================
+  // TIME SLOTS
+  // =====================================================
+
   Widget _buildTimeSlots() {
     return Wrap(
       spacing: 10,
@@ -731,6 +885,10 @@ class _AppointmentBookingScreenState
       }).toList(),
     );
   }
+
+  // =====================================================
+  // APPOINTMENT TYPE
+  // =====================================================
 
   Widget appointmentTypeCard(String type, IconData icon) {
     final bool selected = appointmentType == type;
@@ -801,6 +959,10 @@ class _AppointmentBookingScreenState
       ),
     );
   }
+
+  // =====================================================
+  // BOOKING SUMMARY
+  // =====================================================
 
   Widget _buildBookingSummary() {
     return Container(
@@ -878,6 +1040,10 @@ class _AppointmentBookingScreenState
     );
   }
 
+  // =====================================================
+  // CONFIRM BUTTON
+  // =====================================================
+
   Widget _buildConfirmButton() {
     return SizedBox(
       width: double.infinity,
@@ -922,7 +1088,9 @@ class _AppointmentBookingScreenState
   }
 }
 
+// =====================================================
 // APPOINTMENT CONFIRMATION SCREEN
+// =====================================================
 
 class AppointmentConfirmationScreen extends StatelessWidget {
   final String doctorName;
@@ -970,7 +1138,6 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         const SizedBox(height: 10),
-
                         Container(
                           height: 100,
                           width: 100,
@@ -990,9 +1157,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                             size: 65,
                           ),
                         ),
-
                         const SizedBox(height: 18),
-
                         const Text(
                           'Booking Request Saved!',
                           textAlign: TextAlign.center,
@@ -1002,9 +1167,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                             color: bookingNavy,
                           ),
                         ),
-
                         const SizedBox(height: 9),
-
                         const Text(
                           'Your appointment request has been submitted successfully.',
                           textAlign: TextAlign.center,
@@ -1014,19 +1177,14 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                             height: 1.5,
                           ),
                         ),
-
                         const SizedBox(height: 24),
-
                         _buildConfirmationDetails(),
-
                         const SizedBox(height: 16),
-
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: bookingAqua,
-                            borderRadius:
-                            BorderRadius.circular(15),
+                            borderRadius: BorderRadius.circular(15),
                           ),
                           child: const Row(
                             children: [
@@ -1049,9 +1207,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-
                         const SizedBox(height: 22),
-
                         SizedBox(
                           width: double.infinity,
                           height: 54,
@@ -1066,8 +1222,7 @@ class AppointmentConfirmationScreen extends StatelessWidget {
                               backgroundColor: bookingTeal,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
-                                borderRadius:
-                                BorderRadius.circular(15),
+                                borderRadius: BorderRadius.circular(15),
                               ),
                             ),
                             child: const Text(
