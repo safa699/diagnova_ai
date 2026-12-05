@@ -891,8 +891,8 @@ class _HealthOverviewCard extends StatelessWidget {
                     Text(
                       'Health Overview',
                       style: TextStyle(
-                        color: diagnovaNavy,
-                        fontSize: 17,
+                        color: Color(0xF9F3F3FF),
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -900,8 +900,8 @@ class _HealthOverviewCard extends StatelessWidget {
                     Text(
                       'A summary of your health activity',
                       style: TextStyle(
-                        color: Color(0xFF334E68),
-                        fontSize: 11,
+                        color: Color(0xF9F3F3FF),
+                        fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
