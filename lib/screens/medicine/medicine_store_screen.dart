@@ -59,7 +59,7 @@ class _MedicineStoreScreenState extends State<MedicineStoreScreen> {
       manufacturer: 'Generic',
       description:
       'A vitamin supplement containing vitamin C. Check the product label and ask a healthcare professional if you are unsure whether it is suitable.',
-      image: 'assets/images/medicines/vitaminc.png',
+      image: 'assets/images/medicines/avitaminc.png',
       icon: Icons.local_pharmacy_rounded,
       color: Color(0xFFE6A23C),
     ),
@@ -85,7 +85,7 @@ class _MedicineStoreScreenState extends State<MedicineStoreScreen> {
       manufacturer: 'Generic',
       description:
       'An antiseptic product for appropriate first-aid use. Follow its label instructions and avoid use where the product is not intended.',
-      image: 'assets/images/medicines/antiseptic.png',
+      image: 'assets/images/medicines/anticeptic.png',
       icon: Icons.sanitizer_rounded,
       color: Color(0xFF8B75C8),
     ),
