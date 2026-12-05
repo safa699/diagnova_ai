@@ -48,4 +48,22 @@ class AppColors {
   static const Color gradientStart = Color(0xFFE1F1EF);
   static const Color gradientMiddle = Color(0xFFF2F7F9);
   static const Color gradientEnd = Color(0xFFE6EEF7);
+  // Appointment screen colors
+  static const Color blueSoft = Color(0xFFE7F0FA);
+  static const Color greenSoft = Color(0xFFCDEFE5);
+  static const Color tealPale = Color(0xFFEAF6F5);
+
+  static const Color fieldHint = Color(0xFF9AAEAD);
+  static const Color labelMuted = Color(0xFF78918F);
+  static const Color detailMuted = Color(0xFF829B99);
+  static const Color bodyText = Color(0xFF526E85);
+
+  static const Color borderSoft = Color(0xFFCDE9E3);
+  static const Color borderMuted = Color(0xFFD5EAE7);
+
+  static const Color danger = Color(0xFFD64545);
+  static const Color dangerSoft = Color(0xFF9A6262);
+
+  static const Color gradientBlue = Color(0xFFE7F0FA);
+  static const Color gradientMint = Color(0xFFCDEFE5);
 }

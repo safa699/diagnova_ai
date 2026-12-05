@@ -8,18 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_litert/flutter_litert.dart';
 
+import 'package:diagnova_ai/constants/app_colors.dart';
 import 'package:diagnova_ai/services/firebase_service.dart';
-
-const Color medicalTeal = Color(0xFF087E8B);
-const Color medicalNavy = Color(0xFF102A43);
-const Color medicalBackground = Color(0xFFF1F7F8);
 
 class AiAssistantScreen extends StatefulWidget {
   const AiAssistantScreen({super.key});
 
   @override
-  State<AiAssistantScreen> createState() =>
-      _AiAssistantScreenState();
+  State<AiAssistantScreen> createState() => _AiAssistantScreenState();
 }
 
 class _AiAssistantScreenState extends State<AiAssistantScreen> {
@@ -65,7 +61,6 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   void initState() {
     super.initState();
 
-    // Initialize welcome messages without navigating or popping.
     messages = welcomeMessages();
 
     loadChatbotModel();
@@ -193,7 +188,6 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       isLoadingMessages = false;
     });
 
-    // Close drawer only. Never pop the AI Assistant screen.
     closeDrawerIfOpen();
 
     scrollToBottom();
@@ -212,7 +206,6 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       isLoadingMessages = true;
     });
 
-    // Close only the sidebar drawer.
     closeDrawerIfOpen();
 
     messageSubscription = firebaseService
@@ -573,7 +566,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   Widget buildSidebar() {
     return Drawer(
-      backgroundColor: const Color(0xFFEAF4F4),
+      backgroundColor: AppColors.drawerBackground,
       width: MediaQuery.of(context).size.width * 0.80,
       child: SafeArea(
         child: Column(
@@ -588,15 +581,15 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [
-                          Color(0xFF13B8B0),
-                          Color(0xFF087E8B),
+                          AppColors.tealLight,
+                          AppColors.teal,
                         ],
                       ),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(
                       Icons.smart_toy_rounded,
-                      color: Colors.white,
+                      color: AppColors.white,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -604,7 +597,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     child: Text(
                       'Diagnova AI',
                       style: TextStyle(
-                        color: medicalNavy,
+                        color: AppColors.navy,
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
                       ),
@@ -614,7 +607,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     onPressed: closeDrawerIfOpen,
                     icon: const Icon(
                       Icons.close,
-                      color: medicalNavy,
+                      color: AppColors.navy,
                     ),
                   ),
                 ],
@@ -632,8 +625,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   icon: const Icon(Icons.add),
                   label: const Text('New Chat'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: medicalTeal,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.teal,
+                    foregroundColor: AppColors.white,
                     padding: const EdgeInsets.symmetric(
                       vertical: 14,
                     ),
@@ -652,7 +645,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 child: Text(
                   'YOUR CONVERSATIONS',
                   style: TextStyle(
-                    color: Color(0xFF66818C),
+                    color: AppColors.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1,
@@ -670,7 +663,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     return const Center(
                       child: Text(
                         'Unable to load conversations.',
-                        style: TextStyle(color: medicalNavy),
+                        style: TextStyle(
+                          color: AppColors.navy,
+                        ),
                       ),
                     );
                   }
@@ -679,7 +674,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       ConnectionState.waiting) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: medicalTeal,
+                        color: AppColors.teal,
                       ),
                     );
                   }
@@ -696,7 +691,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                               'Start a new conversation!',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Color(0xFF78909C),
+                            color: AppColors.textLight,
                             height: 1.6,
                           ),
                         ),
@@ -728,7 +723,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: selected
-                              ? const Color(0xFFD5ECE9)
+                              ? AppColors.selectedChat
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -736,7 +731,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           dense: true,
                           leading: const Icon(
                             Icons.chat_bubble_outline,
-                            color: medicalTeal,
+                            color: AppColors.teal,
                             size: 19,
                           ),
                           title: Text(
@@ -745,7 +740,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 13,
-                              color: medicalNavy,
+                              color: AppColors.navy,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -757,7 +752,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                             icon: const Icon(
                               Icons.delete_outline,
                               size: 19,
-                              color: Color(0xFF9A6262),
+                              color: AppColors.deleteColor,
                             ),
                             onPressed: () async {
                               final confirmed =
@@ -792,7 +787,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                                         child: const Text(
                                           'Delete',
                                           style: TextStyle(
-                                            color: Colors.red,
+                                            color: AppColors.error,
                                           ),
                                         ),
                                       ),
@@ -814,7 +809,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               ),
             ),
 
-            const Divider(color: Color(0xFFD5E8E7)),
+            const Divider(
+              color: AppColors.dividerSoft,
+            ),
 
             const Padding(
               padding: EdgeInsets.all(15),
@@ -822,7 +819,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 children: [
                   Icon(
                     Icons.verified_user_outlined,
-                    color: medicalTeal,
+                    color: AppColors.teal,
                     size: 19,
                   ),
                   SizedBox(width: 9),
@@ -831,7 +828,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       'Your private health conversations',
                       style: TextStyle(
                         fontSize: 11,
-                        color: medicalNavy,
+                        color: AppColors.navy,
                       ),
                     ),
                   ),
@@ -868,8 +865,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         ),
         decoration: BoxDecoration(
           color: isUser
-              ? medicalTeal
-              : const Color(0xFFFCFEFE),
+              ? AppColors.teal
+              : AppColors.chatBubble,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(19),
             topRight: const Radius.circular(19),
@@ -878,10 +875,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           ),
           border: isUser
               ? null
-              : Border.all(color: const Color(0xFFE1EFEE)),
+              : Border.all(color: AppColors.chatBorder),
           boxShadow: [
             BoxShadow(
-              color: medicalNavy.withOpacity(0.06),
+              color: AppColors.navy.withValues(alpha: 0.06),
               blurRadius: 9,
               offset: const Offset(0, 3),
             ),
@@ -892,7 +889,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           style: TextStyle(
             fontSize: 14,
             height: 1.55,
-            color: isUser ? Colors.white : medicalNavy,
+            color: isUser
+                ? AppColors.white
+                : AppColors.navy,
           ),
         ),
       ),
@@ -920,12 +919,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: medicalBackground,
+      backgroundColor: AppColors.background,
       drawer: buildSidebar(),
 
       appBar: AppBar(
-        backgroundColor: const Color(0xFFE6F3F2),
-        foregroundColor: medicalNavy,
+        backgroundColor: AppColors.appBarSurface,
+        foregroundColor: AppColors.navy,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: Builder(
@@ -947,15 +946,15 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [
-                    Color(0xFF13B8B0),
-                    Color(0xFF087E8B),
+                    AppColors.tealLight,
+                    AppColors.teal,
                   ],
                 ),
                 borderRadius: BorderRadius.circular(13),
               ),
               child: const Icon(
                 Icons.smart_toy_rounded,
-                color: Colors.white,
+                color: AppColors.white,
               ),
             ),
             const SizedBox(width: 10),
@@ -967,14 +966,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: medicalNavy,
+                    color: AppColors.navy,
                   ),
                 ),
                 Text(
                   'Your Smart Health Assistant',
                   style: TextStyle(
                     fontSize: 10,
-                    color: Color(0xFF66818C),
+                    color: AppColors.textMuted,
                   ),
                 ),
               ],
@@ -987,7 +986,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             onPressed: isLoading ? null : startNewChat,
             icon: const Icon(
               Icons.add_circle_outline_rounded,
-              color: medicalTeal,
+              color: AppColors.teal,
               size: 25,
             ),
           ),
@@ -1000,9 +999,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Color(0xFFE1F1EF),
-              Color(0xFFF2F7F9),
-              Color(0xFFE6EEF7),
+              AppColors.gradientStart,
+              AppColors.gradientMiddle,
+              AppColors.gradientEnd,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -1015,10 +1014,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(13),
               decoration: const BoxDecoration(
-                color: Color(0xFFEAF6F5),
+                color: AppColors.tealSurface,
                 border: Border(
                   bottom: BorderSide(
-                    color: Color(0xFFD8EBE9),
+                    color: AppColors.softBorder,
                   ),
                 ),
               ),
@@ -1028,12 +1027,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD5EFEB),
+                      color: AppColors.assistantIconBackground,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.verified_user_outlined,
-                      color: medicalTeal,
+                      color: AppColors.teal,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1043,7 +1042,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           'about wellness.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: medicalNavy,
+                        color: AppColors.navy,
                         height: 1.4,
                       ),
                     ),
@@ -1052,7 +1051,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     const Icon(
                       Icons.circle,
                       size: 9,
-                      color: Color(0xFF36A879),
+                      color: AppColors.successIndicator,
                     ),
                 ],
               ),
@@ -1063,7 +1062,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               child: isLoadingMessages
                   ? const Center(
                 child: CircularProgressIndicator(
-                  color: medicalTeal,
+                  color: AppColors.teal,
                 ),
               )
                   : ListView.builder(
@@ -1091,14 +1090,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       height: 17,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: medicalTeal,
+                        color: AppColors.teal,
                       ),
                     ),
                     SizedBox(width: 10),
                     Text(
                       'Diagnova AI is thinking...',
                       style: TextStyle(
-                        color: medicalNavy,
+                        color: AppColors.navy,
                         fontSize: 12,
                       ),
                     ),
@@ -1114,7 +1113,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       ? 'Loading offline chatbot...'
                       : 'MODEL ERROR: $modelError',
                   style: const TextStyle(
-                    color: Colors.red,
+                    color: AppColors.error,
                     fontSize: 11,
                   ),
                 ),
@@ -1128,10 +1127,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 vertical: 10,
               ),
               decoration: const BoxDecoration(
-                color: Color(0xFFEAF4F4),
+                color: AppColors.drawerBackground,
                 border: Border(
                   top: BorderSide(
-                    color: Color(0xFFD8EAE9),
+                    color: AppColors.softBorder,
                   ),
                 ),
               ),
@@ -1143,7 +1142,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: medicalNavy,
+                      color: AppColors.navy,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -1157,17 +1156,16 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           ),
                           child: ActionChip(
                             label: Text(suggestion),
-                            backgroundColor:
-                            const Color(0xFFFDFEFE),
+                            backgroundColor: AppColors.chatBubble,
                             side: const BorderSide(
-                              color: Color(0xFFCEE4E2),
+                              color: AppColors.chipBorder,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius:
                               BorderRadius.circular(20),
                             ),
                             labelStyle: const TextStyle(
-                              color: medicalTeal,
+                              color: AppColors.teal,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -1192,10 +1190,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 9,
               ),
               decoration: const BoxDecoration(
-                color: Color(0xFFFDFEFE),
+                color: AppColors.chatBubble,
                 border: Border(
                   top: BorderSide(
-                    color: Color(0xFFD5E8E7),
+                    color: AppColors.dividerSoft,
                   ),
                 ),
               ),
@@ -1211,11 +1209,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       decoration: InputDecoration(
                         hintText: 'Ask a health question...',
                         hintStyle: const TextStyle(
-                          color: Color(0xFF91A4AE),
+                          color: AppColors.textHint,
                           fontSize: 13,
                         ),
                         filled: true,
-                        fillColor: medicalBackground,
+                        fillColor: AppColors.background,
                         contentPadding:
                         const EdgeInsets.symmetric(
                           horizontal: 17,
@@ -1235,7 +1233,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           borderRadius:
                           BorderRadius.circular(25),
                           borderSide: const BorderSide(
-                            color: medicalTeal,
+                            color: AppColors.teal,
                             width: 1.3,
                           ),
                         ),
@@ -1250,14 +1248,16 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [
-                          Color(0xFF13B8B0),
-                          Color(0xFF087E8B),
+                          AppColors.tealLight,
+                          AppColors.teal,
                         ],
                       ),
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: medicalTeal.withOpacity(0.2),
+                          color: AppColors.teal.withValues(
+                            alpha: 0.2,
+                          ),
                           blurRadius: 9,
                           offset: const Offset(0, 4),
                         ),
@@ -1267,7 +1267,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         ? const Padding(
                       padding: EdgeInsets.all(13),
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: AppColors.white,
                         strokeWidth: 2,
                       ),
                     )
@@ -1275,7 +1275,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       onPressed: sendMessage,
                       icon: const Icon(
                         Icons.send_rounded,
-                        color: Colors.white,
+                        color: AppColors.white,
                         size: 22,
                       ),
                     ),
@@ -1287,7 +1287,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             // Medical disclaimer
             Container(
               width: double.infinity,
-              color: const Color(0xFFFDFEFE),
+              color: AppColors.chatBubble,
               padding: const EdgeInsets.only(
                 bottom: 10,
                 left: 12,
@@ -1300,7 +1300,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 10,
-                  color: Color(0xFF8296A1),
+                  color: AppColors.textDisclaimer,
                 ),
               ),
             ),
