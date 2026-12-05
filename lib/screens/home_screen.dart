@@ -222,9 +222,7 @@ class DashboardScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-
                   const SizedBox(height: 20),
-
                   const Text(
                     'All Services',
                     style: TextStyle(
@@ -233,9 +231,7 @@ class DashboardScreen extends StatelessWidget {
                       color: diagnovaNavy,
                     ),
                   ),
-
                   const SizedBox(height: 18),
-
                   _AllServiceTile(
                     icon: Icons.medical_services_rounded,
                     title: 'Symptom Checker',
@@ -249,7 +245,6 @@ class DashboardScreen extends StatelessWidget {
                       );
                     },
                   ),
-
                   _AllServiceTile(
                     icon: Icons.calendar_month_rounded,
                     title: 'Appointments',
@@ -263,7 +258,6 @@ class DashboardScreen extends StatelessWidget {
                       );
                     },
                   ),
-
                   _AllServiceTile(
                     icon: Icons.event_available_rounded,
                     title: 'My Appointments',
@@ -277,7 +271,6 @@ class DashboardScreen extends StatelessWidget {
                       );
                     },
                   ),
-
                   _AllServiceTile(
                     icon: Icons.folder_rounded,
                     title: 'Medical Records',
@@ -291,7 +284,6 @@ class DashboardScreen extends StatelessWidget {
                       );
                     },
                   ),
-
                   _AllServiceTile(
                     icon: Icons.smart_toy_rounded,
                     title: 'AI Assistant',
@@ -884,10 +876,12 @@ class _HealthOverviewCard extends StatelessWidget {
               stream: symptomChecksStream,
               builder: (context, symptomSnapshot) {
                 return _buildCard(
-                  appointments: appointmentSnapshot.data?.docs.length ?? 0,
+                  appointments:
+                  appointmentSnapshot.data?.docs.length ?? 0,
                   records: recordsSnapshot.data?.docs.length ?? 0,
                   symptomChecks: symptomSnapshot.data?.docs.length ?? 0,
-                  isLoading: appointmentSnapshot.connectionState ==
+                  isLoading:
+                  appointmentSnapshot.connectionState ==
                       ConnectionState.waiting ||
                       recordsSnapshot.connectionState ==
                           ConnectionState.waiting ||
@@ -915,10 +909,15 @@ class _HealthOverviewCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(17),
+
+      // UPDATED BACKGROUND COLOR
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFC5E3E5)),
+        color: const Color(0xFFE7F5F4),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFFD2EBE8),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
             color: diagnovaNavy.withValues(alpha: 0.07),
@@ -927,6 +926,7 @@ class _HealthOverviewCard extends StatelessWidget {
           ),
         ],
       ),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1000,7 +1000,7 @@ class _HealthOverviewCard extends StatelessWidget {
                   icon: Icons.calendar_month_rounded,
                   label: 'Appointments',
                   count: appointments,
-                  background: const Color(0xFFDDF4F5),
+                  background: const Color(0xFF00A1FD),
                   iconColor: diagnovaTeal,
                 ),
               ),
@@ -1041,6 +1041,10 @@ class _HealthOverviewCard extends StatelessWidget {
     );
   }
 }
+
+// =====================================================
+// OVERVIEW COUNT ITEM
+// =====================================================
 
 class _OverviewCountItem extends StatelessWidget {
   final IconData icon;
@@ -1145,7 +1149,6 @@ class DoctorRobot extends StatelessWidget {
               borderRadius: BorderRadius.circular(32),
             ),
           ),
-
           Positioned(
             bottom: 5,
             child: Container(
@@ -1180,7 +1183,6 @@ class DoctorRobot extends StatelessWidget {
               ),
             ),
           ),
-
           Positioned(
             top: 14,
             child: Container(
@@ -1224,7 +1226,6 @@ class DoctorRobot extends StatelessWidget {
               ),
             ),
           ),
-
           Positioned(
             top: 0,
             child: Container(
@@ -1233,7 +1234,6 @@ class DoctorRobot extends StatelessWidget {
               color: const Color(0xFFB9FFF5),
             ),
           ),
-
           Positioned(
             top: -3,
             child: Container(
@@ -1245,7 +1245,6 @@ class DoctorRobot extends StatelessWidget {
               ),
             ),
           ),
-
           Positioned(
             right: 0,
             bottom: 27,
@@ -1263,7 +1262,6 @@ class DoctorRobot extends StatelessWidget {
               ),
             ),
           ),
-
           const Positioned(
             top: 17,
             right: 0,
@@ -1273,7 +1271,6 @@ class DoctorRobot extends StatelessWidget {
               size: 19,
             ),
           ),
-
           const Positioned(
             left: 0,
             bottom: 48,
