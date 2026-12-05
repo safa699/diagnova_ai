@@ -9,17 +9,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-// ============================================================
-// MEDICAL THEME
-// ============================================================
-
-const Color medicalNavy = Color(0xFF102A43);
-const Color medicalTeal = Color(0xFF087E8B);
-const Color medicalBackground = Color(0xFFF4FAF9);
-const Color medicalMint = Color(0xFF65BFA9);
-const Color medicalAqua = Color(0xFFDDF4F5);
-const Color medicalLightGreen = Color(0xFFE8F7F2);
-const Color medicalSoftBlue = Color(0xFFE7F0FA);
+import 'package:diagnova_ai/constants/app_colors.dart';
 
 const int maxMedicalFileSize = 10 * 1024 * 1024;
 
@@ -74,7 +64,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
   }
 
   // ==========================================================
-  // SAVE FILE TO MOBILE INTERNAL STORAGE
+  // SAVE FILE LOCALLY
   // ==========================================================
 
   Future<Map<String, dynamic>> _saveFileLocally(
@@ -153,11 +143,16 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
   // OPEN LOCAL FILE
   // ==========================================================
 
-  Future<void> _openRecordFile(Map<String, dynamic> record) async {
+  Future<void> _openRecordFile(
+      Map<String, dynamic> record,
+      ) async {
     final localPath = record['localPath']?.toString();
 
     if (localPath == null || localPath.trim().isEmpty) {
-      _showMessage('File path is not available.', isError: true);
+      _showMessage(
+        'File path is not available.',
+        isError: true,
+      );
       return;
     }
 
@@ -235,7 +230,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
         SnackBar(
           content: Text(message),
           backgroundColor:
-          isError ? Colors.redAccent : medicalTeal,
+          isError ? AppColors.error : AppColors.teal,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -249,7 +244,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
   Widget build(BuildContext context) {
     if (_currentUser == null) {
       return const Scaffold(
-        backgroundColor: medicalBackground,
+        backgroundColor: AppColors.background,
         body: Center(
           child: Text('Please login to view medical records.'),
         ),
@@ -257,11 +252,11 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: medicalBackground,
+      backgroundColor: AppColors.background,
       floatingActionButton: FloatingActionButton.extended(
         elevation: 5,
-        backgroundColor: medicalTeal,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.teal,
+        foregroundColor: AppColors.white,
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'Add Record',
@@ -276,7 +271,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             right: -90,
             child: _backgroundCircle(
               230,
-              const Color(0xFFD5F0E7),
+              AppColors.gradientMint,
             ),
           ),
           Positioned(
@@ -284,7 +279,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             left: -110,
             child: _backgroundCircle(
               230,
-              const Color(0xFFDDF3F5),
+              AppColors.aqua,
             ),
           ),
           Positioned(
@@ -292,7 +287,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             right: -80,
             child: _backgroundCircle(
               230,
-              const Color(0xFFE2F0FA),
+              AppColors.gradientBlue,
             ),
           ),
           SafeArea(
@@ -339,7 +334,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
       height: size,
       width: size,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.55),
+        color: color.withValues(alpha: 0.55),
         shape: BoxShape.circle,
       ),
     );
@@ -356,9 +351,9 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xFF102A43),
-            Color(0xFF087E8B),
-            Color(0xFF65BFA9),
+            AppColors.navy,
+            AppColors.teal,
+            AppColors.mint,
           ],
           stops: [0.0, 0.58, 1.0],
           begin: Alignment.topLeft,
@@ -378,12 +373,12 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                 height: 43,
                 width: 43,
                 decoration: BoxDecoration(
-                  color: medicalAqua,
+                  color: AppColors.aqua,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.folder_shared_outlined,
-                  color: medicalTeal,
+                  color: AppColors.teal,
                   size: 24,
                 ),
               ),
@@ -392,7 +387,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                 child: Text(
                   'Diagnova AI',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.white,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -401,12 +396,12 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: medicalMint,
+                  color: AppColors.mint,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.health_and_safety_outlined,
-                  color: Colors.white,
+                  color: AppColors.white,
                   size: 22,
                 ),
               ),
@@ -416,7 +411,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
           const Text(
             'Medical Records',
             style: TextStyle(
-              color: Colors.white,
+              color: AppColors.white,
               fontSize: 27,
               fontWeight: FontWeight.bold,
             ),
@@ -425,7 +420,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
           const Text(
             'Your health information, safely organized.',
             style: TextStyle(
-              color: Color(0xFFE0F5EF),
+              color: AppColors.aqua,
               fontSize: 13,
             ),
           ),
@@ -438,18 +433,18 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFF087E8B),
-                  Color(0xFF42A99D),
+                  AppColors.teal,
+                  AppColors.tealLight,
                 ],
               ),
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Colors.white24),
+              border: Border.all(color: AppColors.white.withValues(alpha: 0.24)),
             ),
             child: const Row(
               children: [
                 Icon(
                   Icons.phone_android_rounded,
-                  color: Colors.white,
+                  color: AppColors.white,
                   size: 19,
                 ),
                 SizedBox(width: 10),
@@ -457,7 +452,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   child: Text(
                     'Your medical files are saved on this device',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.white,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -484,16 +479,20 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
       children: [
         Container(
           padding: const EdgeInsets.all(11),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
               colors: [
-                Color(0xFFD9F2E9),
-                Color(0xFFDDF2F6),
+                AppColors.gradientStart,
+                AppColors.aqua,
               ],
             ),
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.all(Radius.circular(13)),
           ),
-          child: Icon(icon, color: medicalTeal, size: 22),
+          child: const Icon(
+            Icons.health_and_safety_outlined,
+            color: AppColors.teal,
+            size: 22,
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -503,7 +502,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
               Text(
                 title,
                 style: const TextStyle(
-                  color: medicalNavy,
+                  color: AppColors.navy,
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
                 ),
@@ -512,7 +511,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
               Text(
                 subtitle,
                 style: const TextStyle(
-                  color: Color(0xFF829B99),
+                  color: AppColors.detailMuted,
                   fontSize: 11,
                 ),
               ),
@@ -542,7 +541,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             child: Padding(
               padding: EdgeInsets.all(20),
               child: CircularProgressIndicator(
-                color: medicalTeal,
+                color: AppColors.teal,
               ),
             ),
           );
@@ -574,15 +573,15 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             'title': 'Medications',
             'icon': Icons.medication_outlined,
             'value': medicalInfo['Medications'] ?? 'Not added',
-            'color': medicalAqua,
-            'iconColor': medicalTeal,
+            'color': AppColors.aqua,
+            'iconColor': AppColors.teal,
           },
           {
             'title': 'Medical Conditions',
             'icon': Icons.health_and_safety_outlined,
             'value': medicalInfo['Medical Conditions'] ?? 'Not added',
-            'color': medicalSoftBlue,
-            'iconColor': const Color(0xFF5486B5),
+            'color': AppColors.blueSoft,
+            'iconColor': AppColors.bodyText,
           },
         ];
 
@@ -615,12 +614,14 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
         vertical: 13,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: cardColor.withOpacity(0.9)),
+        border: Border.all(
+          color: cardColor.withValues(alpha: 0.9),
+        ),
         boxShadow: [
           BoxShadow(
-            color: medicalTeal.withOpacity(0.045),
+            color: AppColors.teal.withValues(alpha: 0.045),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -634,7 +635,11 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
               color: cardColor,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(icon, color: iconColor, size: 22),
+            child: Icon(
+              icon,
+              color: iconColor,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -644,7 +649,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                 Text(
                   title,
                   style: const TextStyle(
-                    color: medicalNavy,
+                    color: AppColors.navy,
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
@@ -653,7 +658,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                 Text(
                   value,
                   style: const TextStyle(
-                    color: Color(0xFF829B99),
+                    color: AppColors.detailMuted,
                     fontSize: 12,
                     height: 1.4,
                   ),
@@ -665,7 +670,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             tooltip: 'Edit $title',
             icon: const Icon(
               Icons.edit_outlined,
-              color: medicalTeal,
+              color: AppColors.teal,
               size: 21,
             ),
             onPressed: () => _editHealthInfo(title, value),
@@ -684,13 +689,13 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
       children: [
         Container(
           padding: const EdgeInsets.all(11),
-          decoration: BoxDecoration(
-            color: medicalLightGreen,
-            borderRadius: BorderRadius.circular(13),
+          decoration: const BoxDecoration(
+            color: AppColors.green,
+            borderRadius: BorderRadius.all(Radius.circular(13)),
           ),
           child: const Icon(
             Icons.folder_open_outlined,
-            color: medicalTeal,
+            color: AppColors.teal,
             size: 22,
           ),
         ),
@@ -702,7 +707,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
               Text(
                 'Medical Documents',
                 style: TextStyle(
-                  color: medicalNavy,
+                  color: AppColors.navy,
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
                 ),
@@ -711,7 +716,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
               Text(
                 'Your saved reports and prescriptions',
                 style: TextStyle(
-                  color: Color(0xFF829B99),
+                  color: AppColors.detailMuted,
                   fontSize: 11,
                 ),
               ),
@@ -724,13 +729,13 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             vertical: 6,
           ),
           decoration: BoxDecoration(
-            color: medicalAqua,
+            color: AppColors.aqua,
             borderRadius: BorderRadius.circular(20),
           ),
           child: const Text(
             'Local Storage',
             style: TextStyle(
-              color: medicalTeal,
+              color: AppColors.teal,
               fontSize: 10,
               fontWeight: FontWeight.w700,
             ),
@@ -762,7 +767,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             padding: EdgeInsets.all(25),
             child: Center(
               child: CircularProgressIndicator(
-                color: medicalTeal,
+                color: AppColors.teal,
               ),
             ),
           );
@@ -804,9 +809,9 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
     return Container(
       padding: const EdgeInsets.all(26),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFDDEFEA)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -816,8 +821,8 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Color(0xFFD9F2E9),
-                  Color(0xFFDDF2F6),
+                  AppColors.gradientStart,
+                  AppColors.aqua,
                 ],
               ),
               shape: BoxShape.circle,
@@ -825,14 +830,14 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             child: const Icon(
               Icons.folder_open_outlined,
               size: 39,
-              color: medicalTeal,
+              color: AppColors.teal,
             ),
           ),
           const SizedBox(height: 15),
           const Text(
             'No Medical Records Yet',
             style: TextStyle(
-              color: medicalNavy,
+              color: AppColors.navy,
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
@@ -842,7 +847,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             'Tap Add Record to save your first medical document.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Color(0xFF829B99),
+              color: AppColors.detailMuted,
               fontSize: 12,
               height: 1.5,
             ),
@@ -872,12 +877,12 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
       margin: const EdgeInsets.only(bottom: 13),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFDDEFEA)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: medicalTeal.withOpacity(0.05),
+            color: AppColors.teal.withValues(alpha: 0.05),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -891,15 +896,15 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFFD9F2E9),
-                  Color(0xFFDDF2F6),
+                  AppColors.gradientStart,
+                  AppColors.aqua,
                 ],
               ),
               borderRadius: BorderRadius.circular(15),
             ),
             child: Icon(
               _recordIcon(type),
-              color: medicalTeal,
+              color: AppColors.teal,
               size: 26,
             ),
           ),
@@ -913,7 +918,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: medicalNavy,
+                    color: AppColors.navy,
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
@@ -922,7 +927,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                 Text(
                   '$type • $date',
                   style: const TextStyle(
-                    color: medicalTeal,
+                    color: AppColors.teal,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -933,7 +938,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFF829B99),
+                    color: AppColors.detailMuted,
                     fontSize: 11,
                   ),
                 ),
@@ -944,7 +949,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                       const Icon(
                         Icons.attach_file_rounded,
                         size: 13,
-                        color: medicalTeal,
+                        color: AppColors.teal,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -954,7 +959,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: medicalTeal,
+                            color: AppColors.teal,
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                           ),
@@ -966,7 +971,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   const Text(
                     'No local file attached',
                     style: TextStyle(
-                      color: Colors.redAccent,
+                      color: AppColors.error,
                       fontSize: 10,
                     ),
                   ),
@@ -976,7 +981,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
           PopupMenuButton<String>(
             icon: const Icon(
               Icons.more_vert_rounded,
-              color: medicalTeal,
+              color: AppColors.teal,
             ),
             onSelected: (value) {
               if (value == 'view') {
@@ -994,7 +999,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   children: [
                     Icon(
                       Icons.visibility_outlined,
-                      color: medicalTeal,
+                      color: AppColors.teal,
                       size: 19,
                     ),
                     SizedBox(width: 9),
@@ -1009,7 +1014,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                     children: [
                       Icon(
                         Icons.file_open_outlined,
-                        color: medicalTeal,
+                        color: AppColors.teal,
                         size: 19,
                       ),
                       SizedBox(width: 9),
@@ -1023,7 +1028,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   children: [
                     Icon(
                       Icons.delete_outline,
-                      color: Colors.redAccent,
+                      color: AppColors.error,
                       size: 19,
                     ),
                     SizedBox(width: 9),
@@ -1075,7 +1080,6 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
 
   // ==========================================================
   // ADD MEDICAL RECORD
-  // SAVE FILE LOCALLY, THEN SAVE FIRESTORE METADATA
   // ==========================================================
 
   Future<void> _addRecord() async {
@@ -1106,7 +1110,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
     try {
       _showMessage('Saving medical document on your device...');
 
-      // STEP 1: Save the actual file in mobile storage.
+      // STEP 1: Save the actual file locally.
       final localResult = await _saveFileLocally(selectedFile);
 
       savedLocalPath = localResult['localPath']?.toString();
@@ -1115,7 +1119,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
         throw Exception('Local file path is missing.');
       }
 
-      // STEP 2: Save only file information in Firestore.
+      // STEP 2: Save file metadata in Firestore.
       await recordsCollection.add({
         'patientId': userId,
         'title': result['title'],
@@ -1140,7 +1144,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
     } catch (e) {
       debugPrint('Medical record save error: $e');
 
-      // If Firestore save fails, remove the copied file.
+      // Remove copied file if Firestore save fails.
       if (savedLocalPath != null) {
         try {
           await _deleteLocalFile(savedLocalPath);
@@ -1180,7 +1184,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
           title: const Text(
             'Delete Medical Record',
             style: TextStyle(
-              color: medicalNavy,
+              color: AppColors.navy,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -1194,13 +1198,13 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   Navigator.of(dialogContext).pop(false),
               child: const Text(
                 'Cancel',
-                style: TextStyle(color: medicalTeal),
+                style: TextStyle(color: AppColors.teal),
               ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE36D6D),
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.error,
+                foregroundColor: AppColors.white,
               ),
               onPressed: () =>
                   Navigator.of(dialogContext).pop(true),
@@ -1271,7 +1275,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
           title: Text(
             record['title']?.toString() ?? 'Medical Record',
             style: const TextStyle(
-              color: medicalNavy,
+              color: AppColors.navy,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -1297,7 +1301,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   'Notes',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: medicalNavy,
+                    color: AppColors.navy,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -1309,14 +1313,14 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: medicalLightGreen,
+                      color: AppColors.green,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
                         const Icon(
                           Icons.attach_file_rounded,
-                          color: medicalTeal,
+                          color: AppColors.teal,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -1326,7 +1330,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: medicalNavy,
+                              color: AppColors.navy,
                               fontSize: 12,
                             ),
                           ),
@@ -1340,7 +1344,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                       child: Text(
                         'File size: ${_formatFileSize(record['fileSize'] as num)}',
                         style: const TextStyle(
-                          color: Color(0xFF829B99),
+                          color: AppColors.detailMuted,
                           fontSize: 11,
                         ),
                       ),
@@ -1358,7 +1362,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                 },
                 child: const Text(
                   'Open File',
-                  style: TextStyle(color: medicalTeal),
+                  style: TextStyle(color: AppColors.teal),
                 ),
               ),
             TextButton(
@@ -1366,7 +1370,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   Navigator.of(dialogContext).pop(),
               child: const Text(
                 'Close',
-                style: TextStyle(color: medicalTeal),
+                style: TextStyle(color: AppColors.teal),
               ),
             ),
           ],
@@ -1391,7 +1395,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
               '$title:',
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
-                color: medicalNavy,
+                color: AppColors.navy,
               ),
             ),
           ),
@@ -1409,22 +1413,24 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF2D5D5)),
+        border: Border.all(
+          color: AppColors.error.withValues(alpha: 0.2),
+        ),
       ),
       child: Row(
         children: [
           const Icon(
             Icons.error_outline,
-            color: Colors.redAccent,
+            color: AppColors.error,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
               style: const TextStyle(
-                color: Colors.redAccent,
+                color: AppColors.error,
                 fontSize: 12,
               ),
             ),
@@ -1538,7 +1544,7 @@ class _EditHealthInfoDialogState
       title: Text(
         'Edit ${widget.title}',
         style: const TextStyle(
-          color: medicalNavy,
+          color: AppColors.navy,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -1548,14 +1554,14 @@ class _EditHealthInfoDialogState
         decoration: InputDecoration(
           hintText: 'Enter ${widget.title.toLowerCase()}',
           filled: true,
-          fillColor: medicalBackground,
+          fillColor: AppColors.background,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(13),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(13),
             borderSide: const BorderSide(
-              color: medicalTeal,
+              color: AppColors.teal,
               width: 2,
             ),
           ),
@@ -1566,13 +1572,13 @@ class _EditHealthInfoDialogState
           onPressed: () => Navigator.of(context).pop(),
           child: const Text(
             'Cancel',
-            style: TextStyle(color: medicalTeal),
+            style: TextStyle(color: AppColors.teal),
           ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: medicalTeal,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.teal,
+            foregroundColor: AppColors.white,
           ),
           onPressed: () {
             Navigator.of(context).pop(
@@ -1631,7 +1637,7 @@ class _AddMedicalRecordDialogState
   }
 
   // ==========================================================
-  // PICK FILE - FILE PICKER 13
+  // PICK FILE
   // ==========================================================
 
   Future<void> _pickMedicalFile() async {
@@ -1705,10 +1711,10 @@ class _AddMedicalRecordDialogState
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: medicalTeal,
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: medicalNavy,
+              primary: AppColors.teal,
+              onPrimary: AppColors.white,
+              surface: AppColors.white,
+              onSurface: AppColors.navy,
             ),
           ),
           child: child!,
@@ -1734,7 +1740,7 @@ class _AddMedicalRecordDialogState
           content: Text(
             'Please choose a PDF or image before saving.',
           ),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.error,
         ),
       );
       return;
@@ -1758,20 +1764,20 @@ class _AddMedicalRecordDialogState
     return InputDecoration(
       labelText: label,
       filled: true,
-      fillColor: medicalBackground,
+      fillColor: AppColors.background,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
         borderSide: const BorderSide(
-          color: Color(0xFFDCEAE7),
+          color: AppColors.borderSoft,
         ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
         borderSide: const BorderSide(
-          color: medicalTeal,
+          color: AppColors.teal,
           width: 2,
         ),
       ),
@@ -1791,7 +1797,7 @@ class _AddMedicalRecordDialogState
       title: const Text(
         'Add Medical Record',
         style: TextStyle(
-          color: medicalNavy,
+          color: AppColors.navy,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -1848,17 +1854,17 @@ class _AddMedicalRecordDialogState
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: medicalLightGreen,
+                      color: AppColors.green,
                       borderRadius: BorderRadius.circular(13),
                       border: Border.all(
-                        color: const Color(0xFFD4EAE3),
+                        color: AppColors.borderSoft,
                       ),
                     ),
                     child: Row(
                       children: [
                         const Icon(
                           Icons.calendar_month_outlined,
-                          color: medicalTeal,
+                          color: AppColors.teal,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -1868,14 +1874,14 @@ class _AddMedicalRecordDialogState
                                 '${_selectedDate.month.toString().padLeft(2, '0')}/'
                                 '${_selectedDate.year}',
                             style: const TextStyle(
-                              color: medicalNavy,
+                              color: AppColors.navy,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                         const Icon(
                           Icons.keyboard_arrow_down,
-                          color: medicalTeal,
+                          color: AppColors.teal,
                         ),
                       ],
                     ),
@@ -1893,13 +1899,13 @@ class _AddMedicalRecordDialogState
           onPressed: () => Navigator.of(context).pop(),
           child: const Text(
             'Cancel',
-            style: TextStyle(color: medicalTeal),
+            style: TextStyle(color: AppColors.teal),
           ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: medicalTeal,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.teal,
+            foregroundColor: AppColors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(11),
             ),
@@ -1920,10 +1926,10 @@ class _AddMedicalRecordDialogState
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: medicalLightGreen,
+        color: AppColors.green,
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
-          color: const Color(0xFFD4EAE3),
+          color: AppColors.borderSoft,
         ),
       ),
       child: Column(
@@ -1933,14 +1939,14 @@ class _AddMedicalRecordDialogState
             children: [
               Icon(
                 Icons.attach_file_rounded,
-                color: medicalTeal,
+                color: AppColors.teal,
               ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Attach Medical Report',
                   style: TextStyle(
-                    color: medicalNavy,
+                    color: AppColors.navy,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1955,7 +1961,7 @@ class _AddMedicalRecordDialogState
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Color(0xFF829B99),
+              color: AppColors.detailMuted,
               fontSize: 12,
             ),
           ),
@@ -1972,7 +1978,7 @@ class _AddMedicalRecordDialogState
                     width: 17,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: medicalTeal,
+                      color: AppColors.teal,
                     ),
                   )
                       : const Icon(Icons.upload_file_rounded),
@@ -1984,8 +1990,10 @@ class _AddMedicalRecordDialogState
                         : 'Change File',
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: medicalTeal,
-                    side: const BorderSide(color: medicalTeal),
+                    foregroundColor: AppColors.teal,
+                    side: const BorderSide(
+                      color: AppColors.teal,
+                    ),
                   ),
                 ),
               ),
@@ -1998,7 +2006,7 @@ class _AddMedicalRecordDialogState
                   },
                   icon: const Icon(
                     Icons.close_rounded,
-                    color: Colors.redAccent,
+                    color: AppColors.error,
                   ),
                 ),
               ],
