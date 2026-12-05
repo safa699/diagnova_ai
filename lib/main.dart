@@ -10,9 +10,11 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 import 'firebase_options.dart';
 import 'screens/auth/splash_screen.dart';
 import 'screens/auth/login_screen.dart';
+import 'theme/app_theme.dart';
 
 // Local notification plugin
-final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+final FlutterLocalNotificationsPlugin
+flutterLocalNotificationsPlugin =
 FlutterLocalNotificationsPlugin();
 
 // Android notification channel
@@ -27,7 +29,8 @@ AndroidNotificationChannel(
 // Background message handler
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(
-    RemoteMessage message) async {
+    RemoteMessage message,
+    ) async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
@@ -43,7 +46,6 @@ Future<void> initializeLocalNotifications() async {
     android: androidSettings,
   );
 
-  // FIX: settings is now a named parameter
   await flutterLocalNotificationsPlugin.initialize(
     settings: initializationSettings,
   );
@@ -55,7 +57,9 @@ Future<void> initializeLocalNotifications() async {
 }
 
 // Show notification when app is open
-Future<void> showForegroundNotification(RemoteMessage message) async {
+Future<void> showForegroundNotification(
+    RemoteMessage message,
+    ) async {
   final notification = message.notification;
 
   if (notification == null) return;
@@ -64,7 +68,8 @@ Future<void> showForegroundNotification(RemoteMessage message) async {
   AndroidNotificationDetails(
     'diagnova_notifications',
     'Diagnova Notifications',
-    channelDescription: 'Appointment and important health notifications',
+    channelDescription:
+    'Appointment and important health notifications',
     importance: Importance.max,
     priority: Priority.high,
     icon: '@mipmap/ic_launcher',
@@ -151,7 +156,9 @@ Future<void> initializeFirebaseMessaging() async {
   await FirebaseMessaging.instance.getInitialMessage();
 
   if (initialMessage != null) {
-    debugPrint('App opened from notification: ${initialMessage.data}');
+    debugPrint(
+      'App opened from notification: ${initialMessage.data}',
+    );
   }
 }
 
@@ -188,13 +195,7 @@ class DiagnovaApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Diagnova AI',
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF6F9FC),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF087E8B),
-        ),
-      ),
+      theme: AppTheme.lightTheme,
       home: SplashScreen(
         nextScreen: const LoginScreen(),
       ),
