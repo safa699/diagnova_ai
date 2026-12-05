@@ -181,7 +181,6 @@ class _NavItem extends StatelessWidget {
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
-  // Safe navigation using the root navigator.
   void openPage(BuildContext context, Widget page) {
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
@@ -410,7 +409,7 @@ class DashboardScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // HERO BOARD
+            // HERO BOARD - YOUR HEALTH, OUR PRIORITY
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(18),
@@ -745,81 +744,13 @@ class DashboardScreen extends StatelessWidget {
 
             const SizedBox(height: 19),
 
-            // HEALTH TIP
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFFD4F0EA),
-                    Color(0xFFE4F1FA),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: const Color(0xFFC5E3E5),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    height: 49,
-                    width: 49,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFFFFE39A),
-                          Color(0xFFFFF0C8),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(
-                      Icons.wb_sunny_rounded,
-                      color: Color(0xFFD89513),
-                      size: 29,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Daily Health Tip',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: diagnovaNavy,
-                          ),
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          'Stay hydrated and maintain '
-                              'a healthy daily routine.',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF526E85),
-                            height: 1.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(
-                    Icons.eco_rounded,
-                    color: Color(0xFF258E7D),
-                    size: 32,
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 19),
-
             // HEALTH OVERVIEW - LIVE FIRESTORE COUNTS
             const _HealthOverviewCard(),
+
+            const SizedBox(height: 16),
+
+            // DAILY HEALTH TIP - AUTOMATIC DAILY TIP
+            const _DailyHealthTipCard(),
 
             const SizedBox(height: 15),
           ],
@@ -879,7 +810,8 @@ class _HealthOverviewCard extends StatelessWidget {
                   appointments:
                   appointmentSnapshot.data?.docs.length ?? 0,
                   records: recordsSnapshot.data?.docs.length ?? 0,
-                  symptomChecks: symptomSnapshot.data?.docs.length ?? 0,
+                  symptomChecks:
+                  symptomSnapshot.data?.docs.length ?? 0,
                   isLoading:
                   appointmentSnapshot.connectionState ==
                       ConnectionState.waiting ||
@@ -909,22 +841,25 @@ class _HealthOverviewCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(17),
-
-      // UPDATED BACKGROUND COLOR
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            Color(0xFF102A43),
+            Color(0xFF075B73),
             Color(0xFF087E8B),
-            Color(0xFF13B9B0),
+            Color(0xFF159EAA),
+            Color(0xFF36BDB5),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFF9CCFD4),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: diagnovaNavy.withValues(alpha: 0.12),
+            color: diagnovaNavy.withValues(alpha: 0.09),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -956,7 +891,7 @@ class _HealthOverviewCard extends StatelessWidget {
                     Text(
                       'Health Overview',
                       style: TextStyle(
-                        color: Color(0xEDE4E5FF),
+                        color: diagnovaNavy,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
@@ -996,7 +931,9 @@ class _HealthOverviewCard extends StatelessWidget {
                 ),
             ],
           ),
+
           const SizedBox(height: 17),
+
           Row(
             children: [
               Expanded(
@@ -1030,6 +967,7 @@ class _HealthOverviewCard extends StatelessWidget {
               ),
             ],
           ),
+
           if (hasError) ...[
             const SizedBox(height: 10),
             const Text(
@@ -1069,7 +1007,10 @@ class _OverviewCountItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       constraints: const BoxConstraints(minHeight: 105),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 11),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 7,
+        vertical: 11,
+      ),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(15),
@@ -1077,7 +1018,11 @@ class _OverviewCountItem extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: iconColor, size: 21),
+          Icon(
+            icon,
+            color: iconColor,
+            size: 21,
+          ),
           const SizedBox(height: 7),
           Text(
             '$count',
@@ -1097,6 +1042,199 @@ class _OverviewCountItem extends StatelessWidget {
               color: Color(0xFF526E85),
               fontSize: 9,
               fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// =====================================================
+// DAILY HEALTH TIP CARD
+// =====================================================
+
+class _DailyHealthTipCard extends StatelessWidget {
+  const _DailyHealthTipCard();
+
+  static const List<Map<String, String>> dailyTips = [
+    {
+      'title': 'Stay Hydrated',
+      'tip':
+      'Drink enough water throughout the day to keep your body hydrated.',
+    },
+    {
+      'title': 'Eat Healthy',
+      'tip':
+      'Include fresh fruits and vegetables in your daily meals.',
+    },
+    {
+      'title': 'Stay Active',
+      'tip':
+      'Take a short walk and include regular physical activity in your routine.',
+    },
+    {
+      'title': 'Get Enough Sleep',
+      'tip':
+      'Maintain a regular sleep schedule and give your body enough rest.',
+    },
+    {
+      'title': 'Wash Your Hands',
+      'tip':
+      'Wash your hands regularly to help prevent the spread of germs.',
+    },
+    {
+      'title': 'Take Screen Breaks',
+      'tip':
+      'Give your eyes regular breaks when using phones or computers.',
+    },
+    {
+      'title': 'Eat Balanced Meals',
+      'tip':
+      'Choose a variety of nutritious foods for a balanced diet.',
+    },
+    {
+      'title': 'Manage Stress',
+      'tip':
+      'Take time to relax, breathe deeply, and enjoy activities you like.',
+    },
+    {
+      'title': 'Maintain Good Hygiene',
+      'tip':
+      'Follow daily personal hygiene habits to support your wellbeing.',
+    },
+    {
+      'title': 'Limit Sugary Drinks',
+      'tip':
+      'Choose water more often instead of sugary beverages.',
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    // Calculate the current day of the year.
+    // The tip changes automatically when the date changes.
+    final now = DateTime.now();
+
+    final int dayNumber = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(
+      DateTime(now.year, 1, 1),
+    ).inDays;
+
+    final Map<String, String> todayTip =
+    dailyTips[dayNumber % dailyTips.length];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFFDCEFF4),
+            Color(0xFFE8F1FA),
+            Color(0xFFDDF4F5),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: const Color(0xFFC9E2E9),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: diagnovaNavy.withValues(alpha: 0.07),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            height: 54,
+            width: 54,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFFFFE39A),
+                  Color(0xFFFFF0C8),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(17),
+            ),
+            child: const Icon(
+              Icons.wb_sunny_rounded,
+              color: Color(0xFFD89513),
+              size: 30,
+            ),
+          ),
+
+          const SizedBox(width: 13),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Daily Health Tip',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: diagnovaNavy,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD0EEE8),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'TODAY',
+                        style: TextStyle(
+                          color: Color(0xFF087E78),
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 7),
+
+                Text(
+                  todayTip['title']!,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF087E8B),
+                  ),
+                ),
+
+                const SizedBox(height: 4),
+
+                Text(
+                  todayTip['tip']!,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    height: 1.5,
+                    color: Color(0xFF526E85),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
