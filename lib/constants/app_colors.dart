@@ -21,4 +21,31 @@ class AppColors {
   static const Color success = Color(0xFF2E8B57);
   static const Color warning = Color(0xFFE6A23C);
   static const Color error = Color(0xFFD64545);
+  // AI Assistant specific shades
+  static const Color tealLight = Color(0xFF13B8B0);
+  static const Color tealSoft = Color(0xFFEAF4F4);
+  static const Color tealSurface = Color(0xFFEAF6F5);
+  static const Color appBarSurface = Color(0xFFE6F3F2);
+
+  static const Color drawerBackground = Color(0xFFEAF4F4);
+  static const Color selectedChat = Color(0xFFD5ECE9);
+
+  static const Color textMuted = Color(0xFF66818C);
+  static const Color textLight = Color(0xFF78909C);
+  static const Color textHint = Color(0xFF91A4AE);
+  static const Color textDisclaimer = Color(0xFF8296A1);
+
+  static const Color chatBubble = Color(0xFFFCFEFE);
+  static const Color chatBorder = Color(0xFFE1EFEE);
+  static const Color softBorder = Color(0xFFD8EBE9);
+  static const Color dividerSoft = Color(0xFFD5E8E7);
+  static const Color chipBorder = Color(0xFFCEE4E2);
+
+  static const Color assistantIconBackground = Color(0xFFD5EFEB);
+  static const Color successIndicator = Color(0xFF36A879);
+  static const Color deleteColor = Color(0xFF9A6262);
+
+  static const Color gradientStart = Color(0xFFE1F1EF);
+  static const Color gradientMiddle = Color(0xFFF2F7F9);
+  static const Color gradientEnd = Color(0xFFE6EEF7);
 }
