@@ -14,6 +14,7 @@ import 'package:diagnova_ai/screens/notifications/notifications_screen.dart';
 import 'package:diagnova_ai/screens/ai/ai_assistant_screen.dart';
 import 'package:diagnova_ai/screens/medicine/medicine_reminder_screen.dart';
 import 'package:diagnova_ai/screens/medicine/medicine_store_screen.dart';
+import 'package:diagnova_ai/screens/prescription/scan_prescription_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -299,6 +300,19 @@ class DashboardScreen extends StatelessWidget {
                       openPage(
                         dashboardContext,
                         const MedicalRecordsScreen(),
+                      );
+                    },
+                  ),
+                  _AllServiceTile(
+                    icon: Icons.document_scanner_rounded,
+                    title: 'Prescription Scanner',
+                    subtitle: 'Scan and save your prescription',
+                    color: AppColors.teal,
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      openPage(
+                        dashboardContext,
+                        const ScanPrescriptionScreen(),
                       );
                     },
                   ),
