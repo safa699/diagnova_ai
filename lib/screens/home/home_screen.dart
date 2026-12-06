@@ -61,34 +61,87 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _NavItem(
-                icon: Icons.home_rounded,
-                label: 'Home',
-                selected: selectedIndex == 0,
-                onTap: () => setState(() => selectedIndex = 0),
+            _NavItem(
+              icon: Icons.home_rounded,
+              label: 'Home',
+              selected: selectedIndex == 0,
+              onTap: () => setState(() => selectedIndex = 0),
+            ),
+            _NavItem(
+              icon: Icons.calendar_month_rounded,
+              label: 'Appointments',
+              selected: selectedIndex == 1,
+              onTap: () => setState(() => selectedIndex = 1),
+            ),
+
+            // CENTER PRESCRIPTION SCANNER
+            Expanded(
+              child: InkWell(
+                onTap: () {
+                  Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ScanPrescriptionScreen(),
+                    ),
+                  );
+                },
+                borderRadius: BorderRadius.circular(22),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        height: 43,
+                        width: 43,
+                        decoration: BoxDecoration(
+                          color: AppColors.teal,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.teal.withValues(alpha: 0.25),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.document_scanner_rounded,
+                          color: Colors.white,
+                          size: 23,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Scan',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.teal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              _NavItem(
-                icon: Icons.calendar_month_rounded,
-                label: 'Appointments',
-                selected: selectedIndex == 1,
-                onTap: () => setState(() => selectedIndex = 1),
-              ),
-              _NavItem(
-                icon: Icons.folder_rounded,
-                label: 'Records',
-                selected: selectedIndex == 2,
-                onTap: () => setState(() => selectedIndex = 2),
-              ),
-              _NavItem(
-                icon: Icons.person_rounded,
-                label: 'Profile',
-                selected: selectedIndex == 3,
-                onTap: () => setState(() => selectedIndex = 3),
-              ),
-            ],
-          ),
-        ),
+            ),
+
+            _NavItem(
+              icon: Icons.folder_rounded,
+              label: 'Records',
+              selected: selectedIndex == 2,
+              onTap: () => setState(() => selectedIndex = 2),
+            ),
+            _NavItem(
+              icon: Icons.person_rounded,
+              label: 'Profile',
+              selected: selectedIndex == 3,
+              onTap: () => setState(() => selectedIndex = 3),
+            ),
+          ],
+         ),
+       ),
       ),
     );
   }
@@ -687,17 +740,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
 
                 // NEW: MEDICINE STORE CARD
-                ServiceCard(
-                  title: 'Medicine Store',
-                  subtitle: 'Browse and buy medicines',
-                  icon: Icons.local_pharmacy_rounded,
-                  color: AppColors.serviceGreen,
-                  background: AppColors.green,
-                  onTap: () => openPage(
-                    context,
-                    MedicineStoreScreen(),
-                  ),
-                ),
+
               ],
             ),
 
