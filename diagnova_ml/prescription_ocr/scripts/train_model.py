@@ -202,6 +202,7 @@ class CTCTrainer(tf.keras.Model):
     def call(self, images, training=False):
         return self.recognizer(images, training=training)
 
+
     def calculate_loss(self, images, labels, label_lengths, training):
         logits = self(images, training=training)
 
@@ -219,7 +220,7 @@ class CTCTrainer(tf.keras.Model):
             label_length=label_lengths,
             logit_length=logit_lengths,
             logits_time_major=False,
-            blank_index=tf.shape(logits)[-1] - 1
+            blank_index=logits.shape[-1] - 1
         )
 
         return tf.reduce_mean(losses)
