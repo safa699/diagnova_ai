@@ -270,7 +270,7 @@ class DashboardScreen extends StatelessWidget {
                       Navigator.pop(sheetContext);
                       openPage(
                         dashboardContext,
-                        MedicineStoreScreen(medicine: null, onAddToCart: () {  }, onBuyNow: () {  },),
+                        MedicineStoreScreen(),
                       );
                     },
                   ),
