@@ -270,7 +270,7 @@ class DashboardScreen extends StatelessWidget {
                       Navigator.pop(sheetContext);
                       openPage(
                         dashboardContext,
-                        const MedicineStoreScreen(),
+                        MedicineStoreScreen(medicine: null, onAddToCart: () {  }, onBuyNow: () {  },),
                       );
                     },
                   ),
@@ -681,7 +681,7 @@ class DashboardScreen extends StatelessWidget {
                   background: AppColors.green,
                   onTap: () => openPage(
                     context,
-                    const MedicineStoreScreen(),
+                    MedicineStoreScreen(),
                   ),
                 ),
               ],
@@ -709,7 +709,7 @@ class DashboardScreen extends StatelessWidget {
               subtitle: 'Explore medicines and shop online',
               onTap: () => openPage(
                 context,
-                const MedicineStoreScreen(),
+                MedicineStoreScreen(),
               ),
             ),
 
