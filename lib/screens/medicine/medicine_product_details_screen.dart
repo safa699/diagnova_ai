@@ -1,36 +1,8 @@
 
 import 'package:flutter/material.dart';
+
 import 'package:diagnova_ai/constants/app_colors.dart';
-
-class MedicineItem {
-  final String name;
-  final String brand;
-  final String generic;
-  final String category;
-  final String form;
-  final String strength;
-  final String manufacturer;
-  final String description;
-  final String image;
-  final IconData icon;
-  final Color color;
-  final int price;
-
-  const MedicineItem({
-    required this.name,
-    required this.brand,
-    required this.generic,
-    required this.category,
-    required this.form,
-    required this.strength,
-    required this.manufacturer,
-    required this.description,
-    required this.image,
-    required this.icon,
-    required this.color,
-    required this.price,
-  });
-}
+import 'package:diagnova_ai/data/medicine_catalog_data.dart';
 
 class MedicineProductDetailScreen extends StatelessWidget {
   final MedicineItem medicine;
@@ -66,6 +38,7 @@ class MedicineProductDetailScreen extends StatelessWidget {
               Container(
                 height: 245,
                 width: double.infinity,
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: medicine.color.withValues(alpha: 0.09),
                   borderRadius: BorderRadius.circular(22),
@@ -76,7 +49,7 @@ class MedicineProductDetailScreen extends StatelessWidget {
                   child: Image.asset(
                     medicine.image,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) {
+                    errorBuilder: (_, _, _) {
                       return Center(
                         child: Icon(
                           medicine.icon,
@@ -90,6 +63,26 @@ class MedicineProductDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.aqua,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  medicine.category,
+                  style: const TextStyle(
+                    color: AppColors.teal,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 13),
+
               Text(
                 medicine.name,
                 style: const TextStyle(
@@ -100,86 +93,125 @@ class MedicineProductDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               Text(
-                medicine.generic,
+                medicine.brand,
                 style: const TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 13,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 15),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(17),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(17),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Product Price',
+                        style: TextStyle(
+                          color: AppColors.navy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      'Rs. ${medicine.price}',
+                      style: const TextStyle(
+                        color: AppColors.teal,
+                        fontSize: 23,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 23),
+
+              const Text(
+                'Product Information',
+                style: TextStyle(
+                  color: AppColors.navy,
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 13),
 
-              Text(
-                'Rs. ${medicine.price}',
-                style: const TextStyle(
-                  color: AppColors.teal,
-                  fontSize: 23,
-                  fontWeight: FontWeight.bold,
-                ),
+              _infoCard(
+                icon: Icons.medication_outlined,
+                title: 'Generic Name',
+                value: medicine.generic,
               ),
-              const SizedBox(height: 17),
-
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _InfoChip(
-                    icon: Icons.category_rounded,
-                    label: medicine.category,
-                  ),
-                  _InfoChip(
-                    icon: Icons.medication_rounded,
-                    label: medicine.form,
-                  ),
-                  _InfoChip(
-                    icon: Icons.info_outline_rounded,
-                    label: medicine.strength,
-                  ),
-                ],
+              _infoCard(
+                icon: Icons.science_outlined,
+                title: 'Strength',
+                value: medicine.strength,
+              ),
+              _infoCard(
+                icon: Icons.category_outlined,
+                title: 'Product Form',
+                value: medicine.form,
+              ),
+              _infoCard(
+                icon: Icons.factory_outlined,
+                title: 'Manufacturer',
+                value: medicine.manufacturer,
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 15),
               const Text(
-                'Product Information',
+                'Description',
                 style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
                   color: AppColors.navy,
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 9),
-              Text(
-                medicine.description,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.6,
-                  color: AppColors.bodyText,
+              const SizedBox(height: 10),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Text(
+                  medicine.description,
+                  style: const TextStyle(
+                    color: AppColors.bodyText,
+                    fontSize: 14,
+                    height: 1.6,
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
 
-              _InfoRow(label: 'Brand', value: medicine.brand),
-              _InfoRow(
-                label: 'Manufacturer',
-                value: medicine.manufacturer,
-              ),
-              _InfoRow(label: 'Product form', value: medicine.form),
-              _InfoRow(label: 'Strength', value: medicine.strength),
-
-              const SizedBox(height: 17),
               Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
-                  color: AppColors.aqua,
-                  borderRadius: BorderRadius.circular(14),
+                  color: const Color(0xFFFFF7E8),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: const Color(0xFFF3DFB7),
+                  ),
                 ),
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
-                      Icons.info_outline_rounded,
-                      color: AppColors.teal,
+                      Icons.info_outline,
+                      color: Color(0xFFB7791F),
+                      size: 21,
                     ),
-                    SizedBox(width: 9),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Demo product information and prices. '
@@ -187,8 +219,8 @@ class MedicineProductDetailScreen extends StatelessWidget {
                             'a qualified pharmacist or doctor before '
                             'using any medicine.',
                         style: TextStyle(
-                          color: AppColors.navy,
-                          fontSize: 11,
+                          color: Color(0xFF805B24),
+                          fontSize: 12,
                           height: 1.5,
                         ),
                       ),
@@ -196,68 +228,66 @@ class MedicineProductDetailScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 25),
 
-              const SizedBox(height: 22),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 51,
-                      child: OutlinedButton.icon(
-                        onPressed: onAddToCart,
-                        icon: const Icon(
-                          Icons.add_shopping_cart_rounded,
-                          size: 18,
-                        ),
-                        label: const Text(
-                          'Add to Cart',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.teal,
-                          side: const BorderSide(
-                            color: AppColors.teal,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                        ),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    onAddToCart();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('${medicine.name} added to cart'),
+                        backgroundColor: AppColors.teal,
+                        behavior: SnackBarBehavior.floating,
                       ),
+                    );
+                  },
+                  icon: const Icon(Icons.add_shopping_cart),
+                  label: const Text(
+                    'Add to Cart',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: SizedBox(
-                      height: 51,
-                      child: ElevatedButton.icon(
-                        onPressed: onBuyNow,
-                        icon: const Icon(
-                          Icons.shopping_bag_rounded,
-                          size: 18,
-                        ),
-                        label: const Text(
-                          'Buy Now',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.teal,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                        ),
-                      ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.teal,
+                    side: const BorderSide(
+                      color: AppColors.teal,
+                      width: 1.4,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                ],
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton.icon(
+                  onPressed: onBuyNow,
+                  icon: const Icon(Icons.shopping_bag_outlined),
+                  label: const Text(
+                    'Buy Now',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.teal,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -265,80 +295,57 @@ class MedicineProductDetailScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-class _InfoChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _InfoChip({
-    required this.icon,
-    required this.label,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _infoCard({
+    required IconData icon,
+    required String title,
+    required String value,
+  }) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 11,
-        vertical: 9,
-      ),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.aqua,
-        borderRadius: BorderRadius.circular(11),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.teal),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.navy,
-              fontWeight: FontWeight.w600,
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.aqua,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(
+              icon,
+              color: AppColors.teal,
+              size: 21,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _InfoRow({
-    required this.label,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
+          const SizedBox(width: 13),
           Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-              ),
-            ),
-          ),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: const TextStyle(
-                color: AppColors.navy,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value.isEmpty ? 'Not specified' : value,
+                  style: const TextStyle(
+                    color: AppColors.navy,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
