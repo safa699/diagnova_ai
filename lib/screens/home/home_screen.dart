@@ -1620,6 +1620,7 @@ class DoctorRobot extends StatelessWidget {
 // PROFESSIONAL SERVICE CARD
 // =====================================================
 
+
 class ServiceCard extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -1647,16 +1648,23 @@ class ServiceCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         child: Ink(
           decoration: BoxDecoration(
-            color: Colors.white,
+            gradient: LinearGradient(
+              colors: [
+                background,
+                Color.lerp(background, Colors.white, 0.22)!,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: color.withValues(alpha: 0.13),
+              color: color.withValues(alpha: 0.16),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.navy.withValues(alpha: 0.055),
-                blurRadius: 15,
+                color: color.withValues(alpha: 0.10),
+                blurRadius: 14,
                 offset: const Offset(0, 5),
               ),
             ],
@@ -1674,7 +1682,7 @@ class ServiceCard extends StatelessWidget {
                       height: 49,
                       width: 49,
                       decoration: BoxDecoration(
-                        color: background,
+                        color: Colors.white.withValues(alpha: 0.90),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
@@ -1687,7 +1695,7 @@ class ServiceCard extends StatelessWidget {
                       height: 29,
                       width: 29,
                       decoration: BoxDecoration(
-                        color: background.withValues(alpha: 0.75),
+                        color: Colors.white.withValues(alpha: 0.65),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -1733,6 +1741,7 @@ class ServiceCard extends StatelessWidget {
     );
   }
 }
+
 
 // =====================================================
 // ALL SERVICES TILE
