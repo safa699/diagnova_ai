@@ -95,15 +95,18 @@ class AppColors {
   static const Color heroRobotDecoration = Color(0xFFFFE7A2);
 
   // Dashboard Service Cards
-  static const Color serviceTeal = Color(0xFF087E78);
-  static const Color serviceTealBackground = Color(0xFFD0EEE8);
-  static const Color serviceBlue = Color(0xFF3F61CB);
-  static const Color serviceBlueBackground = Color(0xFFDCE5FF);
-  static const Color servicePurple = Color(0xFF7748B9);
-  static const Color servicePurpleBackground = Color(0xFFE9DDF9);
-  static const Color serviceAquaBackground = Color(0xFFD3EBF0);
-  static const Color serviceGreen = Color(0xFF008D7E);
+  // SERVICE ACCENT COLORS
+  // SERVICE COLORS
+  static const Color serviceTeal = Color(0xFF087E8B);
+  static const Color serviceBlue = Color(0xFF245B8F);
+  static const Color servicePurple = Color(0xFF455A75);
+  static const Color serviceGreen = Color(0xFF236B5B);
 
+// SERVICE BACKGROUNDS
+  static const Color serviceTealBackground = Color(0xFF087E8B);
+  static const Color serviceBlueBackground = Color(0xFF245B8F);
+  static const Color servicePurpleBackground = Color(0xFF455A75);
+  static const Color serviceAquaBackground = Color(0xFF176B78);
   // Medicine Reminder Card
   static const Color medicineGradientStart = Color(0xFFCDEBE5);
   static const Color medicineGradientEnd = Color(0xFFE5F6F2);
