@@ -16,6 +16,10 @@ import 'package:diagnova_ai/screens/medicine/medicine_reminder_screen.dart';
 import 'package:diagnova_ai/screens/medicine/medicine_store_screen.dart';
 import 'package:diagnova_ai/screens/prescription/scan_prescription_screen.dart';
 
+// =====================================================
+// HOME SCREEN
+// =====================================================
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -63,85 +67,85 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-            _NavItem(
-              icon: Icons.home_rounded,
-              label: 'Home',
-              selected: selectedIndex == 0,
-              onTap: () => setState(() => selectedIndex = 0),
-            ),
-            _NavItem(
-              icon: Icons.calendar_month_rounded,
-              label: 'Appointments',
-              selected: selectedIndex == 1,
-              onTap: () => setState(() => selectedIndex = 1),
-            ),
+              _NavItem(
+                icon: Icons.home_rounded,
+                label: 'Home',
+                selected: selectedIndex == 0,
+                onTap: () => setState(() => selectedIndex = 0),
+              ),
+              _NavItem(
+                icon: Icons.calendar_month_rounded,
+                label: 'Appointments',
+                selected: selectedIndex == 1,
+                onTap: () => setState(() => selectedIndex = 1),
+              ),
 
-            // CENTER PRESCRIPTION SCANNER
-            Expanded(
-              child: InkWell(
-                onTap: () {
-                  Navigator.of(context, rootNavigator: true).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ScanPrescriptionScreen(),
+              // CENTER PRESCRIPTION SCANNER
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    Navigator.of(context, rootNavigator: true).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ScanPrescriptionScreen(),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(22),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          height: 43,
+                          width: 43,
+                          decoration: BoxDecoration(
+                            color: AppColors.teal,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.teal.withValues(alpha: 0.25),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.document_scanner_rounded,
+                            color: Colors.white,
+                            size: 23,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Scan',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.teal,
+                          ),
+                        ),
+                      ],
                     ),
-                  );
-                },
-                borderRadius: BorderRadius.circular(22),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        height: 43,
-                        width: 43,
-                        decoration: BoxDecoration(
-                          color: AppColors.teal,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.teal.withValues(alpha: 0.25),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.document_scanner_rounded,
-                          color: Colors.white,
-                          size: 23,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Scan',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.teal,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ),
-            ),
 
-            _NavItem(
-              icon: Icons.folder_rounded,
-              label: 'Records',
-              selected: selectedIndex == 2,
-              onTap: () => setState(() => selectedIndex = 2),
-            ),
-            _NavItem(
-              icon: Icons.person_rounded,
-              label: 'Profile',
-              selected: selectedIndex == 3,
-              onTap: () => setState(() => selectedIndex = 3),
-            ),
-          ],
-         ),
-       ),
+              _NavItem(
+                icon: Icons.folder_rounded,
+                label: 'Records',
+                selected: selectedIndex == 2,
+                onTap: () => setState(() => selectedIndex = 2),
+              ),
+              _NavItem(
+                icon: Icons.person_rounded,
+                label: 'Profile',
+                selected: selectedIndex == 3,
+                onTap: () => setState(() => selectedIndex = 3),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -314,7 +318,6 @@ class DashboardScreen extends StatelessWidget {
                     },
                   ),
 
-                  // NEW: MEDICINE STORE
                   _AllServiceTile(
                     icon: Icons.local_pharmacy_rounded,
                     title: 'Medicine Store',
@@ -356,6 +359,7 @@ class DashboardScreen extends StatelessWidget {
                       );
                     },
                   ),
+
                   _AllServiceTile(
                     icon: Icons.document_scanner_rounded,
                     title: 'Prescription Scanner',
@@ -413,7 +417,10 @@ class DashboardScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // HEADER
+            // ==========================================
+            // HEADER - UNCHANGED
+            // ==========================================
+
             Row(
               children: [
                 Container(
@@ -493,7 +500,10 @@ class DashboardScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // HERO CARD
+            // ==========================================
+            // HERO CARD - UNCHANGED
+            // ==========================================
+
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(18),
@@ -638,9 +648,153 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 24),
+            // ==========================================
+            // EXPLORE OUR SERVICES
+            // ==========================================
 
-            // SERVICES HEADING
+            const SizedBox(height: 25),
+
+            Row(
+              children: [
+                Container(
+                  height: 25,
+                  width: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.teal,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+                const SizedBox(width: 9),
+                const Expanded(
+                  child: Text(
+                    'Explore Our Services',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => showAllServices(context),
+                  child: const Row(
+                    children: [
+                      Text(
+                        'View All',
+                        style: TextStyle(
+                          color: AppColors.teal,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 15,
+                        color: AppColors.teal,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 5),
+
+            const Text(
+              'Everything you need for smarter healthcare.',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.bodyText,
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // SERVICE GRID
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 13,
+              mainAxisSpacing: 13,
+              childAspectRatio: 1.08,
+              children: [
+                ServiceCard(
+                  title: 'Symptom Checker',
+                  subtitle: 'Analyze your symptoms',
+                  icon: Icons.health_and_safety_rounded,
+                  color: AppColors.serviceTeal,
+                  background: AppColors.serviceTealBackground,
+                  onTap: () => openPage(
+                    context,
+                    const SymptomScreen(),
+                  ),
+                ),
+                ServiceCard(
+                  title: 'Find a Doctor',
+                  subtitle: 'Book your appointment',
+                  icon: Icons.calendar_month_rounded,
+                  color: AppColors.serviceBlue,
+                  background: AppColors.serviceBlueBackground,
+                  onTap: () => openPage(
+                    context,
+                    const DoctorFinderScreen(),
+                  ),
+                ),
+                ServiceCard(
+                  title: 'Medical Records',
+                  subtitle: 'Access your health reports',
+                  icon: Icons.folder_copy_rounded,
+                  color: AppColors.servicePurple,
+                  background: AppColors.servicePurpleBackground,
+                  onTap: () => openPage(
+                    context,
+                    const MedicalRecordsScreen(),
+                  ),
+                ),
+                ServiceCard(
+                  title: 'AI Assistant',
+                  subtitle: 'Ask health-related questions',
+                  icon: Icons.smart_toy_rounded,
+                  color: AppColors.teal,
+                  background: AppColors.serviceAquaBackground,
+                  onTap: () => openPage(
+                    context,
+                    const AiAssistantScreen(),
+                  ),
+                ),
+                ServiceCard(
+                  title: 'Prescription Scanner',
+                  subtitle: 'Scan prescriptions with AI',
+                  icon: Icons.document_scanner_rounded,
+                  color: AppColors.serviceTeal,
+                  background: AppColors.serviceTealBackground,
+                  onTap: () => openPage(
+                    context,
+                    const ScanPrescriptionScreen(),
+                  ),
+                ),
+                ServiceCard(
+                  title: 'Medicine Reminder',
+                  subtitle: 'Keep track of your medicines',
+                  icon: Icons.medication_rounded,
+                  color: AppColors.serviceBlue,
+                  background: AppColors.serviceBlueBackground,
+                  onTap: () => openPage(
+                    context,
+                    const MedicineReminderScreen(),
+                  ),
+                ),
+              ],
+            ),
+
+            // ==========================================
+            // QUICK ACCESS
+            // ==========================================
+
+            const SizedBox(height: 27),
+
             Row(
               children: [
                 Container(
@@ -652,142 +806,64 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 9),
-                const Expanded(
-                  child: Text(
-                    'Our Services',
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.navy,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => showAllServices(context),
-                  child: const Row(
-                    children: [
-                      Text(
-                        'See All',
-                        style: TextStyle(
-                          color: AppColors.teal,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(width: 4),
-                      Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        size: 12,
-                        color: AppColors.teal,
-                      ),
-                    ],
+                const Text(
+                  'Quick Access',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.navy,
                   ),
                 ),
               ],
             ),
 
-            const SizedBox(height: 14),
+            const SizedBox(height: 5),
 
-            // SERVICE GRID
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 1.35,
-              children: [
-                ServiceCard(
-                  title: 'Symptom Checker',
-                  subtitle: 'Check your symptoms',
-                  icon: Icons.medical_services_rounded,
-                  color: AppColors.serviceTeal,
-                  background: AppColors.serviceTealBackground,
-                  onTap: () => openPage(context, const SymptomScreen()),
-                ),
-                ServiceCard(
-                  title: 'Appointments',
-                  subtitle: 'Book a doctor',
-                  icon: Icons.calendar_month_rounded,
-                  color: AppColors.serviceBlue,
-                  background: AppColors.serviceBlueBackground,
-                  onTap: () => openPage(
-                    context,
-                    const DoctorFinderScreen(),
-                  ),
-                ),
-                ServiceCard(
-                  title: 'Medical Records',
-                  subtitle: 'Manage your reports',
-                  icon: Icons.folder_rounded,
-                  color: AppColors.servicePurple,
-                  background: AppColors.servicePurpleBackground,
-                  onTap: () => openPage(
-                    context,
-                    const MedicalRecordsScreen(),
-                  ),
-                ),
-                ServiceCard(
-                  title: 'AI Assistant',
-                  subtitle: 'Health guidance',
-                  icon: Icons.smart_toy_rounded,
-                  color: AppColors.teal,
-                  background: AppColors.serviceAquaBackground,
-                  onTap: () => openPage(
-                    context,
-                    const AiAssistantScreen(),
-                  ),
-                ),
-
-                // NEW: MEDICINE STORE CARD
-
-              ],
-            ),
-
-            const SizedBox(height: 13),
-
-            // MEDICINE REMINDER
-            _DashboardWideTile(
-              icon: Icons.medication_rounded,
-              title: 'Medicine Reminder',
-              subtitle: 'Manage medicines and daily reminders',
-              onTap: () => openPage(
-                context,
-                const MedicineReminderScreen(),
+            const Text(
+              'Your frequently used healthcare options.',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.bodyText,
               ),
             ),
 
-            const SizedBox(height: 13),
+            const SizedBox(height: 15),
 
-            // NEW: MEDICINE STORE WIDE TILE
-            _DashboardWideTile(
-              icon: Icons.local_pharmacy_rounded,
-              title: 'Medicine Store',
-              subtitle: 'Explore medicines and shop online',
-              onTap: () => openPage(
-                context,
-                MedicineStoreScreen(),
-              ),
-            ),
-
-            const SizedBox(height: 13),
-
-            // MY APPOINTMENTS
             _DashboardWideTile(
               icon: Icons.event_available_rounded,
               title: 'My Appointments',
-              subtitle: 'View your saved bookings',
+              subtitle: 'View your booked doctor appointments',
               onTap: () => openPage(
                 context,
                 const MyAppointmentsScreen(),
               ),
             ),
 
-            const SizedBox(height: 19),
+            const SizedBox(height: 12),
+
+            _DashboardWideTile(
+              icon: Icons.local_pharmacy_rounded,
+              title: 'Medicine Store',
+              subtitle: 'Explore medicines and product details',
+              onTap: () => openPage(
+                context,
+                MedicineStoreScreen(),
+              ),
+            ),
+
+            // ==========================================
+            // HEALTH OVERVIEW
+            // ==========================================
+
+            const SizedBox(height: 22),
 
             const _HealthOverviewCard(),
 
-            const SizedBox(height: 16),
+            // ==========================================
+            // DAILY HEALTH TIP
+            // ==========================================
+
+            const SizedBox(height: 18),
 
             const _DailyHealthTipCard(),
 
@@ -818,76 +894,79 @@ class _DashboardWideTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [
-              AppColors.medicineGradientStart,
-              AppColors.medicineGradientEnd,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [
+                AppColors.medicineGradientStart,
+                AppColors.medicineGradientEnd,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.medicineBorder),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.navy.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
             ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.medicineBorder),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.navy.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              height: 50,
-              width: 50,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+          child: Row(
+            children: [
+              Container(
+                height: 50,
+                width: 50,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(
+                  icon,
+                  color: AppColors.serviceGreen,
+                  size: 28,
+                ),
               ),
-              child: Icon(
-                icon,
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.bodyText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 15,
                 color: AppColors.serviceGreen,
-                size: 28,
               ),
-            ),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.navy,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.bodyText,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 15,
-              color: AppColors.serviceGreen,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1379,7 +1458,7 @@ class _CircleDecoration extends StatelessWidget {
 }
 
 // =====================================================
-// DOCTOR ROBOT
+// DOCTOR ROBOT - UNCHANGED
 // =====================================================
 
 class DoctorRobot extends StatelessWidget {
@@ -1538,7 +1617,7 @@ class DoctorRobot extends StatelessWidget {
 }
 
 // =====================================================
-// SERVICE CARD
+// PROFESSIONAL SERVICE CARD
 // =====================================================
 
 class ServiceCard extends StatelessWidget {
@@ -1565,45 +1644,61 @@ class ServiceCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(12),
+        borderRadius: BorderRadius.circular(22),
+        child: Ink(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                background,
-                Color.lerp(background, Colors.white, 0.30)!,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: color.withValues(alpha: 0.13),
+              width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: color.withValues(alpha: 0.11),
-                blurRadius: 13,
+                color: AppColors.navy.withValues(alpha: 0.055),
+                blurRadius: 15,
                 offset: const Offset(0, 5),
               ),
             ],
           ),
-          child: Row(
-            children: [
-              Container(
-                height: 44,
-                width: 44,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      height: 49,
+                      width: 49,
+                      decoration: BoxDecoration(
+                        color: background,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(
+                        icon,
+                        color: color,
+                        size: 27,
+                      ),
+                    ),
+                    Container(
+                      height: 29,
+                      width: 29,
+                      decoration: BoxDecoration(
+                        color: background.withValues(alpha: 0.75),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.arrow_outward_rounded,
+                        color: color,
+                        size: 15,
+                      ),
+                    ),
+                  ],
                 ),
-                child: Icon(icon, color: color, size: 26),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -1611,7 +1706,7 @@ class ServiceCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: AppColors.navy,
                         height: 1.25,
@@ -1624,18 +1719,14 @@ class ServiceCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 10,
+                        height: 1.35,
                         color: AppColors.bodyText,
                       ),
                     ),
                   ],
                 ),
-              ),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 11,
-                color: color,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
