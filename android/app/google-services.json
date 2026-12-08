@@ -12,7 +12,20 @@
           "package_name": "com.example.diagnova_ai"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "992775013308-pt8ca97ef27eobscr13fi9nkvsddl7qs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.diagnova_ai",
+            "certificate_hash": "8810b17d75b80448b333dee1751d86cb01128edd"
+          }
+        },
+        {
+          "client_id": "992775013308-jejbc3q60t6g36nbhjm4pm4jl6nq0hu6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAUVrBdXaqkxJsHz2uLBnreuOfupGkeDqI"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "992775013308-jejbc3q60t6g36nbhjm4pm4jl6nq0hu6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "992775013308-smkasdobs83c2qf2g787k5uo511nef56.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.diagnovaAi"
+              }
+            }
+          ]
         }
       }
     }
