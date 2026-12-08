@@ -377,13 +377,11 @@ class _LoginScreenState extends State<LoginScreen> {
             : Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text(
-              'G',
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF4285F4),
-              ),
+            Image.network(
+              'https://developers.google.com/identity/images/g-logo.png',
+              width: 25,
+              height: 25,
+              fit: BoxFit.contain,
             ),
             const SizedBox(width: 12),
             const Text(
