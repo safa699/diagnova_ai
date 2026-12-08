@@ -1181,29 +1181,33 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               ),
             ),
 
-            // Message input
+
+// Message input
             Container(
-              padding: const EdgeInsets.fromLTRB(
-                13,
-                11,
-                13,
-                9,
-              ),
-              decoration: const BoxDecoration(
+              padding: const EdgeInsets.fromLTRB(13, 12, 13, 9),
+              decoration: BoxDecoration(
                 color: AppColors.chatBubble,
-                border: Border(
+                border: const Border(
                   top: BorderSide(
                     color: AppColors.dividerSoft,
+                    width: 1,
                   ),
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.navy.withValues(alpha: 0.035),
+                    blurRadius: 10,
+                    offset: const Offset(0, -3),
+                  ),
+                ],
               ),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
                     child: TextField(
                       controller: messageController,
-                      textCapitalization:
-                      TextCapitalization.sentences,
+                      textCapitalization: TextCapitalization.sentences,
                       minLines: 1,
                       maxLines: 4,
                       decoration: InputDecoration(
@@ -1212,36 +1216,61 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           color: AppColors.textHint,
                           fontSize: 13,
                         ),
+                        prefixIcon: const Icon(
+                          Icons.chat_outlined,
+                          color: AppColors.teal,
+                          size: 21,
+                        ),
                         filled: true,
                         fillColor: AppColors.background,
-                        contentPadding:
-                        const EdgeInsets.symmetric(
-                          horizontal: 17,
-                          vertical: 14,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 15,
                         ),
+
+                        // Normal border
                         border: OutlineInputBorder(
-                          borderRadius:
-                          BorderRadius.circular(25),
-                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(22),
+                          borderSide: BorderSide(
+                            color: AppColors.softBorder,
+                            width: 1.2,
+                          ),
                         ),
+
+                        // Enabled border
                         enabledBorder: OutlineInputBorder(
-                          borderRadius:
-                          BorderRadius.circular(25),
-                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(22),
+                          borderSide: BorderSide(
+                            color: AppColors.softBorder,
+                            width: 1.2,
+                          ),
                         ),
+
+                        // Focused border
                         focusedBorder: OutlineInputBorder(
-                          borderRadius:
-                          BorderRadius.circular(25),
+                          borderRadius: BorderRadius.circular(22),
                           borderSide: const BorderSide(
                             color: AppColors.teal,
-                            width: 1.3,
+                            width: 1.7,
+                          ),
+                        ),
+
+                        // Error border
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(22),
+                          borderSide: const BorderSide(
+                            color: AppColors.error,
+                            width: 1.2,
                           ),
                         ),
                       ),
                       onSubmitted: (_) => sendMessage(),
                     ),
                   ),
-                  const SizedBox(width: 9),
+
+                  const SizedBox(width: 10),
+
+                  // Send button
                   Container(
                     width: 49,
                     height: 49,
@@ -1251,14 +1280,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           AppColors.tealLight,
                           AppColors.teal,
                         ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(17),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.teal.withValues(
-                            alpha: 0.2,
-                          ),
-                          blurRadius: 9,
+                          color: AppColors.teal.withValues(alpha: 0.22),
+                          blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
                       ],
@@ -1273,6 +1302,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     )
                         : IconButton(
                       onPressed: sendMessage,
+                      tooltip: 'Send message',
                       icon: const Icon(
                         Icons.send_rounded,
                         color: AppColors.white,
@@ -1283,6 +1313,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 ],
               ),
             ),
+
 
             // Medical disclaimer
             Container(
