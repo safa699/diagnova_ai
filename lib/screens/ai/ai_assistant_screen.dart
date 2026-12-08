@@ -845,58 +845,147 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   // CHAT BUBBLE
   // =====================================================
 
-  Widget buildMessageBubble(
-      Map<String, dynamic> message,
-      ) {
+
+  Widget buildMessageBubble(Map<String, dynamic> message) {
     final isUser = message['isUser'] == true;
 
-    return Align(
-      alignment: isUser
-          ? Alignment.centerRight
-          : Alignment.centerLeft,
-      child: Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.80,
-        ),
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-        decoration: BoxDecoration(
-          color: isUser
-              ? AppColors.teal
-              : AppColors.chatBubble,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(19),
-            topRight: const Radius.circular(19),
-            bottomLeft: Radius.circular(isUser ? 19 : 5),
-            bottomRight: Radius.circular(isUser ? 5 : 19),
-          ),
-          border: isUser
-              ? null
-              : Border.all(color: AppColors.chatBorder),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.navy.withValues(alpha: 0.06),
-              blurRadius: 9,
-              offset: const Offset(0, 3),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Row(
+        mainAxisAlignment:
+        isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!isUser) ...[
+            Container(
+              height: 36,
+              width: 36,
+              decoration: BoxDecoration(
+                color: AppColors.tealSurface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.softBorder,
+                ),
+              ),
+              child: const Icon(
+                Icons.smart_toy_rounded,
+                color: AppColors.teal,
+                size: 21,
+              ),
             ),
+            const SizedBox(width: 9),
           ],
-        ),
-        child: Text(
-          message['message'].toString(),
-          style: TextStyle(
-            fontSize: 14,
-            height: 1.55,
-            color: isUser
-                ? AppColors.white
-                : AppColors.navy,
+
+          Flexible(
+            child: Container(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * 0.76,
+              ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 13,
+              ),
+              decoration: BoxDecoration(
+                gradient: isUser
+                    ? const LinearGradient(
+                  colors: [
+                    AppColors.tealLight,
+                    AppColors.teal,
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+                    : null,
+                color: isUser ? null : Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(isUser ? 19 : 5),
+                  topRight: const Radius.circular(19),
+                  bottomLeft: const Radius.circular(19),
+                  bottomRight: Radius.circular(isUser ? 5 : 19),
+                ),
+                border: isUser
+                    ? null
+                    : Border.all(
+                  color: AppColors.chatBorder,
+                  width: 1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.navy.withValues(alpha: 0.055),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (!isUser) ...[
+                    Row(
+                      children: [
+                        const Text(
+                          'Diagnova AI',
+                          style: TextStyle(
+                            color: AppColors.teal,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.tealSurface,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            'Assistant',
+                            style: TextStyle(
+                              color: AppColors.teal,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 9),
+                  ],
+
+                  Text(
+                    message['message']?.toString() ?? '',
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.6,
+                      color: isUser ? Colors.white : AppColors.navy,
+                    ),
+                  ),
+
+                  if (isUser) ...[
+                    const SizedBox(height: 5),
+                    const Align(
+                      alignment: Alignment.centerRight,
+                      child: Icon(
+                        Icons.done_all_rounded,
+                        color: Colors.white70,
+                        size: 15,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
+
+          if (isUser) const SizedBox(width: 3),
+        ],
       ),
     );
   }
+
 
   // =====================================================
   // DISPOSE
