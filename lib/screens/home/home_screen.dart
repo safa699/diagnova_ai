@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -722,6 +721,7 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 ServiceCard(
                   title: 'Symptom Checker',
+                  favoriteId: 'symptom_checker',
                   subtitle: 'Analyze your symptoms',
                   icon: Icons.health_and_safety_rounded,
                   color: AppColors.serviceTeal,
@@ -733,6 +733,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 ServiceCard(
                   title: 'Find a Doctor',
+                  favoriteId: 'find_doctor',
                   subtitle: 'Book your appointment',
                   icon: Icons.calendar_month_rounded,
                   color: AppColors.serviceBlue,
@@ -744,6 +745,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 ServiceCard(
                   title: 'Medical Records',
+                  favoriteId: 'medical_records',
                   subtitle: 'Access your health reports',
                   icon: Icons.folder_copy_rounded,
                   color: AppColors.servicePurple,
@@ -755,6 +757,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 ServiceCard(
                   title: 'AI Assistant',
+                  favoriteId: 'ai_assistant',
                   subtitle: 'Ask health-related questions',
                   icon: Icons.smart_toy_rounded,
                   color: AppColors.teal,
@@ -766,6 +769,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 ServiceCard(
                   title: 'Prescription Scanner',
+                  favoriteId: 'prescription_scanner',
                   subtitle: 'Scan prescriptions with AI',
                   icon: Icons.document_scanner_rounded,
                   color: AppColors.serviceTeal,
@@ -777,6 +781,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 ServiceCard(
                   title: 'Medicine Reminder',
+                  favoriteId: 'medicine_reminder',
                   subtitle: 'Keep track of your medicines',
                   icon: Icons.medication_rounded,
                   color: AppColors.serviceBlue,
@@ -852,10 +857,55 @@ class DashboardScreen extends StatelessWidget {
             ),
 
             // ==========================================
+            // MY FAVORITES
+            // ==========================================
+
+            const SizedBox(height: 27),
+
+            const _SectionHeading(
+              title: 'My Favorites',
+              subtitle: 'Your saved healthcare services.',
+            ),
+
+            const SizedBox(height: 15),
+
+            _FavoritesSection(
+              onOpen: (serviceId) {
+                switch (serviceId) {
+                  case 'symptom_checker':
+                    openPage(context, const SymptomScreen());
+                    break;
+                  case 'find_doctor':
+                    openPage(context, const DoctorFinderScreen());
+                    break;
+                  case 'medical_records':
+                    openPage(context, const MedicalRecordsScreen());
+                    break;
+                  case 'ai_assistant':
+                    openPage(context, const AiAssistantScreen());
+                    break;
+                  case 'prescription_scanner':
+                    openPage(context, const ScanPrescriptionScreen());
+                    break;
+                  case 'medicine_reminder':
+                    openPage(context, const MedicineReminderScreen());
+                    break;
+                }
+              },
+            ),
+
+            // ==========================================
             // HEALTH OVERVIEW
             // ==========================================
 
-            const SizedBox(height: 22),
+            const SizedBox(height: 25),
+
+            const _SectionHeading(
+              title: 'Health Overview',
+              subtitle: 'A summary of your health activity.',
+            ),
+
+            const SizedBox(height: 15),
 
             const _HealthOverviewCard(),
 
@@ -974,6 +1024,305 @@ class _DashboardWideTile extends StatelessWidget {
 }
 
 // =====================================================
+// REUSABLE DASHBOARD SECTION HEADING
+// =====================================================
+
+class _SectionHeading extends StatelessWidget {
+  final String title;
+  final String subtitle;
+
+  const _SectionHeading({
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              height: 24,
+              width: 4,
+              decoration: BoxDecoration(
+                color: AppColors.teal,
+                borderRadius: BorderRadius.circular(5),
+              ),
+            ),
+            const SizedBox(width: 9),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppColors.navy,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.bodyText,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// =====================================================
+// MY FAVORITES SECTION
+// =====================================================
+
+class _FavoritesSection extends StatelessWidget {
+  final ValueChanged<String> onOpen;
+
+  const _FavoritesSection({required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return const _EmptyFavoritesCard();
+    }
+
+    final favoritesStream = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('favorites')
+        .orderBy('createdAt', descending: true)
+        .snapshots();
+
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: favoritesStream,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const _FavoritesMessage(
+            icon: Icons.cloud_off_rounded,
+            message: 'Favorites could not be loaded. Please try again.',
+          );
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 22),
+            child: Center(
+              child: SizedBox(
+                height: 24,
+                width: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: AppColors.teal,
+                ),
+              ),
+            ),
+          );
+        }
+
+        final favorites = snapshot.data?.docs ?? [];
+
+        if (favorites.isEmpty) {
+          return const _EmptyFavoritesCard();
+        }
+
+        return Column(
+          children: favorites.map((document) {
+            final data = document.data();
+            final serviceId = data['serviceId']?.toString() ?? document.id;
+            final title = data['title']?.toString() ?? 'Saved service';
+            final subtitle = data['subtitle']?.toString() ?? '';
+            final iconCode = data['iconCodePoint'] as int? ??
+                Icons.favorite_rounded.codePoint;
+            final colorValue = data['colorValue'] as int? ??
+                AppColors.teal.toARGB32();
+            final color = Color(colorValue);
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(17),
+                child: InkWell(
+                  onTap: () => onOpen(serviceId),
+                  borderRadius: BorderRadius.circular(17),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(
+                        color: color.withValues(alpha: 0.18),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.navy.withValues(alpha: 0.035),
+                          blurRadius: 9,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          height: 45,
+                          width: 45,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE7F5F4),
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Icon(
+                            IconData(
+                              iconCode,
+                              fontFamily: 'MaterialIcons',
+                            ),
+                            color: color,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.navy,
+                                ),
+                              ),
+                              if (subtitle.isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  subtitle,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.bodyText,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          color: AppColors.teal,
+                          size: 14,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+}
+
+class _EmptyFavoritesCard extends StatelessWidget {
+  const _EmptyFavoritesCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 19),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.82),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: AppColors.teal.withValues(alpha: 0.16),
+        ),
+      ),
+      child: const Row(
+        children: [
+          Icon(
+            Icons.favorite_border_rounded,
+            color: AppColors.teal,
+            size: 27,
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'No favorites yet',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.navy,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Tap the heart on any service card to save it here.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.4,
+                    color: AppColors.bodyText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FavoritesMessage extends StatelessWidget {
+  final IconData icon;
+  final String message;
+
+  const _FavoritesMessage({
+    required this.icon,
+    required this.message,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.navBorder),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: AppColors.teal),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: AppColors.bodyText,
+                fontSize: 11,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// =====================================================
 // HEALTH OVERVIEW CARD
 // =====================================================
 
@@ -1083,42 +1432,14 @@ class _HealthOverviewCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                height: 42,
-                width: 42,
-                decoration: BoxDecoration(
-                  color: AppColors.aqua,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: const Icon(
-                  Icons.health_and_safety_rounded,
-                  color: AppColors.teal,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 11),
               const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Health Overview',
-                      style: TextStyle(
-                        color: AppColors.overviewTitle,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 3),
-                    Text(
-                      'A summary of your health activity',
-                      style: TextStyle(
-                        color: AppColors.overviewTitle,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'Your health activity',
+                  style: TextStyle(
+                    color: AppColors.overviewTitle,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               if (isLoading)
@@ -1376,7 +1697,7 @@ class _DailyHealthTipCard extends StatelessWidget {
                   children: [
                     const Expanded(
                       child: Text(
-                        'Daily Health Tip',
+                        'Daily Tip',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -1628,6 +1949,7 @@ class ServiceCard extends StatelessWidget {
   final Color color;
   final Color background;
   final VoidCallback onTap;
+  final String favoriteId;
 
   const ServiceCard({
     super.key,
@@ -1637,10 +1959,40 @@ class ServiceCard extends StatelessWidget {
     required this.color,
     required this.background,
     required this.onTap,
+    required this.favoriteId,
   });
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return _buildCard(context, false, null);
+    }
+
+    final favoriteRef = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('favorites')
+        .doc(favoriteId);
+
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: favoriteRef.snapshots(),
+      builder: (context, snapshot) {
+        return _buildCard(
+          context,
+          snapshot.data?.exists ?? false,
+          favoriteRef,
+        );
+      },
+    );
+  }
+
+  Widget _buildCard(
+      BuildContext context,
+      bool isFavorite,
+      DocumentReference<Map<String, dynamic>>? favoriteRef,
+      ) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1691,17 +2043,50 @@ class ServiceCard extends StatelessWidget {
                         size: 27,
                       ),
                     ),
-                    Container(
-                      height: 29,
-                      width: 29,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.65),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.arrow_outward_rounded,
-                        color: color,
-                        size: 15,
+                    Material(
+                      color: Colors.white.withValues(alpha: 0.75),
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: favoriteRef == null
+                            ? null
+                            : () async {
+                          try {
+                            if (isFavorite) {
+                              await favoriteRef.delete();
+                            } else {
+                              await favoriteRef.set({
+                                'serviceId': favoriteId,
+                                'title': title,
+                                'subtitle': subtitle,
+                                'iconCodePoint': icon.codePoint,
+                                'colorValue': color.toARGB32(),
+                                'backgroundValue': background.toARGB32(),
+                                'createdAt': FieldValue.serverTimestamp(),
+                              });
+                            }
+                          } catch (error) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Could not update favorites: $error',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        child: SizedBox(
+                          height: 34,
+                          width: 34,
+                          child: Icon(
+                            isFavorite
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            color: isFavorite ? Colors.redAccent : color,
+                            size: 19,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -1741,7 +2126,6 @@ class ServiceCard extends StatelessWidget {
     );
   }
 }
-
 
 // =====================================================
 // ALL SERVICES TILE
