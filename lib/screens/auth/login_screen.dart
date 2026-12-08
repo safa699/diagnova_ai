@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import 'package:diagnova_ai/constants/app_colors.dart';
 import 'package:diagnova_ai/widgets/custom_button.dart';
@@ -25,6 +26,10 @@ class _LoginScreenState extends State<LoginScreen> {
   bool hidePassword = true;
   bool isLoading = false;
   bool isResetLoading = false;
+  bool isGoogleLoading = false;
+
+  // Google Sign-In initialization
+  static Future<void>? _googleInitialization;
 
   @override
   void dispose() {
@@ -43,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // Firebase Login
+  // Firebase Email/Password Login
   Future<void> login() async {
     final email = emailController.text.trim();
     final password = passwordController.text;
@@ -123,6 +128,82 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         setState(() {
           isLoading = false;
+        });
+      }
+    }
+  }
+
+  // Google Sign-In with Firebase Authentication
+  Future<void> signInWithGoogle() async {
+    if (isGoogleLoading || isLoading) return;
+
+    setState(() {
+      isGoogleLoading = true;
+    });
+
+    try {
+      // Initialize Google Sign-In only once
+      await (_googleInitialization ??=
+          GoogleSignIn.instance.initialize());
+
+      // Open Google account selection
+      final GoogleSignInAccount googleUser =
+      await GoogleSignIn.instance.authenticate();
+
+      // Get Google authentication token
+      final GoogleSignInAuthentication googleAuth =
+          googleUser.authentication;
+
+      final String? idToken = googleAuth.idToken;
+
+      if (idToken == null) {
+        throw Exception('Google ID token is missing.');
+      }
+
+      // Create Firebase credential
+      final OAuthCredential credential =
+      GoogleAuthProvider.credential(
+        idToken: idToken,
+      );
+
+      // Sign in with Firebase
+      await FirebaseAuth.instance.signInWithCredential(
+        credential,
+      );
+
+      if (!mounted) return;
+
+      showMessage('Google login successful!');
+
+      // Navigate to Home Screen
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const HomeScreen(),
+        ),
+            (route) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Google Firebase error: ${e.code}');
+
+      if (mounted) {
+        showMessage(
+          e.message ?? 'Google authentication failed.',
+        );
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Google Sign-In error: $e');
+      debugPrint('$stackTrace');
+
+      if (mounted) {
+        showMessage(
+          'Google Sign-In failed. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isGoogleLoading = false;
         });
       }
     }
@@ -229,6 +310,92 @@ class _LoginScreenState extends State<LoginScreen> {
           },
         )
             : null,
+      ),
+    );
+  }
+
+  // OR Divider
+  Widget buildOrDivider() {
+    return Row(
+      children: [
+        const Expanded(
+          child: Divider(
+            color: Color(0xFFD8E2E8),
+            thickness: 1,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: Text(
+            'OR',
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const Expanded(
+          child: Divider(
+            color: Color(0xFFD8E2E8),
+            thickness: 1,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Google Sign-In Button
+  Widget buildGoogleButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 58,
+      child: OutlinedButton(
+        onPressed: (isGoogleLoading || isLoading)
+            ? null
+            : signInWithGoogle,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: AppColors.navy,
+          side: const BorderSide(
+            color: AppColors.teal,
+            width: 1.4,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        child: isGoogleLoading
+            ? const SizedBox(
+          height: 23,
+          width: 23,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: AppColors.teal,
+          ),
+        )
+            : Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              'G',
+              style: TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF4285F4),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Continue with Google',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.navy,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -389,16 +556,30 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         const SizedBox(height: 15),
 
-                        // Reusable Login Button
+                        // Existing Login Button
                         CustomButton(
                           text: 'Login',
-                          onPressed: isLoading ? null : login,
+                          onPressed:
+                          (isLoading || isGoogleLoading)
+                              ? null
+                              : login,
                           isLoading: isLoading,
                           height: 58,
                         ),
 
+                        const SizedBox(height: 25),
+
+                        // OR Divider
+                        buildOrDivider(),
+
+                        const SizedBox(height: 25),
+
+                        // Google Sign-In Option
+                        buildGoogleButton(),
+
                         const SizedBox(height: 38),
 
+                        // Existing Sign Up Section
                         Center(
                           child: Wrap(
                             alignment: WrapAlignment.center,
