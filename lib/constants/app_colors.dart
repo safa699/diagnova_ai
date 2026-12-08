@@ -97,16 +97,23 @@ class AppColors {
   // Dashboard Service Cards
   // SERVICE ACCENT COLORS
   // SERVICE COLORS
+  // SERVICE ACCENT COLORS
   static const Color serviceTeal = Color(0xFF087E8B);
-  static const Color serviceBlue = Color(0xFF245B8F);
-  static const Color servicePurple = Color(0xFF455A75);
-  static const Color serviceGreen = Color(0xFF236B5B);
+  static const Color serviceBlue = Color(0xFF315F91);
+  static const Color servicePurple = Color(0xFF53677F);
+  static const Color serviceGreen = Color(0xFF397653);
 
-// SERVICE BACKGROUNDS
-  static const Color serviceTealBackground = Color(0xFF087E8B);
-  static const Color serviceBlueBackground = Color(0xFF245B8F);
-  static const Color servicePurpleBackground = Color(0xFF455A75);
-  static const Color serviceAquaBackground = Color(0xFF176B78);
+// SERVICE BACKGROUND COLORS
+  static const Color serviceTealBackground = Color(0xFF8FC9BE);
+  static const Color serviceBlueBackground = Color(0xFF91B5D8);
+  static const Color servicePurpleBackground = Color(0xFFA5B2C3);
+  static const Color serviceAquaBackground = Color(0xFF83B9C5);
+  static const Color serviceScannerBackground = Color(0xFF9DC5A7);
+  static const Color serviceReminderBackground = Color(0xFFA3ADD3);
+// EXTRA SERVICE BACKGROUNDS
+
+
+
   // Medicine Reminder Card
   static const Color medicineGradientStart = Color(0xFFCDEBE5);
   static const Color medicineGradientEnd = Color(0xFFE5F6F2);
