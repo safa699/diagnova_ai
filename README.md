@@ -11,9 +11,22 @@
 <img src="https://img.shields.io/badge/Firebase-Backend-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" />
 <img src="https://img.shields.io/badge/ML-On--Device%20Models-087E8B?style=for-the-badge" />
 
-[GitHub Repository](https://github.com/safa699/Diagnova_ai) • [Developer GitHub](https://github.com/safa699) • [LinkedIn](https://www.linkedin.com/in/safa-waseem-b67417421/)
+
+<div align="center">
+
+<a href="https://github.com/safa699/Diagnova_ai">
+  <img src="https://img.shields.io/badge/PROJECT%20REPOSITORY-102A43?style=for-the-badge&logo=github&logoColor=white" alt="Project Repository"/>
+</a>
+<a href="https://github.com/safa699">
+  <img src="https://img.shields.io/badge/DEVELOPER%20GITHUB-087E8B?style=for-the-badge&logo=github&logoColor=white" alt="Developer GitHub"/>
+</a>
+<a href="https://www.linkedin.com/in/safa-waseem-b67417421/">
+  <img src="https://img.shields.io/badge/LINKEDIN-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/>
+</a>
 
 </div>
+
+
 
 ---
 
