@@ -1,230 +1,184 @@
+<div align="center">
+
 # 🩺 Diagnova AI
-### Your Smart Healthcare Companion
 
-**Diagnova AI** is a Flutter-based healthcare application designed to make basic healthcare assistance more accessible through Artificial Intelligence, symptom assessment, medical record management, appointment management, and an AI-powered health assistant.
+### Your Health, Our Priority.
 
-The application combines **Flutter, Firebase, and custom offline machine learning models** to provide a smart and user-friendly healthcare experience.
+**An AI-powered healthcare companion built with Flutter, Firebase, and on-device machine learning.**
 
----
+<img src="https://img.shields.io/badge/Flutter-Mobile%20App-02569B?style=for-the-badge&logo=flutter&logoColor=white" />
+<img src="https://img.shields.io/badge/Dart-Language-0175C2?style=for-the-badge&logo=dart&logoColor=white" />
+<img src="https://img.shields.io/badge/Firebase-Backend-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" />
+<img src="https://img.shields.io/badge/ML-On--Device%20Models-087E8B?style=for-the-badge" />
 
-## 📌 Table of Contents
+[GitHub Repository](https://github.com/safa699/Diagnova_ai) • [Developer GitHub](https://github.com/safa699) • [LinkedIn](https://www.linkedin.com/in/safa-waseem-b67417421/)
 
-- [About the Project](#-about-the-project)
-- [Key Features](#-key-features)
-- [AI and Machine Learning](#-ai-and-machine-learning)
-- [Technology Stack](#-technology-stack)
-- [Application Architecture](#-application-architecture)
-- [Firebase Integration](#-firebase-integration)
-- [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
-- [Configuration](#-configuration)
-- [Running the Application](#-running-the-application)
-- [How AI Works](#-how-ai-works)
-- [Future Improvements](#-future-improvements)
-- [Important Disclaimer](#-important-disclaimer)
-- [Developer](#-developer)
+</div>
 
 ---
 
-## 💡 About the Project
+## 🌿 About the Project
 
-Diagnova AI aims to simplify everyday healthcare interactions by bringing essential health-related services into one mobile application.
+**Diagnova AI** is a Flutter-based smart healthcare application designed to bring essential healthcare services into one mobile experience. It combines symptom assessment, an AI health assistant, prescription scanning, medical record management, appointment services, and medicine-related tools.
 
-Users can explore healthcare services, assess symptoms, manage medical records, interact with an AI health assistant, scan prescriptions, and manage appointments.
+The project integrates **custom on-device machine-learning models** for symptom assessment and chatbot intent classification, alongside Firebase-powered authentication and cloud data management. Its prescription scanner uses image text recognition to extract prescription content and support medicine information processing.
 
-A key objective of this project is to integrate **custom machine learning models that can perform inference locally on the device**, rather than depending on external generative AI APIs for the core AI functionality.
+The aim is to make everyday healthcare interactions more accessible through a responsive, organized, and user-friendly mobile application.
 
-The application uses Firebase for authentication and cloud-based data management.
+## ✨ Core Features
 
----
+| Feature | Description |
+|---|---|
+| 🔐 Authentication | Firebase Email/Password login, Google Sign-In, password reset, and account provider linking. |
+| 🏠 Home Dashboard | Quick Access, Explore All Services, Favorites, Health Overview, and Daily Tip. |
+| 🩺 Symptom Checker | Select symptoms, review information, run local model assessment, and view results. |
+| 🤖 AI Health Assistant | Custom chatbot model, text preprocessing, intent classification, and response mapping. |
+| 📷 Prescription Scanner | Capture/select prescription images, extract text with OCR, and process medicine-related information. |
+| 📁 Medical Records | Manage patient medical information and records, including blood group, allergies, medications, and conditions. |
+| 📅 Appointments | Appointment booking workflow, doctor-related information, and patient-specific appointment records. |
+| 💊 Medicine Services | Medicine catalogue and reminder-related functionality. |
+| ⭐ Favorites | Save and remove frequently used services with user-specific Firestore storage. |
+| 👤 User Profile | User profile and personal information features. |
 
-## ✨ Key Features
+## 🧠 AI & Machine Learning
 
-### 1. 🔐 User Authentication
-- User registration and login.
-- Firebase Email/Password Authentication.
-- Google Sign-In integration.
-- Password visibility toggle.
-- Forgot Password functionality.
-- Google account and Email/Password provider linking.
+Diagnova AI includes custom machine-learning components that run locally for its core symptom and chatbot workflows.
 
-### 2. 🏠 Home Dashboard
-- Personalized healthcare dashboard.
-- Quick Access section.
-- Explore All Services.
-- Favorites section for frequently used services.
-- Health Overview with activity counts.
-- Daily Health Tips.
-- Firebase-connected dashboard information.
-
-### 3. 🩺 AI Symptom Checker
-- Interactive symptom selection.
-- Symptom information review.
-- AI-powered symptom assessment.
-- Custom TensorFlow Lite model.
-- Assessment result display.
-- Prediction history integration with Firebase.
-
-### 4. 🤖 AI Health Assistant
-- AI-powered healthcare chatbot.
-- Custom-trained chatbot model.
-- Local model inference.
-- Intent classification.
-- Predefined response mapping.
-- Chat history integration.
-- Designed to provide healthcare-related information.
-
-### 5. 📅 Appointment Management
-- Appointment booking interface.
-- Doctor-related appointment information.
-- Appointment status management.
-- Firebase Firestore integration.
-- Patient-specific appointment records.
-
-### 6. 📁 Medical Records
-- Medical record management.
-- Patient-specific record retrieval.
-- Medical information management.
-- Blood group information.
-- Allergies and medication information.
-- Medical conditions.
-- Document upload support.
-
-### 7. 💊 Prescription Scanner
-- Prescription image selection and capture.
-- Google ML Kit text recognition (OCR).
-- Extracted prescription text processing.
-- Medicine-related information handling.
-
-### 8. 💚 Medicine Services
-- Medicine catalogue.
-- Medicine-related information.
-- Medicine reminder functionality.
-
-### 9. ⭐ Favorites
-- Add and remove favorite services.
-- Favorites stored in Cloud Firestore.
-- Display saved services on the home dashboard.
-- Persistent user-specific favorites.
-
-### 10. 👤 User Profile
-- User profile interface.
-- Personal information management.
-- Firebase Authentication integration.
-
----
-
-## 🧠 AI and Machine Learning
-
-One of the main objectives of Diagnova AI is to use custom machine learning models instead of relying entirely on third-party AI APIs.
-
-The application includes two machine learning models:
-
-### Symptom Assessment Model
+### 1. Symptom Assessment Model
 
 **Model:** `symptom_model.tflite`
 
-Supporting files:
-
-- `symptom_labels.json`
+Supporting assets:
 - `symptom_features.json`
+- `symptom_labels.json`
 
-Purpose:
-- Process selected symptom features.
-- Perform local model inference.
-- Generate an assessment classification.
-- Return the corresponding result to the application.
+The selected symptoms are prepared as model input features. The local model performs inference, and its output is mapped to an assessment result for display in the application.
 
-### AI Chatbot Model
+```text
+Selected Symptoms
+       ↓
+Feature Preparation
+       ↓
+symptom_model.tflite
+       ↓
+Output / Label Mapping
+       ↓
+Assessment Result
+       ↓
+Prediction History
+```
+
+### 2. AI Health Assistant Model
 
 **Model:** `chatbot_model.tflite`
 
-Supporting files:
-
+Supporting assets:
 - `chatbot_vocab.json`
 - `chatbot_labels.json`
 - `chatbot_responses.json`
 
-Purpose:
-- Process user messages.
-- Use vocabulary-based text processing.
-- Classify user intent.
-- Map predicted labels to predefined responses.
-- Provide responses without requiring an external AI API.
+The chatbot processes the user's message, prepares vocabulary-based input, predicts an intent using the local model, and maps the predicted label to a configured response.
 
-**Important:** The machine learning models perform local inference. Firebase-powered services, such as authentication and cloud data synchronization, still require an internet connection.
+```text
+User Message
+     ↓
+Text Preprocessing
+     ↓
+Vocabulary Processing
+     ↓
+chatbot_model.tflite
+     ↓
+Intent Classification
+     ↓
+Response Mapping
+     ↓
+AI Assistant Reply
+```
 
----
+### 3. Prescription Scanner & OCR
 
-## 🛠 Technology Stack
+The prescription scanner follows an image-to-text workflow. It uses **Google ML Kit Text Recognition (OCR)** to extract text from prescription images. The recognized text can then be processed for medicine-related information and catalogue matching.
 
-| Technology | Purpose |
+```text
+Prescription Image
+        ↓
+Camera / Gallery
+        ↓
+Google ML Kit Text Recognition
+        ↓
+Extracted Prescription Text
+        ↓
+Text Processing & Medicine Matching
+        ↓
+Review / Save Workflow
+```
+
+> **Technical clarification:** OCR text recognition is not the same as a separately trained prescription-classification model. The scanner implementation described here uses image text recognition and medicine information processing. The two explicitly identified `.tflite` assets in this project context are the symptom assessment and chatbot models.
+
+## 🧰 Technology Stack
+
+| Category | Technologies |
 |---|---|
-| Flutter | Cross-platform mobile application development |
-| Dart | Application programming language |
-| Firebase Core | Firebase initialization |
-| Firebase Authentication | User authentication |
-| Cloud Firestore | Cloud database |
-| Firebase Storage | File storage integration |
-| Google Sign-In | Google authentication |
-| LiteRT / TensorFlow Lite | On-device ML inference |
-| Google ML Kit | Prescription text recognition |
-| Image Picker | Image capture and selection |
-| Path Provider | Local file and directory access |
-| Shared Preferences | Local preferences |
-| Supabase | Additional backend integration in the project |
+| Mobile application | Flutter, Dart |
+| Authentication | Firebase Authentication, Google Sign-In |
+| Cloud database | Cloud Firestore |
+| File/backend integrations | Firebase Storage, configured Supabase services |
+| On-device machine learning | TensorFlow Lite / LiteRT |
+| Prescription text recognition | Google ML Kit |
+| Image handling | Image Picker |
+| Development tools | Android Studio, Visual Studio Code |
+| Version control | Git, GitHub |
 
----
+## 🏗️ Application Architecture
 
-## 🏗 Application Architecture
+The project uses a feature-oriented Flutter structure with separate screens, reusable widgets, constants, data, and supporting services.
 
-Diagnova AI follows a feature-oriented Flutter application structure.
+- **Presentation layer:** Flutter screens and reusable UI components.
+- **Authentication layer:** Firebase Authentication and Google Sign-In.
+- **Cloud data layer:** Cloud Firestore for user-related application data.
+- **Machine-learning layer:** Local model inference for symptom assessment and chatbot intent classification.
+- **Prescription processing:** Image selection, OCR text recognition, and medicine information processing.
+- **Backend integrations:** Firebase and configured Supabase functionality.
 
-The application separates screens, reusable widgets, constants, and supporting services to keep the code organized and maintainable.
+## 🔥 Firebase Data Organization
 
-### Main Components
+Firebase Authentication identifies users, while Cloud Firestore stores application data.
 
-- **Presentation Layer:** Flutter screens and UI components.
-- **Authentication Layer:** Firebase Authentication and Google Sign-In.
-- **Database Layer:** Cloud Firestore.
-- **Machine Learning Layer:** Custom LiteRT models.
-- **Image Processing Layer:** Image Picker and Google ML Kit.
-- **Backend Integration:** Firebase and configured Supabase services.
-
----
-
-## 🔥 Firebase Integration
-
-Diagnova AI uses Firebase for authentication and cloud data management.
-
-**Firebase Project ID:**
-
-`diagnova-ai-4ce7d`
-
-### Authentication Providers
-
-- Email/Password
-- Google Sign-In
-
-### Firestore Data Organization
-
-The project uses the following collections and paths:
-
-| Collection / Path | Purpose |
+| Firestore path / collection | Purpose |
 |---|---|
-| `users` | User profile information |
+| `users` | User profile and related information |
 | `appointments` | Appointment records |
 | `medical_records` | Patient medical records |
-| `users/{uid}/prediction_history` | User symptom assessment history |
-| `users/{uid}/favorites` | User's favorite services |
+| `users/{uid}/prediction_history` | Symptom assessment history |
+| `users/{uid}/favorites` | Saved favorite services |
 
-User-specific data is associated with the authenticated Firebase UID.
+Firestore Security Rules should restrict access to each user's own private data.
 
----
+## 📱 Application Screenshots
+
+Add screenshots of your actual running application to a `screenshots/` folder and update these image paths.
+
+| Login & Authentication | Home Dashboard |
+|---|---|
+| `screenshots/login.png` | `screenshots/home.png` |
+
+| Symptom Checker | AI Assistant |
+|---|---|
+| `screenshots/symptom-checker.png` | `screenshots/ai-assistant.png` |
+
+| Prescription Scanner | Medical Records |
+|---|---|
+| `screenshots/prescription-scanner.png` | `screenshots/medical-records.png` |
+
+To display screenshots, use Markdown image syntax, for example:
+
+```markdown
+![Diagnova AI Home](screenshots/home.png)
+```
 
 ## 📂 Project Structure
 
-The following is a high-level representation of the application organization. Individual files may vary as development continues.
+High-level project organization (individual filenames and asset locations may vary):
 
 ```text
 Diagnova_ai/
@@ -232,73 +186,59 @@ Diagnova_ai/
 ├── android/
 ├── ios/
 ├── web/
-├── windows/
-│
 ├── assets/
-│   ├── models/
-│   │   ├── symptom_model.tflite
-│   │   ├── chatbot_model.tflite
-│   │   ├── symptom_labels.json
-│   │   ├── symptom_features.json
-│   │   ├── chatbot_vocab.json
-│   │   ├── chatbot_labels.json
-│   │   └── chatbot_responses.json
-│   │
-│   └── icon/
+│   └── models/
+│       ├── symptom_model.tflite
+│       ├── symptom_features.json
+│       ├── symptom_labels.json
+│       ├── chatbot_model.tflite
+│       ├── chatbot_vocab.json
+│       ├── chatbot_labels.json
+│       └── chatbot_responses.json
 │
 ├── lib/
 │   ├── constants/
-│   │   └── app_colors.dart
-│   │
+│   ├── data/
 │   ├── screens/
 │   │   ├── auth/
 │   │   ├── home/
 │   │   ├── appointments/
 │   │   ├── medical/
 │   │   └── ...
-│   │
-│   ├── widgets/
 │   ├── services/
-│   ├── data/
+│   ├── widgets/
 │   ├── firebase_options.dart
 │   └── main.dart
 │
 ├── test/
-│
 ├── pubspec.yaml
 └── README.md
 ```
 
----
-
 ## 🚀 Getting Started
-
-Follow these instructions to run Diagnova AI locally.
 
 ### Prerequisites
 
-Install the following tools:
-
 - Flutter SDK
-- Dart SDK
+- Dart SDK compatible with `pubspec.yaml`
 - Android Studio or Visual Studio Code
-- Android Emulator or Physical Android Device
+- Android emulator or physical Android device
 - Git
-- Firebase Project
+- Firebase project for cloud features
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/safa699/Diagnova_ai.git
 ```
 
-### 2. Navigate to the Project
+### 2. Open the project
 
 ```bash
 cd Diagnova_ai
 ```
 
-### 3. Install Dependencies
+### 3. Install dependencies
 
 ```bash
 flutter pub get
@@ -306,168 +246,86 @@ flutter pub get
 
 ### 4. Configure Firebase
 
-Configure Firebase for your own Firebase project.
+1. Create or select a Firebase project.
+2. Register the Android application using the package name configured in the project.
+3. Add the appropriate Firebase Android configuration file.
+4. Enable Email/Password and Google authentication providers if using both.
+5. Create/configure Cloud Firestore.
+6. Configure SHA-1 and SHA-256 fingerprints for Google Sign-In.
+7. Apply secure Firestore Security Rules.
 
-Make sure the application has the required Firebase configuration and that the required authentication providers are enabled.
+### 5. Check the project
 
-### 5. Run the Application
+```bash
+flutter analyze
+```
+
+### 6. Run the application
 
 ```bash
 flutter run
 ```
 
----
+## ⚙️ Configuration & Security
 
-## ⚙️ Configuration
+Before running the project with your own backend:
 
-### Firebase Setup
+- Verify Firebase initialization and Android configuration.
+- Enable the required Firebase Authentication providers.
+- Configure Firestore collections and security rules.
+- Configure Supabase settings if using features that depend on Supabase.
+- Ensure model and JSON assets are declared in the Flutter asset configuration.
+- Do not publish private keys, service-account files, passwords, signing credentials, or secret environment files in a public repository.
 
-1. Open the [Firebase Console](https://console.firebase.google.com/).
-2. Create or select a Firebase project.
-3. Register your Android application.
-4. Configure the Android application package name.
-5. Add the Firebase configuration file.
-6. Enable Email/Password Authentication.
-7. Enable Google Authentication.
-8. Create a Cloud Firestore database.
-9. Configure appropriate Firestore security rules.
-
-### Google Sign-In Setup
-
-For Google authentication:
-
-- Enable Google as a Firebase Authentication provider.
-- Configure the required SHA-1 and SHA-256 fingerprints.
-- Verify the OAuth configuration.
-- Test Google Sign-In on your Android device.
-
-### Machine Learning Assets
-
-Ensure that the required `.tflite` and JSON files are included in the configured Flutter assets and correctly referenced by the application.
-
----
-
-## ▶️ Running the Application
-
-Run the following commands from the project root:
+## 📦 Build Android APK
 
 ```bash
 flutter clean
 flutter pub get
-flutter analyze
-flutter run
-```
-
-To build an Android APK:
-
-```bash
 flutter build apk --release
 ```
 
-The generated APK can be found in:
+The APK is normally generated at:
 
 ```text
 build/app/outputs/flutter-apk/app-release.apk
 ```
 
----
+## 🛣️ Future Enhancements
 
-## 🧪 How AI Works
+- Expand symptom coverage and evaluate model performance with additional data.
+- Improve chatbot intent coverage and handling of unknown questions.
+- Enhance prescription text extraction and medicine matching.
+- Expand doctor discovery and appointment workflows.
+- Improve medical record organization and upload experience.
+- Add more testing, accessibility, and performance improvements.
+- Enhance health activity summaries and reporting.
 
-### Symptom Assessment Workflow
+## ⚠️ Medical Disclaimer
 
-```text
-User Selects Symptoms
-         |
-         v
-Review Symptom Information
-         |
-         v
-Feature Processing
-         |
-         v
-Custom TFLite Model
-         |
-         v
-Assessment Result
-         |
-         v
-Save Prediction History
-```
+Diagnova AI is an educational software project and is not a substitute for professional medical advice, diagnosis, or treatment.
 
-### Chatbot Workflow
-
-```text
-User Message
-      |
-      v
-Text Preprocessing
-      |
-      v
-Vocabulary Processing
-      |
-      v
-Chatbot TFLite Model
-      |
-      v
-Intent Classification
-      |
-      v
-Response Mapping
-      |
-      v
-Display AI Response
-```
-
----
-
-## 🔮 Future Improvements
-
-Potential areas for further development include:
-
-- Expanded doctor discovery and booking functionality.
-- More comprehensive medical record management.
-- Improved AI chatbot response coverage.
-- Further training and evaluation of machine learning models.
-- Enhanced prescription information extraction.
-- Additional health analytics and reports.
-- Improved application testing and performance.
-- Expanded medicine reminder capabilities.
-
----
-
-## ⚠️ Important Disclaimer
-
-Diagnova AI is an educational and development project intended to demonstrate healthcare application development and machine learning integration.
-
-The AI-generated symptom assessment and chatbot responses are informational only. They are not a substitute for professional medical diagnosis, treatment, or emergency medical care.
-
-Always consult a qualified healthcare professional for medical concerns.
-
----
+Symptom assessment and chatbot responses are informational and may be incomplete or inaccurate. Do not use this application to make emergency medical decisions. Always consult a qualified healthcare professional for medical concerns.
 
 ## 👩‍💻 Developer
 
-**Safa Waseem**
+<div align="center">
 
-BS Computer Science Student
+### Safa Waseem
 
-**Interests:**
-- Flutter Application Development
-- Artificial Intelligence
-- Machine Learning
-- Backend Development
-- UI/UX Design
+**BS Computer Science | Flutter & AI/ML Enthusiast**
 
-### Connect With Me
+[![GitHub](https://img.shields.io/badge/GitHub-safa699-181717?style=for-the-badge&logo=github)](https://github.com/safa699)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Safa%20Waseem-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/safa-waseem-b67417421/)
 
-- GitHub: [@safa699](https://github.com/safa699)
-- LinkedIn: [Safa Waseem](https://www.linkedin.com/in/safa-waseem-b67417421/)
+</div>
 
 ---
 
-## ⭐ Support
-
-If you find this project interesting, consider giving the repository a ⭐ on GitHub!
+<div align="center">
 
 **Diagnova AI — Your Health, Our Priority.**
+
+⭐ If you find this project interesting, consider starring the repository!
+
+</div>
