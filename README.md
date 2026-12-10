@@ -184,49 +184,49 @@ The following screenshots are stored in the repository's `screenshots/` folder. 
     </td>
     <td align="center" width="33%">
       <strong>Create Account</strong><br/><br/>
-      <img src=Screenshots/create_account.png" width="190" alt="Create Account Screen"/>
+      <img src="Screenshots/create_account.png" width="190" alt="Create Account Screen"/>
     </td>
   </tr>
   <tr>
     <td align="center">
       <strong>Home Dashboard</strong><br/><br/>
-      <img src="screenshots/home.png" width="190" alt="Home Dashboard"/>
+      <img src="Screenshots/home.png" width="190" alt="Home Dashboard"/>
     </td>
     <td align="center">
       <strong>AI Assistant</strong><br/><br/>
-      <img src="screenshots/ai_assistant.png" width="190" alt="AI Assistant"/>
+      <img src="Screenshots/ai_assistant.png" width="190" alt="AI Assistant"/>
     </td>
     <td align="center">
       <strong>Doctors</strong><br/><br/>
-      <img src="screenshots/doctors.png" width="190" alt="Doctors Screen"/>
+      <img src="Screenshots/doctors.png" width="190" alt="Doctors Screen"/>
     </td>
   </tr>
   <tr>
     <td align="center">
       <strong>My Appointments</strong><br/><br/>
-      <img src="screenshots/my_appointments.png" width="190" alt="My Appointments"/>
+      <img src="Screenshots/my_appointments.png" width="190" alt="My Appointments"/>
     </td>
     <td align="center">
       <strong>Medical Record</strong><br/><br/>
-      <img src="screenshots/medical_record.png" width="190" alt="Medical Record"/>
+      <img src="Screenshots/medical_record.png" width="190" alt="Medical Record"/>
     </td>
     <td align="center">
       <strong>Prescription Scanner</strong><br/><br/>
-      <img src="screenshots/scan_prescription.png" width="190" alt="Prescription Scanner"/>
+      <img src="Screenshots/scan_prescription.png" width="190" alt="Prescription Scanner"/>
     </td>
   </tr>
   <tr>
     <td align="center">
       <strong>Medicine Store</strong><br/><br/>
-      <img src="screenshots/medicine_store.png" width="190" alt="Medicine Store"/>
+      <img src="Screenshots/medicine_store.png" width="190" alt="Medicine Store"/>
     </td>
     <td align="center">
       <strong>Medicine Reminder</strong><br/><br/>
-      <img src="screenshots/medicine_reminder.png" width="190" alt="Medicine Reminder"/>
+      <img src="Screenshots/medicine_reminder.png" width="190" alt="Medicine Reminder"/>
     </td>
     <td align="center">
       <strong>Profile</strong><br/><br/>
-      <img src="screenshots/profile.png" width="190" alt="Profile Screen"/>
+      <img src="Screenshots/profile.png" width="190" alt="Profile Screen"/>
     </td>
   </tr>
 </table>
