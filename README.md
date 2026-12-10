@@ -176,7 +176,7 @@ The following screenshots are stored in the repository's `screenshots/` folder. 
   <tr>
     <td align="center" width="33%">
       <strong>Splash Screen</strong><br/><br/>
-      <img src="screenshots/splash.png" width="190" alt="Diagnova AI Splash Screen"/>
+      <img src="Screenshots/splash.png" width="190" alt="Diagnova AI Splash Screen"/>
     </td>
     <td align="center" width="33%">
       <strong>Login</strong><br/><br/>
