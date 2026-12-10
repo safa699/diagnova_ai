@@ -170,25 +170,72 @@ Firestore Security Rules should restrict access to each user's own private data.
 
 ## 📱 Application Screenshots
 
-Add screenshots of your actual running application to a `screenshots/` folder and update these image paths.
+Explore the main screens of **Diagnova AI** below.
 
-| Login & Authentication | Home Dashboard |
-|---|---|
-| `screenshots/login.png` | `screenshots/home.png` |
+<div align="center">
 
-| Symptom Checker | AI Assistant |
-|---|---|
-| `screenshots/symptom-checker.png` | `screenshots/ai-assistant.png` |
+<table>
+  <tr>
+    <td align="center">
+      <strong>Splash Screen</strong><br/>
+      <img src="screenshots/splash.png" width="190" alt="Splash Screen"/>
+    </td>
+    <td align="center">
+      <strong>Login</strong><br/>
+      <img src="screenshots/login.png" width="190" alt="Login Screen"/>
+    </td>
+    <td align="center">
+      <strong>Create Account</strong><br/>
+      <img src="screenshots/create_account.png" width="190" alt="Create Account Screen"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Home Dashboard</strong><br/>
+      <img src="screenshots/home.png" width="190" alt="Home Dashboard"/>
+    </td>
+    <td align="center">
+      <strong>AI Assistant</strong><br/>
+      <img src="screenshots/ai_assistant.png" width="190" alt="AI Assistant"/>
+    </td>
+    <td align="center">
+      <strong>Doctors</strong><br/>
+      <img src="screenshots/doctors.png" width="190" alt="Doctors Screen"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>My Appointments</strong><br/>
+      <img src="screenshots/my_appointments.png" width="190" alt="My Appointments"/>
+    </td>
+    <td align="center">
+      <strong>Medical Records</strong><br/>
+      <img src="screenshots/medical_record.png" width="190" alt="Medical Records"/>
+    </td>
+    <td align="center">
+      <strong>Prescription Scanner</strong><br/>
+      <img src="screenshots/scan_prescription.png" width="190" alt="Prescription Scanner"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Medicine Store</strong><br/>
+      <img src="screenshots/medicine_store.png" width="190" alt="Medicine Store"/>
+    </td>
+    <td align="center">
+      <strong>Medicine Reminder</strong><br/>
+      <img src="screenshots/medicine_reminder.png" width="190" alt="Medicine Reminder"/>
+    </td>
+    <td align="center">
+      <strong>Profile</strong><br/>
+      <img src="screenshots/profile.png" width="190" alt="Profile Screen"/>
+    </td>
+  </tr>
+</table>
 
-| Prescription Scanner | Medical Records |
-|---|---|
-| `screenshots/prescription-scanner.png` | `screenshots/medical-records.png` |
+</div>
 
-To display screenshots, use Markdown image syntax, for example:
-
-```markdown
-![Diagnova AI Home](screenshots/home.png)
-```
+> **Note:** Keep the `screenshots` folder in the repository root and preserve these exact image filenames so the screenshots render correctly on GitHub.
 
 ## 📂 Project Structure
 
