@@ -180,11 +180,11 @@ The following screenshots are stored in the repository's `screenshots/` folder. 
     </td>
     <td align="center" width="33%">
       <strong>Login</strong><br/><br/>
-      <img src="screenshots/login.png" width="190" alt="Login Screen"/>
+      <img src="Screenshots/login.png" width="190" alt="Login Screen"/>
     </td>
     <td align="center" width="33%">
       <strong>Create Account</strong><br/><br/>
-      <img src="screenshots/create_account.png" width="190" alt="Create Account Screen"/>
+      <img src=Screenshots/create_account.png" width="190" alt="Create Account Screen"/>
     </td>
   </tr>
   <tr>
