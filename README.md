@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🩺 Diagnov AI
+# 🩺 Diagnova AI
 
 ### Your Health, Our Priority.
 
