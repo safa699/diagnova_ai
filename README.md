@@ -4,7 +4,7 @@
 
 ### Your Health, Our Priority.
 
-**An AI-powered healthcare companion built with Flutter, Firebase, and on-device machine learning**
+**An AI-powered healthcare companion built with Flutter, Firebase, and on-device machine learning.**
 
 <img src="https://img.shields.io/badge/Flutter-Mobile%20App-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter"/>
 <img src="https://img.shields.io/badge/Dart-Language-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart"/>
