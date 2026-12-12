@@ -2,7 +2,7 @@
 
 # 🩺 Diagnova AI
 
-### Your Health, Ou Priority.
+### Your Health, Our Priority.
 
 **An AI-powered healthcare companion built with Flutter, Firebase, and on-device machine learning.**
 
