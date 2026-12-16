@@ -9,13 +9,11 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 
 import 'firebase_options.dart';
 import 'screens/auth/splash_screen.dart';
-import 'screens/auth/login_screen.dart';
 import 'theme/app_theme.dart';
 
 // Local notification plugin
 final FlutterLocalNotificationsPlugin
-flutterLocalNotificationsPlugin =
-FlutterLocalNotificationsPlugin();
+flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
 // Android notification channel
 const AndroidNotificationChannel notificationChannel =
@@ -178,7 +176,8 @@ Future<void> main() async {
   // Supabase initialization
   await Supabase.initialize(
     url: 'https://wxnvctmekjufdqorishh.supabase.co',
-    publishableKey: 'sb_publishable_wHjyrKEgKX80RYDjdA24Yw_eRCqaB-F',
+    publishableKey:
+    'sb_publishable_wHjyrKEgKX80RYDjdA24Yw_eRCqaB-F',
   );
 
   // Firebase Messaging setup
@@ -196,9 +195,9 @@ class DiagnovaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Diagnova AI',
       theme: AppTheme.lightTheme,
-      home: SplashScreen(
-        nextScreen: const LoginScreen(),
-      ),
+
+      // Splash screen will decide Login or Home
+      home: const SplashScreen(),
     );
   }
 }
