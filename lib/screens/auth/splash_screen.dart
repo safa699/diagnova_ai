@@ -2,15 +2,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:diagnova_ai/constants/app_colors.dart';
+import 'package:diagnova_ai/screens/auth/login_screen.dart';
+import 'package:diagnova_ai/screens/home/home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
-  final Widget nextScreen;
-
   const SplashScreen({
     super.key,
-    required this.nextScreen,
   });
 
   @override
@@ -55,16 +55,33 @@ class _SplashScreenState extends State<SplashScreen>
     _controller.forward();
 
     // Navigate after 3 seconds
-    _timer = Timer(const Duration(seconds: 3), () {
-      if (!mounted) return;
+    _timer = Timer(
+      const Duration(seconds: 3),
+          () {
+        if (!mounted) return;
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => widget.nextScreen,
-        ),
-      );
-    });
+        // Check Firebase login status
+        final User? user =
+            FirebaseAuth.instance.currentUser;
+
+        Widget destination;
+
+        if (user != null) {
+          // User already logged in
+          destination = const HomeScreen();
+        } else {
+          // User is not logged in
+          destination = const LoginScreen();
+        }
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => destination,
+          ),
+        );
+      },
+    );
   }
 
   @override
