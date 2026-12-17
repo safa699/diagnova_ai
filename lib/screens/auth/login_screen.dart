@@ -377,12 +377,14 @@ class _LoginScreenState extends State<LoginScreen> {
             : Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.network(
-              'https://developers.google.com/identity/images/g-logo.png',
+
+            Image.asset(
+              'assets/images/google_logo.png',
               width: 25,
               height: 25,
               fit: BoxFit.contain,
             ),
+
             const SizedBox(width: 12),
             const Text(
               'Continue with Google',
