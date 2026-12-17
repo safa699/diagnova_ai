@@ -67,7 +67,9 @@ flutter:
     - assets/chatbot_vocab.json
     - assets/chatbot_labels.json
     - assets/chatbot_responses.json
-
+  flutter:
+    assets:
+      - assets/images/google_logo.png
 flutter_launcher_icons:
   android: true
   image_path: "assets/icon/diagnova_icon.png"
